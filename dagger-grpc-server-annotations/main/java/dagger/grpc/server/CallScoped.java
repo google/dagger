@@ -22,7 +22,7 @@ import java.lang.annotation.Documented;
 import java.lang.annotation.Retention;
 import javax.inject.Scope;
 
-/** A scope that lasts as long as a single gRPC {@link io.grpc.ServerCall}. */
+/** A scope that lasts as long as a single gRPC {@code io.grpc.ServerCall}. */
 @Retention(RUNTIME)
 @Scope
 @Documented

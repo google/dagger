@@ -64,7 +64,7 @@ import javax.inject.Qualifier;
  *
  * <p>If there is a binding for {@code Foo}, and that binding is {@code @Nullable}, then it is a
  * compile-time error to inject {@code Optional<Foo>}, because {@code Optional} cannot contain
- * {@code null}. You can always inject the other forms, because {@link Provider} and {@link Lazy}
+ * {@code null}. You can always inject the other forms, because {@code Provider} and {@link Lazy}
  * can always return {@code null} from their {@code get()} methods.
  *
  * <p>Explicit bindings for any of the above will conflict with a {@code @BindsOptionalOf} binding.

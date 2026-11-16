@@ -24,7 +24,7 @@ import javax.inject.Qualifier;
 
 /**
  * Internal qualifier for the multibinding map of ViewModels used by the {@link
- * dagger.hilt.android.lifecycle.HiltViewModelFactory}.
+ * dagger.hilt.android.internal.lifecycle.HiltViewModelFactory}.
  */
 @Qualifier
 @Retention(RetentionPolicy.CLASS)

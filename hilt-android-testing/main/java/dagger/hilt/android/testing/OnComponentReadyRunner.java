@@ -101,7 +101,10 @@ public final class OnComponentReadyRunner {
     }
   }
 
-  /** Public for use by generated code and {@link TestApplicationComponentManager} */
+  /**
+   * Public for use by generated code and {@link
+   * dagger.hilt.android.internal.testing.TestApplicationComponentManager}
+   */
   public interface OnComponentReadyRunnerHolder {
     OnComponentReadyRunner getOnComponentReadyRunner();
   }

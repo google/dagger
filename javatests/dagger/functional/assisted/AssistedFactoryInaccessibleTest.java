@@ -23,6 +23,7 @@ import dagger.assisted.AssistedFactory;
 import dagger.functional.assisted.subpackage.AccessibleFoo;
 import dagger.functional.assisted.subpackage.AssistedDep;
 import dagger.functional.assisted.subpackage.InaccessibleFooFactory;
+import dagger.functional.assisted.subpackage.InaccessibleTypeArgClient;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
@@ -36,6 +37,9 @@ public final class AssistedFactoryInaccessibleTest {
 
     // Factory for an inaccessible type from another package
     InaccessibleFooFactory inaccessibleFooFactory();
+
+    // Client requesting a generic factory with a package-private type argument from another package
+    InaccessibleTypeArgClient inaccessibleTypeArgClient();
   }
 
   @AssistedFactory
@@ -65,5 +69,14 @@ public final class AssistedFactoryInaccessibleTest {
             .inaccessibleFooFactory()
             .create(assistedDep);
     assertThat(inaccessibleFoo).isNotNull();
+  }
+
+  @Test
+  public void testGenericAssistedFactoryWithInaccessibleTypeArg() {
+    Object foo =
+        DaggerAssistedFactoryInaccessibleTest_ParentComponent.create()
+            .inaccessibleTypeArgClient()
+            .createFoo();
+    assertThat(foo).isNotNull();
   }
 }

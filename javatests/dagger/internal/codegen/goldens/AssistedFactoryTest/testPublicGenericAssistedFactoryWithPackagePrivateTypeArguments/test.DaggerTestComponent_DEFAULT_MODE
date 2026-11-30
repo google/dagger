@@ -1,0 +1,73 @@
+package test;
+
+import dagger.internal.DaggerGenerated;
+import dagger.internal.Provider;
+import javax.annotation.processing.Generated;
+import pkg.a.Foo;
+import pkg.a.Foo_Factory;
+import pkg.a.Foo_Factory_Impl;
+import pkg.b.Client;
+import pkg.b.Client_Factory;
+
+@DaggerGenerated
+@Generated(
+    value = "dagger.internal.codegen.ComponentProcessor",
+    comments = "https://dagger.dev"
+)
+@SuppressWarnings({
+    "unchecked",
+    "rawtypes",
+    "KotlinInternal",
+    "KotlinInternalInJava",
+    "cast",
+    "deprecation",
+    "nullness:initialization.field.uninitialized"
+})
+final class DaggerTestComponent {
+  private DaggerTestComponent() {
+  }
+
+  public static Builder builder() {
+    return new Builder();
+  }
+
+  public static TestComponent create() {
+    return new Builder().build();
+  }
+
+  static final class Builder {
+    private Builder() {
+    }
+
+    public TestComponent build() {
+      return new ComponentImpl();
+    }
+  }
+
+  private static final class ComponentImpl implements TestComponent {
+    private final ComponentImpl componentImpl = this;
+
+    @SuppressWarnings("rawtypes")
+    Foo_Factory fooProvider;
+
+    @SuppressWarnings("rawtypes")
+    Provider factoryProvider;
+
+    ComponentImpl() {
+
+      initialize();
+
+    }
+
+    @SuppressWarnings("unchecked")
+    private void initialize() {
+      this.fooProvider = Foo_Factory.create();
+      this.factoryProvider = Foo_Factory_Impl.createFactoryProvider(fooProvider);
+    }
+
+    @Override
+    public Client getClient() {
+      return Client_Factory.newInstance((Foo.Factory) (factoryProvider.get()));
+    }
+  }
+}

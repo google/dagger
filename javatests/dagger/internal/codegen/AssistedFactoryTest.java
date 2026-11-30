@@ -557,7 +557,7 @@ public class AssistedFactoryTest {
   }
 
   @Test
-  public void testPublicGenericAssistedFactoryWithPackagePrivateTypeArguments() {
+  public void testPublicGenericAssistedFactoryWithPackagePrivateTypeArguments() throws Exception {
     Source foo =
         CompilerTests.javaSource(
             "pkg.a.Foo",
@@ -611,13 +611,11 @@ public class AssistedFactoryTest {
         CompilerTests.daggerCompiler(foo, bar, client, component)
             .withProcessingOptions(compilerMode.processorOptions());
 
-    if (compilerMode.isFastInitEnabled() || compilerMode.isKotlinCodegenEnabled()) {
-      daggerCompiler.compile(subject -> subject.hasErrorCount(0));
-    } else {
-      // TODO(b/532992111): Fix javac visibility errors when using generic @AssistedFactory
-      // interfaces across packages with package-private type arguments.
-      daggerCompiler.compile(subject -> subject.hasErrorContaining("PackagePrivateBar"));
-    }
+    daggerCompiler.compile(subject -> {
+      subject.hasErrorCount(0);
+      subject.generatedSource(goldenFileRule.goldenSource("test/DaggerTestComponent"));
+      assertSourceMatchesGolden(subject, "pkg/a/Foo_Factory_Proxy");
+    });
   }
 
   @Test
@@ -1313,17 +1311,9 @@ public class AssistedFactoryTest {
             "  FooFactory fooFactory();",
             "}");
 
-    CompilerTests.DaggerCompiler daggerCompiler =
-        CompilerTests.daggerCompiler(foo, bar, fooFactory, component)
-            .withProcessingOptions(compilerMode.processorOptions());
-
-    if (compilerMode.isFastInitEnabled() || compilerMode.isKotlinCodegenEnabled()) {
-      daggerCompiler.compile(subject -> subject.hasErrorCount(0));
-    } else {
-      // TODO(b/532992111): Fix javac visibility errors in the component's assisted injection
-      // factory field (i.e. PublicFoo_Factory<InaccessibleBar>) by falling back to the raw type.
-      daggerCompiler.compile(subject -> subject.hasErrorContaining("InaccessibleBar"));
-    }
+    CompilerTests.daggerCompiler(foo, bar, fooFactory, component)
+        .withProcessingOptions(compilerMode.processorOptions())
+        .compile(subject -> subject.hasErrorCount(0));
   }
 
   @Test

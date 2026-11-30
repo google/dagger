@@ -163,19 +163,6 @@ class FrameworkFieldInitializer implements FrameworkInstanceSupplier {
 
     XTypeName fieldType = frameworkFieldType(contributionBindingField);
 
-    if (binding.kind() == BindingKind.ASSISTED_INJECTION) {
-      // An assisted injection factory doesn't extend Provider, so we reference the generated
-      // factory type directly (i.e. Foo_Factory<T> instead of Provider<Foo<T>>).
-      XTypeName[] typeParameters =
-          binding.key().type().xprocessing().getTypeArguments().stream()
-              .map(XTypeArgument::asTypeName)
-              .toArray(XTypeName[]::new);
-      fieldType =
-          bindingTypeElementTypeVariableNames(binding).isEmpty() || typeParameters.length == 0
-              ? generatedClassNameForBinding(binding)
-              : generatedClassNameForBinding(binding).parametrizedBy(typeParameters);
-    }
-
     XPropertySpecs.Builder contributionField =
         XPropertySpecs.builder(
             shardImplementation.getUniqueFieldName(
@@ -198,6 +185,19 @@ class FrameworkFieldInitializer implements FrameworkInstanceSupplier {
   }
 
   private XTypeName frameworkFieldType(FrameworkField frameworkField) {
+    if (binding.kind() == BindingKind.ASSISTED_INJECTION) {
+      // An assisted injection factory doesn't extend Provider, so we reference the generated
+      // factory type directly (i.e. Foo_Factory<T> instead of Provider<Foo<T>>).
+      XTypeName[] typeParameters =
+          binding.key().type().xprocessing().getTypeArguments().stream()
+              .map(XTypeArgument::asTypeName)
+              .toArray(XTypeName[]::new);
+      return bindingTypeElementTypeVariableNames(binding).isEmpty()
+              || typeParameters.length == 0
+              || useRawFrameworkFieldType()
+          ? generatedClassNameForBinding(binding)
+          : generatedClassNameForBinding(binding).parametrizedBy(typeParameters);
+    }
     return useRawFrameworkFieldType()
         ? frameworkField.type().getRawTypeName()
         : frameworkField.type();

@@ -1,0 +1,32 @@
+package pkg.a;
+
+import dagger.internal.DaggerGenerated;
+import javax.annotation.processing.Generated;
+
+@FunctionalInterface
+@DaggerGenerated
+@Generated(
+    value = "dagger.internal.codegen.ComponentProcessor",
+    comments = "https://dagger.dev"
+)
+@SuppressWarnings({
+    "unchecked",
+    "rawtypes",
+    "KotlinInternal",
+    "KotlinInternalInJava",
+    "cast",
+    "deprecation",
+    "nullness:initialization.field.uninitialized"
+})
+public interface Foo_Factory_Proxy {
+  Foo create(Object arg);
+
+  static <T> Object createFactory(Foo_Factory_Proxy proxy) {
+    return new Foo.Factory<T>() {
+      @Override
+      public Foo<T> create(T arg) {
+        return (Foo<T>) (proxy.create(arg));
+      }
+    };
+  }
+}

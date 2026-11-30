@@ -1,0 +1,31 @@
+package pkg.a
+
+import dagger.`internal`.DaggerGenerated
+import javax.`annotation`.processing.Generated
+import kotlin.Any
+import kotlin.Nothing
+import kotlin.Suppress
+import kotlin.jvm.JvmStatic
+
+@DaggerGenerated
+@Generated(
+  value = ["dagger.internal.codegen.ComponentProcessor"],
+  comments = "https://dagger.dev",
+)
+@Suppress(names = [
+    "UNCHECKED_CAST",
+    "USELESS_CAST",
+    "DEPRECATION"
+])
+public fun interface Foo_Factory_Proxy {
+  public fun create(arg: Any?): Any
+
+  public companion object {
+    @JvmStatic
+    public fun createFactory(proxy: Foo_Factory_Proxy): Any = createFactoryInternal<Nothing>(proxy)
+
+    private fun <T> createFactoryInternal(proxy: Foo_Factory_Proxy): Any = object : Foo.Factory<T> {
+      public override fun create(arg: T): Foo<T?>? = (proxy.create(arg)) as Foo<T?>?
+    }
+  }
+}

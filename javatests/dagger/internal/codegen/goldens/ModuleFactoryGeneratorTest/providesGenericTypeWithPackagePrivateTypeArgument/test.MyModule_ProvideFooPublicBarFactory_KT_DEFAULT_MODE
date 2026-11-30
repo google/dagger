@@ -40,6 +40,6 @@ public class MyModule_ProvideFooPublicBarFactory : Factory<Any?> {
     public fun create(bazPublicBarProvider: Provider<*>, publicBarProvider: Provider<*>): MyModule_ProvideFooPublicBarFactory = MyModule_ProvideFooPublicBarFactory((bazPublicBarProvider) as Provider<Baz<PublicBar?>?>, (publicBarProvider) as Provider<PublicBar?>)
 
     @JvmStatic
-    public fun provideFooPublicBar(bazPublicBar: Any?, publicBar: Any?): Any? = Preconditions.checkNotNullFromProvides(MyModule.provideFooPublicBar((bazPublicBar) as Baz<PublicBar?>?, (publicBar) as PublicBar?))
+    public fun provideFooPublicBar(bazPublicBar: Any?, publicBar: PublicBar?): Any? = Preconditions.checkNotNullFromProvides(MyModule.provideFooPublicBar((bazPublicBar) as Baz<PublicBar?>?, publicBar))
   }
 }

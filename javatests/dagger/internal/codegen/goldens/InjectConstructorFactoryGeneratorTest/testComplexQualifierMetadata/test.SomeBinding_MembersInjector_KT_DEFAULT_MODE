@@ -48,13 +48,13 @@ public class SomeBinding_MembersInjector : MembersInjector<Any> {
     @InjectedFieldSignature(value = "test.SomeBinding.injectField")
     @QualifierWithValue(`value` = 1)
     @JvmStatic
-    public fun injectInjectField(instance: Any?, injectField: Any?) {
-      ((instance) as SomeBinding).injectField = (injectField) as String?
+    public fun injectInjectField(instance: Any?, injectField: String?) {
+      ((instance) as SomeBinding).injectField = injectField
     }
 
     @JvmStatic
-    public fun injectInjectMethod(instance: Any?, f: Any?) {
-      ((instance) as SomeBinding).injectMethod((f) as Float?)
+    public fun injectInjectMethod(instance: Any?, f: Float?) {
+      ((instance) as SomeBinding).injectMethod(f)
     }
   }
 }

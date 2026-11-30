@@ -18,7 +18,7 @@ package dagger.internal.codegen.writing;
 
 import static dagger.internal.codegen.base.Util.reentrantComputeIfAbsent;
 import static dagger.internal.codegen.writing.ComponentImplementation.MethodSpecKind.MEMBERS_INJECTION_METHOD;
-import static dagger.internal.codegen.xprocessing.Accessibility.isTypeAccessibleFrom;
+import static dagger.internal.codegen.xprocessing.Accessibility.accessibleExpressionType;
 import static dagger.internal.codegen.xprocessing.XElements.getSimpleName;
 import static dagger.internal.codegen.xprocessing.XFunSpecs.methodBuilder;
 import static javax.lang.model.element.Modifier.PRIVATE;
@@ -28,15 +28,14 @@ import androidx.room3.compiler.codegen.XCodeBlock;
 import androidx.room3.compiler.codegen.XFunSpec;
 import androidx.room3.compiler.codegen.XTypeName;
 import androidx.room3.compiler.processing.XProcessingEnv;
-import androidx.room3.compiler.processing.XType;
 import androidx.room3.compiler.processing.XTypeElement;
 import dagger.internal.codegen.binding.Binding;
 import dagger.internal.codegen.binding.BindingGraph;
-import dagger.internal.codegen.compileroption.CompilerOptions;
 import dagger.internal.codegen.model.Key;
 import dagger.internal.codegen.writing.ComponentImplementation.ShardImplementation;
 import dagger.internal.codegen.writing.InjectionMethods.InjectionSiteMethod;
 import dagger.internal.codegen.xprocessing.XExpression;
+import dagger.internal.codegen.xprocessing.XExpressionType;
 import dagger.internal.codegen.xprocessing.XFunSpecs;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -49,7 +48,6 @@ final class MembersInjectionMethods {
   private final ComponentImplementation componentImplementation;
   private final ComponentRequestRepresentations bindingExpressions;
   private final BindingGraph graph;
-  private final CompilerOptions compilerOptions;
   private final XProcessingEnv processingEnv;
 
   @Inject
@@ -57,12 +55,10 @@ final class MembersInjectionMethods {
       ComponentImplementation componentImplementation,
       ComponentRequestRepresentations bindingExpressions,
       BindingGraph graph,
-      CompilerOptions compilerOptions,
       XProcessingEnv processingEnv) {
     this.componentImplementation = componentImplementation;
     this.bindingExpressions = bindingExpressions;
     this.graph = graph;
-    this.compilerOptions = compilerOptions;
     this.processingEnv = processingEnv;
   }
 
@@ -93,11 +89,10 @@ final class MembersInjectionMethods {
     // exceeding component class constant pool limit.
     // Add to Component Shard so that is can be accessible from Switching Providers.
     ShardImplementation shardImplementation = componentImplementation.shardImplementation(binding);
-    XType keyType = binding.key().type().xprocessing();
-    XType membersInjectedType =
-        isTypeAccessibleFrom(keyType, shardImplementation.name().getPackageName())
-            ? keyType
-            : processingEnv.requireType(XTypeName.ANY_OBJECT);
+    XExpressionType membersInjectedType =
+        accessibleExpressionType(
+            binding.key().type().xprocessing(), shardImplementation.name().getPackageName());
+    XTypeName instanceTypeName = membersInjectedType.asTypeName();
     String bindingTypeName = getSimpleName(binding.bindingTypeElement().get());
     // TODO(ronshapiro): include type parameters in this name e.g. injectFooOfT, and outer class
     // simple names Foo.Builder -> injectFooBuilder
@@ -106,7 +101,6 @@ final class MembersInjectionMethods {
     // unique name within the shard. We could optimize this by cloning the UniqueNameSet or using
     // NameAllocator which has a clone method in the future.
     String instanceName = shardImplementation.getUniqueFieldName("instance");
-    XTypeName instanceTypeName = membersInjectedType.asTypeName();
     XFunSpecs.Builder methodBuilder =
         methodBuilder(methodName)
             .addModifiers(PRIVATE)
@@ -123,7 +117,7 @@ final class MembersInjectionMethods {
             binding,
             shardImplementation.name(),
             instance,
-            membersInjectedType,
+            instanceTypeName,
             request ->
                 bindingExpressions
                     .getDependencyArgumentExpression(request, shardImplementation.name())

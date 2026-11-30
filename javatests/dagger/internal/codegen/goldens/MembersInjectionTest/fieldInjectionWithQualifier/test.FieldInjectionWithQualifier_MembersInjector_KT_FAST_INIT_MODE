@@ -45,15 +45,15 @@ public class FieldInjectionWithQualifier_MembersInjector : MembersInjector<Any> 
     @InjectedFieldSignature(value = "test.FieldInjectionWithQualifier.a")
     @Named(`value` = "A")
     @JvmStatic
-    public fun injectA(instance: Any?, a: Any?) {
-      ((instance) as FieldInjectionWithQualifier).a = (a) as String?
+    public fun injectA(instance: Any?, a: String?) {
+      ((instance) as FieldInjectionWithQualifier).a = a
     }
 
     @InjectedFieldSignature(value = "test.FieldInjectionWithQualifier.b")
     @Named(`value` = "B")
     @JvmStatic
-    public fun injectB(instance: Any?, b: Any?) {
-      ((instance) as FieldInjectionWithQualifier).b = (b) as String?
+    public fun injectB(instance: Any?, b: String?) {
+      ((instance) as FieldInjectionWithQualifier).b = b
     }
   }
 }

@@ -39,6 +39,6 @@ public class InjectConstructor_Factory : Factory<Any?> {
     public fun create(otherPackageProvider: Provider<*>, samePackageProvider: Provider<*>): InjectConstructor_Factory = InjectConstructor_Factory((otherPackageProvider) as Provider<other.pkg.CommonName?>, (samePackageProvider) as Provider<CommonName?>)
 
     @JvmStatic
-    public fun newInstance(otherPackage: Any?, samePackage: Any?): Any? = InjectConstructor((otherPackage) as other.pkg.CommonName?, (samePackage) as CommonName?)
+    public fun newInstance(otherPackage: other.pkg.CommonName?, samePackage: CommonName?): Any? = InjectConstructor(otherPackage, samePackage)
   }
 }

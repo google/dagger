@@ -61,8 +61,8 @@ public class MixedMemberInjection_MembersInjector : MembersInjector<Any> {
 
     @InjectedFieldSignature(value = "test.MixedMemberInjection.string")
     @JvmStatic
-    public fun injectString(instance: Any?, string: Any?) {
-      ((instance) as MixedMemberInjection).string = (string) as String?
+    public fun injectString(instance: Any?, string: String?) {
+      ((instance) as MixedMemberInjection).string = string
     }
 
     @InjectedFieldSignature(value = "test.MixedMemberInjection.object")
@@ -72,8 +72,8 @@ public class MixedMemberInjection_MembersInjector : MembersInjector<Any> {
     }
 
     @JvmStatic
-    public fun injectSetString(instance: Any?, s: Any?) {
-      ((instance) as MixedMemberInjection).setString((s) as String?)
+    public fun injectSetString(instance: Any?, s: String?) {
+      ((instance) as MixedMemberInjection).setString(s)
     }
 
     @JvmStatic

@@ -56,10 +56,10 @@ public class Foo_Factory : Factory<Foo> {
 
     @JvmStatic
     public fun newInstance(
-      publicDep: Any?,
+      publicDep: PublicDep?,
       packagePrivateDep: Any?,
       genericPublicDep: Any?,
       genericPackagePrivateDep: Any?,
-    ): Foo = Foo((publicDep) as PublicDep?, (packagePrivateDep) as PackagePrivateDep?, (genericPublicDep) as GenericDep<PublicDep?>?, (genericPackagePrivateDep) as GenericDep<PackagePrivateDep?>?)
+    ): Foo = Foo(publicDep, (packagePrivateDep) as PackagePrivateDep?, (genericPublicDep) as GenericDep<PublicDep?>?, (genericPackagePrivateDep) as GenericDep<PackagePrivateDep?>?)
   }
 }

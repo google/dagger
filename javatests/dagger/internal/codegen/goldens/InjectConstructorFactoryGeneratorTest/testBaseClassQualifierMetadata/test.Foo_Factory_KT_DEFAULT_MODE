@@ -64,6 +64,6 @@ public class Foo_Factory : Factory<Any?> {
     ): Foo_Factory = Foo_Factory((iProvider) as Provider<Int>, (injectFieldProvider) as Provider<String?>, (injectFieldProvider2) as Provider<String?>, (fProvider) as Provider<Float>)
 
     @JvmStatic
-    public fun newInstance(i: Any?): Any? = Foo((i) as Int)
+    public fun newInstance(i: Int): Any? = Foo(i)
   }
 }

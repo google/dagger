@@ -39,8 +39,8 @@ public class C_MembersInjector : MembersInjector<Any> {
 
     @InjectedFieldSignature(value = "test.C.valueC")
     @JvmStatic
-    public fun injectValueC(instance: Any?, valueC: Any?) {
-      ((instance) as C).valueC = (valueC) as String?
+    public fun injectValueC(instance: Any?, valueC: String?) {
+      ((instance) as C).valueC = valueC
     }
   }
 }

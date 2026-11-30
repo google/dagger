@@ -337,7 +337,7 @@ public final class FactoryGenerator extends SourceFileGenerator<ContributionBind
               binding,
               generatedClassNameForBinding(binding),
               XCodeBlock.of("%N", instanceName),
-              binding.key().type().xprocessing(),
+              providedTypeName(binding),
               sourceFiles.frameworkFieldUsages(
                       binding.dependencies(), factoryFields.frameworkFields)
                   ::get);

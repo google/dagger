@@ -48,13 +48,13 @@ public class FooBase_MembersInjector : MembersInjector<Any> {
     @InjectedFieldSignature(value = "test.FooBase.injectField")
     @FooBaseFieldQualifier
     @JvmStatic
-    public fun injectInjectField(instance: Any?, injectField: Any?) {
-      ((instance) as FooBase).injectField = (injectField) as String?
+    public fun injectInjectField(instance: Any?, injectField: String?) {
+      ((instance) as FooBase).injectField = injectField
     }
 
     @JvmStatic
-    public fun injectInjectMethod(instance: Any?, f: Any?) {
-      ((instance) as FooBase).injectMethod((f) as Float)
+    public fun injectInjectMethod(instance: Any?, f: Float) {
+      ((instance) as FooBase).injectMethod(f)
     }
   }
 }

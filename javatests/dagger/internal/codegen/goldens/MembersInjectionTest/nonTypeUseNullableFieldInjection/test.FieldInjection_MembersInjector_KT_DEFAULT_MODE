@@ -39,8 +39,8 @@ public class FieldInjection_MembersInjector : MembersInjector<Any> {
 
     @InjectedFieldSignature(value = "test.FieldInjection.string")
     @JvmStatic
-    public fun injectString(instance: Any?, @Nullable string: Any?) {
-      ((instance) as FieldInjection).string = (string) as String?
+    public fun injectString(instance: Any?, @Nullable string: String?) {
+      ((instance) as FieldInjection).string = string
     }
   }
 }

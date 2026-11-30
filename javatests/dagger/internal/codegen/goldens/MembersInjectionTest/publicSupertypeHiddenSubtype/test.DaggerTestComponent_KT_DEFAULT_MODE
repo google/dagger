@@ -7,7 +7,6 @@ import other.Foo_Factory;
 import other.InjectsSubtype;
 import other.InjectsSubtype_Factory;
 import other.Subtype_Factory;
-import other.Supertype;
 import other.Supertype_MembersInjector;
 
 @DaggerGenerated
@@ -64,7 +63,7 @@ final class DaggerTestComponent {
 
     @CanIgnoreReturnValue
     private Object injectSubtype(Object instance) {
-      Supertype_MembersInjector.injectT((Supertype) (instance), Foo_Factory.newInstance());
+      Supertype_MembersInjector.injectT(instance, Foo_Factory.newInstance());
       return instance;
     }
   }

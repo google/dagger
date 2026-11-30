@@ -56,6 +56,6 @@ public class AllInjections_Factory : Factory<Any?> {
     ): AllInjections_Factory = AllInjections_Factory((sProvider) as Provider<String?>, (sProvider2) as Provider<String?>, (sProvider3) as Provider<String?>)
 
     @JvmStatic
-    public fun newInstance(s: Any?): Any? = AllInjections((s) as String?)
+    public fun newInstance(s: String?): Any? = AllInjections(s)
   }
 }

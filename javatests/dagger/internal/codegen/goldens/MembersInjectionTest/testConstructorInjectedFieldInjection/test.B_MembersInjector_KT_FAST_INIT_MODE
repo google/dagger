@@ -39,8 +39,8 @@ public class B_MembersInjector : MembersInjector<Any> {
 
     @InjectedFieldSignature(value = "test.B.valueB")
     @JvmStatic
-    public fun injectValueB(instance: Any?, valueB: Any?) {
-      ((instance) as B).valueB = (valueB) as String?
+    public fun injectValueB(instance: Any?, valueB: String?) {
+      ((instance) as B).valueB = valueB
     }
   }
 }

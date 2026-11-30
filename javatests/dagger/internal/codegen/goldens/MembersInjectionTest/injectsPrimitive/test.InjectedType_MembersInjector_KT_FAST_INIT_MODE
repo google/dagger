@@ -43,14 +43,14 @@ public class InjectedType_MembersInjector : MembersInjector<Any> {
 
     @InjectedFieldSignature(value = "test.InjectedType.primitiveInt")
     @JvmStatic
-    public fun injectPrimitiveInt(instance: Any?, primitiveInt: Any?) {
-      ((instance) as InjectedType).primitiveInt = (primitiveInt) as Int
+    public fun injectPrimitiveInt(instance: Any?, primitiveInt: Int) {
+      ((instance) as InjectedType).primitiveInt = primitiveInt
     }
 
     @InjectedFieldSignature(value = "test.InjectedType.boxedInt")
     @JvmStatic
-    public fun injectBoxedInt(instance: Any?, boxedInt: Any?) {
-      ((instance) as InjectedType).boxedInt = (boxedInt) as Int?
+    public fun injectBoxedInt(instance: Any?, boxedInt: Int?) {
+      ((instance) as InjectedType).boxedInt = boxedInt
     }
   }
 }

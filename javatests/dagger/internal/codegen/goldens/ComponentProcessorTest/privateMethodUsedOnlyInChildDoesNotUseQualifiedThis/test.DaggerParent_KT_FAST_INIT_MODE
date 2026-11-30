@@ -68,7 +68,7 @@ final class DaggerParent {
 
     }
 
-    Object string() {
+    String string() {
       return TestModule_StringFactory.string(numberProvider.get());
     }
 

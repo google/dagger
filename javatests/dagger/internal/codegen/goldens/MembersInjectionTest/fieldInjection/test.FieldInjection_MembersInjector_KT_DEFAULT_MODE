@@ -58,8 +58,8 @@ public class FieldInjection_MembersInjector : MembersInjector<Any> {
 
     @InjectedFieldSignature(value = "test.FieldInjection.string")
     @JvmStatic
-    public fun injectString(instance: Any?, string: Any?) {
-      ((instance) as FieldInjection).string = (string) as String?
+    public fun injectString(instance: Any?, string: String?) {
+      ((instance) as FieldInjection).string = string
     }
 
     @InjectedFieldSignature(value = "test.FieldInjection.lazyString")

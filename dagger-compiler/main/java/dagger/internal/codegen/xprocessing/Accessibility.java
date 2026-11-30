@@ -19,6 +19,7 @@ package dagger.internal.codegen.xprocessing;
 import static androidx.room3.compiler.processing.XElementKt.isField;
 import static androidx.room3.compiler.processing.XElementKt.isTypeElement;
 import static androidx.room3.compiler.processing.XTypeKt.isArray;
+import static androidx.room3.compiler.processing.compat.XConverters.getProcessingEnv;
 import static dagger.internal.codegen.xprocessing.XElements.asTypeElement;
 import static dagger.internal.codegen.xprocessing.XElements.isExecutable;
 import static dagger.internal.codegen.xprocessing.XElements.isPackage;
@@ -58,6 +59,20 @@ import java.util.Optional;
  */
 public final class Accessibility {
   /**
+   * Returns a publicly accessible {@link XExpressionType} for the given {@code type}.
+   *
+   * <p>When generating Kotlin, returns {@code type} if it is accessible from a public API, or
+   * {@link Object} otherwise.
+   */
+  public static XExpressionType publicApiType(XType type) {
+    // TODO: b/432473752 - Return the raw type (e.g. `Foo` / `Foo<*>`) instead of `Object` when
+    // the raw type is publicly accessible.
+    return isTypeAccessibleFromPublicApi(type)
+        ? XExpressionType.create(type)
+        : XExpressionType.create(getProcessingEnv(type).requireType(XTypeName.ANY_OBJECT));
+  }
+
+  /**
    * Returns {@code true} if the given type can be referenced from the public API of a method.
    *
    * <p>When generating Java, this method always returns {@code true}, since any type can be
@@ -66,8 +81,9 @@ public final class Accessibility {
    * <p>When generating Kotlin, this method only returns {@code true} for public types.
    */
   public static boolean isTypeAccessibleFromPublicApi(XType type, CompilerOptions compilerOptions) {
-    // In Java, any type can be referenced from the public API of a method.
-    return true;
+    // TODO: b/432473752 - Remove this overload and migrate callers to
+    // isTypeAccessibleFromPublicApi(XType).
+    return isTypeAccessibleFromPublicApi(type);
   }
 
   /**
@@ -212,23 +228,34 @@ public final class Accessibility {
   }
 
   /**
-   * Returns an accessible type in {@code requestingClass}'s package based on {@code type}:
+   * Returns an accessible {@link XExpressionType} in {@code requestingPackage} based on {@code
+   * type}:
    *
    * <ul>
-   *   <li>If {@code type} is accessible from the package, returns it.
-   *   <li>If not, but {@code type}'s raw type is accessible from the package, returns the raw type.
-   *   <li>Otherwise returns {@link Object}.
+   *   <li>When generating Kotlin, returns {@link #publicApiType(XType)} (which is publicly
+   *       accessible from any package and matches Kotlin factory and members injector signatures).
+   *   <li>When generating Java, returns {@code type} if it is accessible from the package, its raw
+   *       type if the raw type is accessible from the package, or {@link Object} otherwise.
    * </ul>
+   */
+  public static XExpressionType accessibleExpressionType(XType type, String requestingPackage) {
+    if (isTypeAccessibleFrom(type, requestingPackage)) {
+      return XExpressionType.create(type);
+    } else if (isDeclared(type) && isRawTypeAccessible(type, requestingPackage)) {
+      return XExpressionType.createRawType(type);
+    } else {
+      return XExpressionType.create(getProcessingEnv(type).requireType(XTypeName.ANY_OBJECT));
+    }
+  }
+
+  /**
+   * Returns an accessible type name in {@code requestingClass}'s package based on {@code type}.
+   *
+   * @see #accessibleExpressionType(XType, String)
    */
   public static XTypeName accessibleTypeName(
       XType type, XClassName requestingClass, XProcessingEnv processingEnv) {
-    if (isTypeAccessibleFrom(type, requestingClass.getPackageName())) {
-      return type.asTypeName();
-    } else if (isDeclared(type) && isRawTypeAccessible(type, requestingClass.getPackageName())) {
-      return type.getRawType().asTypeName();
-    } else {
-      return XTypeName.ANY_OBJECT;
-    }
+    return accessibleExpressionType(type, requestingClass.getPackageName()).asTypeName();
   }
 
   /**

@@ -23,6 +23,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static dagger.internal.codegen.xprocessing.Accessibility.isElementAccessibleFrom;
 import static dagger.internal.codegen.xprocessing.Accessibility.isRawTypeAccessible;
 import static dagger.internal.codegen.xprocessing.Accessibility.isTypeAccessibleFrom;
+import static dagger.internal.codegen.xprocessing.Accessibility.publicApiType;
 import static dagger.internal.codegen.xprocessing.XCodeBlocks.makeParametersCodeBlock;
 import static dagger.internal.codegen.xprocessing.XCodeBlocks.staticReferenceOf;
 import static dagger.internal.codegen.xprocessing.XElements.asExecutable;
@@ -52,6 +53,7 @@ import dagger.internal.codegen.model.DependencyRequest;
 import dagger.internal.codegen.writing.ComponentImplementation.ShardImplementation;
 import dagger.internal.codegen.writing.InjectionMethods.ProvisionMethod;
 import dagger.internal.codegen.xprocessing.XExpression;
+import dagger.internal.codegen.xprocessing.XExpressionType;
 import java.util.Optional;
 
 /**
@@ -131,15 +133,15 @@ final class SimpleMethodRequestRepresentation extends RequestRepresentation {
   }
 
   private XExpression invokeProxyMethod(XClassName requestingClass) {
-    return injectMembers(
+    XCodeBlock invocation =
         ProvisionMethod.invoke(
             binding,
             request -> dependencyArgument(request, requestingClass).codeBlock(),
             this::assistedParameterUsage,
             requestingClass,
             moduleInstance(requestingClass),
-            compilerOptions),
-        requestingClass);
+            compilerOptions);
+    return injectMembers(invocation, requestingClass);
   }
 
   private XCodeBlock assistedParameterUsage(XExecutableParameterElement assistedParameter) {
@@ -180,8 +182,8 @@ final class SimpleMethodRequestRepresentation extends RequestRepresentation {
         : Optional.empty();
   }
 
-  private XType simpleMethodReturnType() {
-    return binding.contributedPrimitiveType().orElse(binding.key().type().xprocessing());
+  private XExpressionType simpleMethodReturnType() {
+    return publicApiType(binding.contributedPrimitiveType().orElse(binding.contributedType()));
   }
 
   private boolean requiresProxyMethod(XClassName requestingClass) {

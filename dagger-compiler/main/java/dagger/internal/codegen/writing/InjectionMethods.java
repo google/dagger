@@ -181,33 +181,40 @@ final class InjectionMethods {
      * Invokes each of the injection methods for {@code injectionSites}, with the dependencies
      * transformed using the {@code dependencyUsage} function.
      *
-     * @param instanceType the type of the {@code instance} parameter
+     * @param instanceTypeName the type of the {@code instance} parameter
      */
     static XCodeBlock invokeAll(
         Binding binding,
         XClassName generatedTypeName,
         XCodeBlock instanceCodeBlock,
-        XType instanceType,
+        XTypeName instanceTypeName,
         Function<DependencyRequest, XCodeBlock> dependencyUsage) {
       return injectionSites(binding).stream()
           .map(injectionSite -> {
             XType injectSiteType = injectionSite.enclosingTypeElement().getType();
-
-            // If instance has been declared as Object because it is not accessible from the
-            // component, but the injectionSite is in a supertype of instanceType that is
-            // publicly accessible, the InjectionSiteMethod will request the actual type and not
-            // Object as the first parameter. If so, cast to the supertype which is accessible
-            // from within generatedTypeName
             XCodeBlock maybeCastedInstance =
-                instanceType.asTypeName().equals(XTypeName.ANY_OBJECT)
-                        && isRawTypeAccessible(injectSiteType, generatedTypeName.getPackageName())
-                    ? XCodeBlock.ofCast(toXPoet(erasedTypeName(injectSiteType)), instanceCodeBlock)
-                    : instanceCodeBlock;
+                maybeCastInstance(
+                    instanceCodeBlock, instanceTypeName, injectSiteType, generatedTypeName);
             return XCodeBlock.of(
                 "%L;",
                 invoke(injectionSite, generatedTypeName, maybeCastedInstance, dependencyUsage));
           })
           .collect(toConcatenatedCodeBlock());
+    }
+
+    // If instance has been declared as Object because it is not accessible from the component,
+    // but the injectionSite is in a supertype of instanceType that is publicly accessible, the
+    // InjectionSiteMethod will request the actual type and not Object as the first parameter.
+    // If so, cast to the supertype which is accessible from within generatedTypeName.
+    private static XCodeBlock maybeCastInstance(
+        XCodeBlock instanceCodeBlock,
+        XTypeName instanceTypeName,
+        XType injectSiteType,
+        XClassName generatedTypeName) {
+      return instanceTypeName.copy(/* nullable= */ false).equals(XTypeName.ANY_OBJECT)
+              && isRawTypeAccessible(injectSiteType, generatedTypeName.getPackageName())
+          ? XCodeBlock.ofCast(toXPoet(erasedTypeName(injectSiteType)), instanceCodeBlock)
+          : instanceCodeBlock;
     }
 
     /**

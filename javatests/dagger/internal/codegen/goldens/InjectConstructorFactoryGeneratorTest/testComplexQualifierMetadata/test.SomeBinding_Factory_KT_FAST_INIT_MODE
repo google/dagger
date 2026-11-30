@@ -65,6 +65,6 @@ public class SomeBinding_Factory : Factory<Any?> {
     ): SomeBinding_Factory = SomeBinding_Factory((str1Provider) as Provider<String?>, (str2Provider) as Provider<String?>, (injectFieldProvider) as Provider<String?>, (fProvider) as Provider<Float?>)
 
     @JvmStatic
-    public fun newInstance(str1: Any?, str2: Any?): Any? = SomeBinding((str1) as String?, (str2) as String?)
+    public fun newInstance(str1: String?, str2: String?): Any? = SomeBinding(str1, str2)
   }
 }

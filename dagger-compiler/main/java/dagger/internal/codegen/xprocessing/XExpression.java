@@ -79,6 +79,13 @@ public final class XExpression {
         XCodeBlock.ofCast(newRawType.asTypeName(), codeBlock));
   }
 
+  /** Returns a new expression that casts the current expression to {@code newType}. */
+  public XExpression castTo(XExpressionType newType) {
+    return newType.asType().isPresent()
+        ? castTo(newType.asType().get())
+        : castTo(newType.asRawType().get());
+  }
+
   /**
    * Returns a new expression that {@link #castTo(XType)} casts the current expression to its boxed
    * type if this expression has a primitive type.

@@ -58,6 +58,6 @@ public class SomeBinding_Factory : Factory<Any?> {
     ): SomeBinding_Factory = SomeBinding_Factory((dProvider) as Provider<Double?>, (injectFieldProvider) as Provider<String?>, (fProvider) as Provider<Float?>)
 
     @JvmStatic
-    public fun newInstance(d: Any?): Any? = SomeBinding((d) as Double?)
+    public fun newInstance(d: Double?): Any? = SomeBinding(d)
   }
 }

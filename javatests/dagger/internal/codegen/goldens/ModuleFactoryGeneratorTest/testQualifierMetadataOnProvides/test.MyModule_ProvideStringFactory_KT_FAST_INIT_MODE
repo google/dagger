@@ -7,7 +7,6 @@ import dagger.`internal`.Provider
 import dagger.`internal`.QualifierMetadata
 import dagger.`internal`.ScopeMetadata
 import javax.`annotation`.processing.Generated
-import kotlin.Any
 import kotlin.Int
 import kotlin.String
 import kotlin.Suppress
@@ -42,6 +41,6 @@ public class MyModule_ProvideStringFactory : Factory<String?> {
     public fun create(iProvider: Provider<*>): MyModule_ProvideStringFactory = MyModule_ProvideStringFactory((iProvider) as Provider<Int>)
 
     @JvmStatic
-    public fun provideString(i: Any?): String? = Preconditions.checkNotNullFromProvides(MyModule.provideString((i) as Int))
+    public fun provideString(i: Int): String? = Preconditions.checkNotNullFromProvides(MyModule.provideString(i))
   }
 }

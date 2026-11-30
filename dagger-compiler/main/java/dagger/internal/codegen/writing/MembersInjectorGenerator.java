@@ -358,7 +358,7 @@ public final class MembersInjectorGenerator extends SourceFileGenerator<MembersI
             binding,
             membersInjectorNameForType(binding.membersInjectedType()),
             XCodeBlock.of("instance"),
-            binding.key().type().xprocessing(),
+            membersInjectedTypeName(binding),
             dependencyCodeBlocks::get);
     return methodBuilder("injectMembers")
         .addModifiers(PUBLIC)

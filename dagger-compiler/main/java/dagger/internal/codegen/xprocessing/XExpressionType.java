@@ -95,6 +95,10 @@ public final class XExpressionType {
         : optionalRawType.get().asTypeName();
   }
 
+  public boolean isObject() {
+    return asTypeName().copy(/* nullable= */ false).equals(XTypeName.ANY_OBJECT);
+  }
+
   public boolean isSameType(XType type) {
     return optionalType.isPresent()
         ? optionalType.get().isSameType(type)

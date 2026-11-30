@@ -62,7 +62,7 @@ final class DaggerTestComponent {
 
     @Override
     public CharSequence charSequenceInstance() {
-      return (CharSequence) ((Object) (((Provider) (provideStringProvider)).get()));
+      return (CharSequence) ((Object) ((CharSequence) (((Provider) (provideStringProvider)).get())));
     }
 
     @Override

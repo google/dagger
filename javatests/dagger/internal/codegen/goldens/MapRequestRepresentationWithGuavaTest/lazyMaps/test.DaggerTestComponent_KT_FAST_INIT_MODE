@@ -72,7 +72,7 @@ final class DaggerTestComponent {
 
     }
 
-    Object string() {
+    String string() {
       return LazyMaps_TestModule_ProvideStringFactory.provideString(provideAtomicIntegerProvider.get());
     }
 

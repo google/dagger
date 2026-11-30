@@ -66,18 +66,18 @@ public class MethodInjection_MembersInjector : MembersInjector<Any> {
     }
 
     @JvmStatic
-    public fun injectOneArg(instance: Any?, string: Any?) {
-      ((instance) as MethodInjection).oneArg((string) as String?)
+    public fun injectOneArg(instance: Any?, string: String?) {
+      ((instance) as MethodInjection).oneArg(string)
     }
 
     @JvmStatic
     public fun injectManyArgs(
       instance: Any?,
-      string: Any?,
+      string: String?,
       lazyString: Any?,
       stringProvider: Any?,
     ) {
-      ((instance) as MethodInjection).manyArgs((string) as String?, (lazyString) as Lazy<String?>?, (stringProvider) as InjectProvider<String?>?)
+      ((instance) as MethodInjection).manyArgs(string, (lazyString) as Lazy<String?>?, (stringProvider) as InjectProvider<String?>?)
     }
   }
 }

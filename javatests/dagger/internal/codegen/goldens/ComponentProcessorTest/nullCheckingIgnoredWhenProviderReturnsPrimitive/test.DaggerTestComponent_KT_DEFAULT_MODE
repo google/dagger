@@ -58,7 +58,7 @@ final class DaggerTestComponent {
     }
 
     @CanIgnoreReturnValue
-    private Object injectInjectsMember(Object instance) {
+    private InjectsMember injectInjectsMember(InjectsMember instance) {
       InjectsMember_MembersInjector.injectMember(instance, TestModule_PrimitiveIntegerFactory.primitiveInteger());
       return instance;
     }

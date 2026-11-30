@@ -37,6 +37,6 @@ public class InjectConstructor_Factory : Factory<Any?> {
     public fun create(factoryProvider: Provider<*>): InjectConstructor_Factory = InjectConstructor_Factory((factoryProvider) as Provider<Outer.Factory?>)
 
     @JvmStatic
-    public fun newInstance(factory: Any?): Any? = InjectConstructor((factory) as Outer.Factory?)
+    public fun newInstance(factory: Outer.Factory?): Any? = InjectConstructor(factory)
   }
 }

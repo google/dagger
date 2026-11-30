@@ -63,7 +63,7 @@ final class DaggerTestComponent {
 
     @Override
     public Supertype supertype() {
-      return (Supertype) ((Object) (subtypeProvider.get()));
+      return (Supertype) ((Object) ((Supertype) (subtypeProvider.get())));
     }
   }
 }

@@ -43,13 +43,13 @@ public class AllInjections_MembersInjector : MembersInjector<Any> {
 
     @InjectedFieldSignature(value = "test.AllInjections.s")
     @JvmStatic
-    public fun injectS(instance: Any?, s: Any?) {
-      ((instance) as AllInjections).s = (s) as String?
+    public fun injectS(instance: Any?, s: String?) {
+      ((instance) as AllInjections).s = s
     }
 
     @JvmStatic
-    public fun injectS2(instance: Any?, s: Any?) {
-      ((instance) as AllInjections).s((s) as String?)
+    public fun injectS2(instance: Any?, s: String?) {
+      ((instance) as AllInjections).s(s)
     }
   }
 }

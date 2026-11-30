@@ -70,7 +70,7 @@ final class DaggerTestComponent {
     }
 
     @CanIgnoreReturnValue
-    private Object injectUsesInaccessibles(Object instance) {
+    private UsesInaccessibles injectUsesInaccessibles(UsesInaccessibles instance) {
       UsesInaccessibles_MembersInjector.injectInaccessibles(instance, inaccessiblesProvider.get());
       return instance;
     }

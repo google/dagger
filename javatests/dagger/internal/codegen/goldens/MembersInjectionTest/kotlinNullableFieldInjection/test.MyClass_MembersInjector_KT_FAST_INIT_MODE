@@ -22,7 +22,7 @@ import kotlin.jvm.JvmStatic
     "USELESS_CAST",
     "DEPRECATION"
 ])
-public class MyClass_MembersInjector : MembersInjector<Any> {
+public class MyClass_MembersInjector : MembersInjector<MyClass> {
   private val nullableStringProvider: Provider<String?>
 
   private val nullableObjectProvider: Provider<Any?>
@@ -32,25 +32,25 @@ public class MyClass_MembersInjector : MembersInjector<Any> {
     this.nullableObjectProvider = nullableObjectProvider;
   }
 
-  public override fun injectMembers(instance: Any) {
+  public override fun injectMembers(instance: MyClass) {
     injectNullableString(instance, nullableStringProvider.get());
     injectNullableObject(instance, nullableObjectProvider.get());
   }
 
   public companion object {
     @JvmStatic
-    public fun create(nullableStringProvider: Provider<*>, nullableObjectProvider: Provider<*>): MembersInjector<Any> = MyClass_MembersInjector((nullableStringProvider) as Provider<String?>, (nullableObjectProvider) as Provider<Any?>)
+    public fun create(nullableStringProvider: Provider<*>, nullableObjectProvider: Provider<*>): MembersInjector<MyClass> = MyClass_MembersInjector((nullableStringProvider) as Provider<String?>, (nullableObjectProvider) as Provider<Any?>)
 
     @InjectedFieldSignature(value = "test.MyClass.nullableString")
     @JvmStatic
-    public fun injectNullableString(instance: Any?, nullableString: Any?) {
-      ((instance) as MyClass).nullableString = (nullableString) as String?
+    public fun injectNullableString(instance: MyClass, nullableString: String?) {
+      instance.nullableString = nullableString
     }
 
     @InjectedFieldSignature(value = "test.MyClass.nullableObject")
     @JvmStatic
-    public fun injectNullableObject(instance: Any?, nullableObject: Any?) {
-      ((instance) as MyClass).nullableObject = nullableObject
+    public fun injectNullableObject(instance: MyClass, nullableObject: Any?) {
+      instance.nullableObject = nullableObject
     }
   }
 }

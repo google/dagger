@@ -29,13 +29,13 @@ public class Foo_Factory {
     this.argProvider = argProvider
   }
 
-  public fun `get`(argProvider2: Any?): Any? = newInstance(argProvider.get(), (argProvider2) as Int?)
+  public fun `get`(argProvider2: Int?): Any? = newInstance(argProvider.get(), argProvider2)
 
   public companion object {
     @JvmStatic
     public fun create(argProvider: Provider<*>): Foo_Factory = Foo_Factory((argProvider) as Provider<Bar?>)
 
     @JvmStatic
-    public fun newInstance(arg: Any?, argProvider: Any?): Any? = Foo((arg) as Bar?, (argProvider) as Int?)
+    public fun newInstance(arg: Any?, argProvider: Int?): Any? = Foo((arg) as Bar?, argProvider)
   }
 }

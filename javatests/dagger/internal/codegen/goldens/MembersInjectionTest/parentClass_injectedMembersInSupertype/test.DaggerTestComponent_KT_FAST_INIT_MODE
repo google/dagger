@@ -53,7 +53,7 @@ final class DaggerTestComponent {
     }
 
     @CanIgnoreReturnValue
-    private Object injectChild(Object instance) {
+    private Child injectChild(Child instance) {
       Parent_MembersInjector.injectDep(instance, Dep_Factory.newInstance());
       return instance;
     }

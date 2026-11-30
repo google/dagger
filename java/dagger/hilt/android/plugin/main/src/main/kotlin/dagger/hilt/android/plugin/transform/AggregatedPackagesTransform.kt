@@ -96,7 +96,7 @@ abstract class AggregatedPackagesTransform : TransformAction<TransformParameters
   }
 
   companion object {
-    // The output file name containing classes in the aggregated packages.
+    /** The output file name containing classes in the aggregated packages. */
     val JAR_NAME = "hiltAggregated.jar"
   }
 }

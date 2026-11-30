@@ -16,7 +16,7 @@
 
 package dagger.hilt.android.plugin.root
 
-// Annotations used for aggregating dependencies by the annotation processors.
+/** Annotations used for aggregating dependencies by the annotation processors. */
 internal enum class AggregatedAnnotation(
   private val descriptor: String,
   private val aggregatedPackage: String

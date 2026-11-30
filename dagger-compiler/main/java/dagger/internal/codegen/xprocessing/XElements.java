@@ -380,8 +380,13 @@ public final class XElements {
     }
   }
 
-  // XElement#kindName() exists, but doesn't give consistent results between JAVAC and KSP (e.g.
-  // METHOD vs FUNCTION) so this custom implementation is meant to provide that consistency.
+  /**
+   * Returns the kind name of the given {@code element} consistently across Javac and KSP.
+   *
+   * <p>{@code XElement#kindName()} exists, but doesn't give consistent results between JAVAC and
+   * KSP (e.g. METHOD vs FUNCTION) so this custom implementation is meant to provide that
+   * consistency.
+   */
   public static String getKindName(XElement element) {
     if (isTypeElement(element)) {
       XTypeElement typeElement = asTypeElement(element);

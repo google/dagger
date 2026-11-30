@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -eux
+set -euo pipefail
 
 function github-rest-api {
   local GITHUB_REST_API=$1

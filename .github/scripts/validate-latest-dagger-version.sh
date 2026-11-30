@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -eux
+set -euo pipefail
 
 function yml-dagger-version {
   # TODO(bcorso): Consider installing a proper yml parser like "yq"

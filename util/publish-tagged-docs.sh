@@ -1,7 +1,7 @@
 #!/bin/bash
 # TODO(bcorso): Consider sharing this script with utils/generate-latest-docs.sh
 
-set -eux
+set -euo pipefail
 
 if [ $# -lt 1 ]; then
   echo "usage $0 <version-name>"

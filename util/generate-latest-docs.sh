@@ -1,4 +1,4 @@
-set -eux
+set -euo pipefail
 
 if [ "$GITHUB_REPOSITORY" == "google/dagger" ] && \
    [ "$GITHUB_EVENT_NAME" == "push" ] && \

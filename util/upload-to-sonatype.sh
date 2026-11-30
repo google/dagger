@@ -4,7 +4,7 @@
 # Usage (must have 'SONATYPE_TOKEN' variable set in its environment):
 #   upload-to-sonatype.sh
 
-set -eu
+set -euo pipefail
 
 upload_to_sonatype() {
   local staging_url="https://ossrh-staging-api.central.sonatype.com/manual"

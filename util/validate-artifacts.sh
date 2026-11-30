@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -eu
+set -euo pipefail
 
 readonly M2_DAGGER_REPO=~/.m2/repository/com/google/dagger
 readonly JDK8="52"

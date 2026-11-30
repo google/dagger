@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -ex
+set -eo pipefail
 
 # Instrumentation tests log results to logcat, so enable it during test runs.
 adb logcat *:S TestRunner:V & LOGCAT_PID=$!

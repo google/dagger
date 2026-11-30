@@ -1,5 +1,5 @@
 #!/bin/bash
 
-set -ex
+set -eo pipefail
 
 ./gradlew build --no-daemon --stacktrace

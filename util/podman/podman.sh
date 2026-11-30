@@ -16,7 +16,7 @@
 #   util/podman/podman.sh ./util/run-local-tests.sh
 #   util/podman/podman.sh -- bazel test //javatests/dagger/internal/codegen/...
 
-set -eu
+set -euo pipefail
 
 readonly SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 WORKSPACE_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"

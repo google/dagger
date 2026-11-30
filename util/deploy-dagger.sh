@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -eu
+set -euo pipefail
 
 readonly MVN_GOAL="$1"
 readonly VERSION_NAME="$2"

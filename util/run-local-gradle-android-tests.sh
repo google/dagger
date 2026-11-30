@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -ex
+set -eo pipefail
 
 if [ $# -lt 2 ]; then
     echo "Usage: $0 <AGP_VERSION> <JAVA_VERSION> [KOTLIN_VERSION] [KSP_VERSION]"

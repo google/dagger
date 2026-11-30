@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -ex
+set -eo pipefail
 
 # These jobs should match .github/workflows/ci.yml. We can't run this script
 # directly in Github since it's too slow for a single job.

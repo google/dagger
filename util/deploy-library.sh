@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -eu
+set -euo pipefail
 
 # Builds and deploys the given artifacts to a configured maven goal.
 # @param {string} library the library to deploy.

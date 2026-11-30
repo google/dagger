@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -eux
+set -euo pipefail
 
 readonly INPUT_JAR=$1
 readonly SHADE_RULES=$2

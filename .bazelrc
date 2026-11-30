@@ -2,6 +2,10 @@
 # TODO(bcorso): Clean up globs that don't match any files.
 common --incompatible_disallow_empty_glob=False
 
+# Use prebuilt protoc toolchains instead of compiling protoc from C++ source.
+common --incompatible_enable_proto_toolchain_resolution
+common --@com_google_protobuf//bazel/toolchains:prefer_prebuilt_protoc=true
+
 # Sets the disk cache directory and limit the max size. This is a new feature in
 # Bazel 7 that allows us to ensure we're under the 10GB limit for GitHub Actions
 # cache (without this flag a single bazel test will use over 10GB of cache).

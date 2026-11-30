@@ -137,20 +137,26 @@ public final class ProducerFactoryGenerator extends SourceFileGenerator<Producti
     return ImmutableList.of(factoryBuilder.build());
   }
 
-  // private FooModule_ProducesFooFactory(
-  //     FooModule module,
-  //     Provider<Executor> executorProvider,
-  //     Provider<ProductionComponentMonitor> productionComponentMonitorProvider,
-  //     Producer<Foo> fooProducer,
-  //     Producer<Bar> barProducer) {
-  //   super(
-  //       productionComponentMonitorProvider,
-  //       ProducerToken.create(FooModule_ProducesFooFactory.class),
-  //       executorProvider);
-  //   this.module = module;
-  //   this.fooProducer = Producers.nonCancellationPropagatingViewOf(fooProducer);
-  //   this.barProducer = Producers.nonCancellationPropagatingViewOf(barProducer);
-  // }
+  /**
+   * Returns the producer factory constructor.
+   *
+   * <pre>{@code
+   * private FooModule_ProducesFooFactory(
+   *     FooModule module,
+   *     Provider<Executor> executorProvider,
+   *     Provider<ProductionComponentMonitor> productionComponentMonitorProvider,
+   *     Producer<Foo> fooProducer,
+   *     Producer<Bar> barProducer) {
+   *   super(
+   *       productionComponentMonitorProvider,
+   *       ProducerToken.create(FooModule_ProducesFooFactory.class),
+   *       executorProvider);
+   *   this.module = module;
+   *   this.fooProducer = Producers.nonCancellationPropagatingViewOf(fooProducer);
+   *   this.barProducer = Producers.nonCancellationPropagatingViewOf(barProducer);
+   * }
+   * }</pre>
+   */
   private XFunSpec constructorMethod(ProductionBinding binding, FactoryFields factoryFields) {
     XFunSpecs.Builder constructorBuilder =
         constructorBuilder()
@@ -188,15 +194,21 @@ public final class ProducerFactoryGenerator extends SourceFileGenerator<Producti
         .collect(toImmutableList());
   }
 
-  // public static FooModule_ProducesFooFactory create(
-  //     FooModule module,
-  //     Provider<Executor> executorProvider,
-  //     Provider<ProductionComponentMonitor> productionComponentMonitorProvider,
-  //     Producer<Foo> fooProducer,
-  //     Producer<Bar> barProducer) {
-  //   return new FooModule_ProducesFooFactory(
-  //       module, executorProvider, productionComponentMonitorProvider, fooProducer, barProducer);
-  // }
+  /**
+   * Returns the static {@code create} method for the producer factory.
+   *
+   * <pre>{@code
+   * public static FooModule_ProducesFooFactory create(
+   *     FooModule module,
+   *     Provider<Executor> executorProvider,
+   *     Provider<ProductionComponentMonitor> productionComponentMonitorProvider,
+   *     Producer<Foo> fooProducer,
+   *     Producer<Bar> barProducer) {
+   *   return new FooModule_ProducesFooFactory(
+   *       module, executorProvider, productionComponentMonitorProvider, fooProducer, barProducer);
+   * }
+   * }</pre>
+   */
   private XFunSpec staticCreateMethod(ProductionBinding binding, FactoryFields factoryFields) {
     XFunSpecs.Builder createMethodBuilder =
         XFunSpecs.methodBuilder("create")
@@ -246,22 +258,35 @@ public final class ProducerFactoryGenerator extends SourceFileGenerator<Producti
         .build();
   }
 
-  // Example 1: No async dependencies.
-  // protected ListenableFuture<Void> collectDependencies() {
-  //   return Futures.<Void>immediateFuture(null);
-  // }
-  //
-  // Example 2: Single async dependency, "fooProducer".
-  // protected ListenableFuture<Foo> collectDependencies() {
-  //   return fooProducer.get();
-  // }
-  //
-  // Example 3: Multiple async dependencies, "fooProducer" and "barProducer".
-  // protected ListenableFuture<List<Object>> collectDependencies() {
-  //   ListenableFuture<Foo> fooFuture = fooProducer.get();
-  //   ListenableFuture<Bar> barFuture = barProducer.get();
-  //   return Futures.<Object>allAsList(fooFuture, barFuture);
-  // }
+  /**
+   * Returns the {@code collectDependencies} method for the producer factory.
+   *
+   * <p>Example 1: No async dependencies.
+   *
+   * <pre>{@code
+   * protected ListenableFuture<Void> collectDependencies() {
+   *   return Futures.<Void>immediateFuture(null);
+   * }
+   * }</pre>
+   *
+   * <p>Example 2: Single async dependency, "fooProducer".
+   *
+   * <pre>{@code
+   * protected ListenableFuture<Foo> collectDependencies() {
+   *   return fooProducer.get();
+   * }
+   * }</pre>
+   *
+   * <p>Example 3: Multiple async dependencies, "fooProducer" and "barProducer".
+   *
+   * <pre>{@code
+   * protected ListenableFuture<List<Object>> collectDependencies() {
+   *   ListenableFuture<Foo> fooFuture = fooProducer.get();
+   *   ListenableFuture<Bar> barFuture = barProducer.get();
+   *   return Futures.<Object>allAsList(fooFuture, barFuture);
+   * }
+   * }</pre>
+   */
   private XFunSpec collectDependenciesMethod(
       ProductionBinding binding, FactoryFields factoryFields) {
     XTypeName returnTypeName = listenableFutureOf(callProducesMethodParameter(binding).getType());
@@ -312,24 +337,37 @@ public final class ProducerFactoryGenerator extends SourceFileGenerator<Producti
         : XCodeBlock.of("%N.get()", field);
   }
 
-  // Example 1: No async dependencies.
-  // @Override
-  // public ListenableFuture<Foo> callProducesMethod(Void ignoredVoidArg) {
-  //   return module.producesFoo();
-  // }
-  //
-  // Example 2: Single async dependency.
-  // @Override
-  // public ListenableFuture<Foo> callProducesMethod(Bar bar) {
-  //   return module.producesFoo(bar);
-  // }
-  //
-  // Example 3: Multiple async dependencies.
-  // @Override
-  // @SuppressWarnings("unchecked")
-  // public ListenableFuture<Foo> callProducesMethod(List<Object> args) {
-  //   return module.producesFoo((Bar) args.get(0), (Baz) args.get(1));
-  // }
+  /**
+   * Returns the {@code callProducesMethod} implementation for the producer factory.
+   *
+   * <p>Example 1: No async dependencies.
+   *
+   * <pre>{@code
+   * @Override
+   * public ListenableFuture<Foo> callProducesMethod(Void ignoredVoidArg) {
+   *   return module.producesFoo();
+   * }
+   * }</pre>
+   *
+   * <p>Example 2: Single async dependency.
+   *
+   * <pre>{@code
+   * @Override
+   * public ListenableFuture<Foo> callProducesMethod(Bar bar) {
+   *   return module.producesFoo(bar);
+   * }
+   * }</pre>
+   *
+   * <p>Example 3: Multiple async dependencies.
+   *
+   * <pre>{@code
+   * @Override
+   * @SuppressWarnings("unchecked")
+   * public ListenableFuture<Foo> callProducesMethod(List<Object> args) {
+   *   return module.producesFoo((Bar) args.get(0), (Baz) args.get(1));
+   * }
+   * }</pre>
+   */
   private ImmutableList<XFunSpec> callProducesMethods(
       ProductionBinding binding, FactoryFields factoryFields) {
     XTypeName contributedTypeName = contributedTypeName(binding);

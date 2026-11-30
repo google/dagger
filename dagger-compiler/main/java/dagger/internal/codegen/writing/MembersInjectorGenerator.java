@@ -173,11 +173,15 @@ public final class MembersInjectorGenerator extends SourceFileGenerator<MembersI
     throw new AssertionError(injectionSite);
   }
 
-  // Example:
-  //
-  // public static void injectMethod(Instance instance, Foo foo, Bar bar) {
-  //   instance.injectMethod(foo, bar);
-  // }
+  /**
+   * Returns the static proxy method for method injection.
+   *
+   * <pre>{@code
+   * public static void injectMethod(Instance instance, Foo foo, Bar bar) {
+   *   instance.injectMethod(foo, bar);
+   * }
+   * }</pre>
+   */
   private ImmutableList<XFunSpec> methodInjectionMethods(
       XMethodElement method, String methodName, UniqueNameSet methodNameSet) {
     XTypeElement enclosingType = asTypeElement(method.getEnclosingElement());
@@ -199,11 +203,15 @@ public final class MembersInjectorGenerator extends SourceFileGenerator<MembersI
         XCodeBlock.of("%L.%N(%L)", instance, getMethodReferenceName(method), arguments));
   }
 
-  // Example:
-  //
-  // public static void injectFoo(Instance instance, Foo foo) {
-  //   instance.foo = foo;
-  // }
+  /**
+   * Returns the static proxy method for field injection.
+   *
+   * <pre>{@code
+   * public static void injectFoo(Instance instance, Foo foo) {
+   *   instance.foo = foo;
+   * }
+   * }</pre>
+   */
   private ImmutableList<XFunSpec> fieldInjectionMethods(
       XFieldElement field,
       String methodName,
@@ -263,17 +271,23 @@ public final class MembersInjectorGenerator extends SourceFileGenerator<MembersI
     return isTypeNameAccessible ? instance : XCodeBlock.of("(%L)", instance);
   }
 
-  // private MyClass_MembersInjector(
-  //     Provider<Dep1> dep1Provider,
-  //     Provider<Dep2> dep2Provider,
-  //     // Note: The raw type can happen if Dep3 is injected in a super type and not accessible to
-  //     // the parent. Ideally, we would have passed in the parent MembersInjector instance itself
-  //     // which would have avoided this situation, but doing it now would cause version skew.
-  //     @SuppressWarnings("RAW_TYPE") Provider dep3Provider) {
-  //   this.dep1Provider = dep1Provider;
-  //   this.dep2Provider = dep2Provider;
-  //   this.dep3Provider = dep3Provider;
-  // }
+  /**
+   * Returns the {@code MembersInjector} constructor.
+   *
+   * <pre>{@code
+   * private MyClass_MembersInjector(
+   *     Provider<Dep1> dep1Provider,
+   *     Provider<Dep2> dep2Provider,
+   *     // Note: The raw type can happen if Dep3 is injected in a super type and not accessible to
+   *     // the parent. Ideally, we would have passed in the parent MembersInjector instance itself
+   *     // which would have avoided this situation, but doing it now would cause version skew.
+   *     @SuppressWarnings("RAW_TYPE") Provider dep3Provider) {
+   *   this.dep1Provider = dep1Provider;
+   *   this.dep2Provider = dep2Provider;
+   *   this.dep3Provider = dep3Provider;
+   * }
+   * }</pre>
+   */
   private XFunSpec constructor(ImmutableMap<DependencyRequest, XPropertySpec> frameworkFields) {
     ImmutableList<XParameterSpec> parameters = constructorParameters(frameworkFields);
     return constructorBuilder()
@@ -294,15 +308,21 @@ public final class MembersInjectorGenerator extends SourceFileGenerator<MembersI
     return frameworkFields.values().stream().map(XParameterSpecs::from).collect(toImmutableList());
   }
 
-  // public static MyClass_MembersInjector create(
-  //     Provider<Dep1> dep1Provider,
-  //     Provider<Dep2> dep2Provider,
-  //     // Note: The raw type can happen if Dep3 is injected in a super type and not accessible to
-  //     // the parent. Ideally, we would have passed in the parent MembersInjector instance itself
-  //     // which would have avoided this situation, but doing it now would cause version skew.
-  //     @SuppressWarnings("RAW_TYPE") Provider dep3Provider) {
-  //   return new MyClass_MembersInjector(dep1Provider, dep2Provider, dep3Provider);
-  // }
+  /**
+   * Returns the static {@code create} method for the {@code MembersInjector}.
+   *
+   * <pre>{@code
+   * public static MyClass_MembersInjector create(
+   *     Provider<Dep1> dep1Provider,
+   *     Provider<Dep2> dep2Provider,
+   *     // Note: The raw type can happen if Dep3 is injected in a super type and not accessible to
+   *     // the parent. Ideally, we would have passed in the parent MembersInjector instance itself
+   *     // which would have avoided this situation, but doing it now would cause version skew.
+   *     @SuppressWarnings("RAW_TYPE") Provider dep3Provider) {
+   *   return new MyClass_MembersInjector(dep1Provider, dep2Provider, dep3Provider);
+   * }
+   * }</pre>
+   */
   private XFunSpec createMethod(
       MembersInjectionBinding binding,
       ImmutableMap<DependencyRequest, XPropertySpec> frameworkFields) {
@@ -341,13 +361,19 @@ public final class MembersInjectorGenerator extends SourceFileGenerator<MembersI
         .build();
   }
 
-  // @Override
-  // public void injectMembers(Thing instance) {
-  //   injectDep1(instance, dep1Provider.get());
-  //   injectSomeMethod(instance, dep2Provider.get());
-  //   // This is a case where Dep3 is injected in the base class.
-  //   MyBaseClass_MembersInjector.injectDep3(instance, dep3Provider.get());
-  // }
+  /**
+   * Returns the {@code injectMembers} method for the {@code MembersInjector}.
+   *
+   * <pre>{@code
+   * @Override
+   * public void injectMembers(Thing instance) {
+   *   injectDep1(instance, dep1Provider.get());
+   *   injectSomeMethod(instance, dep2Provider.get());
+   *   // This is a case where Dep3 is injected in the base class.
+   *   MyBaseClass_MembersInjector.injectDep3(instance, dep3Provider.get());
+   * }
+   * }</pre>
+   */
   private XFunSpec injectMembersMethod(
       MembersInjectionBinding binding,
       ImmutableMap<DependencyRequest, XPropertySpec> frameworkFields) {

@@ -163,10 +163,16 @@ public final class FactoryGenerator extends SourceFileGenerator<ContributionBind
     return factoryFields.isEmpty();
   }
 
-  // private static final class InstanceHolder {
-  //   static final FooModule_ProvidesFooFactory INSTANCE =
-  //       new FooModule_ProvidesFooFactory();
-  // }
+  /**
+   * Returns the nested {@code InstanceHolder} type for a zero-dependency factory.
+   *
+   * <pre>{@code
+   * private static final class InstanceHolder {
+   *   static final FooModule_ProvidesFooFactory INSTANCE =
+   *       new FooModule_ProvidesFooFactory();
+   * }
+   * }</pre>
+   */
   private XTypeSpec staticInstanceHolderType(ContributionBinding binding) {
     XClassName generatedClassName = generatedClassNameForBinding(binding);
     XPropertySpecs.Builder instanceHolderFieldBuilder =
@@ -186,14 +192,20 @@ public final class FactoryGenerator extends SourceFileGenerator<ContributionBind
     return generatedClassNameForBinding(binding).nestedClass("InstanceHolder");
   }
 
-  // private FooModule_ProvidesFooFactory(
-  //     FooModule module,
-  //     Provider<Bar> barProvider,
-  //     Provider<Baz> bazProvider) {
-  //   this.module = module;
-  //   this.barProvider = barProvider;
-  //   this.bazProvider = bazProvider;
-  // }
+  /**
+   * Returns the factory constructor.
+   *
+   * <pre>{@code
+   * private FooModule_ProvidesFooFactory(
+   *     FooModule module,
+   *     Provider<Bar> barProvider,
+   *     Provider<Baz> bazProvider) {
+   *   this.module = module;
+   *   this.barProvider = barProvider;
+   *   this.bazProvider = bazProvider;
+   * }
+   * }</pre>
+   */
   private XFunSpec constructorMethod(FactoryFields factoryFields) {
     XFunSpecs.Builder constructor = constructorBuilder().addModifiers(PRIVATE);
     factoryFields
@@ -206,18 +218,28 @@ public final class FactoryGenerator extends SourceFileGenerator<ContributionBind
     return constructor.build();
   }
 
-  // Example 1: no dependencies.
-  // public static FooModule_ProvidesFooFactory create() {
-  //   return InstanceHolder.INSTANCE;
-  // }
-  //
-  // Example 2: with dependencies.
-  // public static FooModule_ProvidesFooFactory create(
-  //     FooModule module,
-  //     Provider<Bar> barProvider,
-  //     Provider<Baz> bazProvider) {
-  //   return new FooModule_ProvidesFooFactory(module, barProvider, bazProvider);
-  // }
+  /**
+   * Returns the static {@code create} factory method.
+   *
+   * <p>Example 1: no dependencies.
+   *
+   * <pre>{@code
+   * public static FooModule_ProvidesFooFactory create() {
+   *   return InstanceHolder.INSTANCE;
+   * }
+   * }</pre>
+   *
+   * <p>Example 2: with dependencies.
+   *
+   * <pre>{@code
+   * public static FooModule_ProvidesFooFactory create(
+   *     FooModule module,
+   *     Provider<Bar> barProvider,
+   *     Provider<Baz> bazProvider) {
+   *   return new FooModule_ProvidesFooFactory(module, barProvider, bazProvider);
+   * }
+   * }</pre>
+   */
   private XFunSpec staticCreateMethod(ContributionBinding binding, FactoryFields factoryFields) {
     // We use a static create method so that generated components can avoid having to refer to the
     // generic types of the factory.  (Otherwise they may have visibility problems referring to the
@@ -275,19 +297,29 @@ public final class FactoryGenerator extends SourceFileGenerator<ContributionBind
     return createMethodBuilder.build();
   }
 
-  // Example 1: Provision binding.
-  // @Override
-  // public Foo get() {
-  //   return provideFoo(module, barProvider.get(), bazProvider.get());
-  // }
-  //
-  // Example 2: Injection binding with some inject field.
-  // @Override
-  // public Foo get() {
-  //   Foo instance = newInstance(barProvider.get(), bazProvider.get());
-  //   Foo_MembersInjector.injectSomeField(instance, someFieldProvider.get());
-  //   return instance;
-  // }
+  /**
+   * Returns the {@code get} method for the factory.
+   *
+   * <p>Example 1: Provision binding.
+   *
+   * <pre>{@code
+   * @Override
+   * public Foo get() {
+   *   return provideFoo(module, barProvider.get(), bazProvider.get());
+   * }
+   * }</pre>
+   *
+   * <p>Example 2: Injection binding with some inject field.
+   *
+   * <pre>{@code
+   * @Override
+   * public Foo get() {
+   *   Foo instance = newInstance(barProvider.get(), bazProvider.get());
+   *   Foo_MembersInjector.injectSomeField(instance, someFieldProvider.get());
+   *   return instance;
+   * }
+   * }</pre>
+   */
   private XFunSpec getMethod(ContributionBinding binding, FactoryFields factoryFields) {
     UniqueNameSet uniqueFieldNames = new UniqueNameSet();
     factoryFields
@@ -366,11 +398,15 @@ public final class FactoryGenerator extends SourceFileGenerator<ContributionBind
     }
   }
 
-  // Example:
-  //
-  // public static Foo newInstance(Bar bar, Baz baz) {
-  //   return new Foo(bar, baz);
-  // }
+  /**
+   * Returns the static {@code newInstance} proxy method for constructor injection.
+   *
+   * <pre>{@code
+   * public static Foo newInstance(Bar bar, Baz baz) {
+   *   return new Foo(bar, baz);
+   * }
+   * }</pre>
+   */
   private ImmutableList<XFunSpec> staticProxyMethodsForInjection(ContributionBinding binding) {
     XConstructorElement constructor = asConstructor(binding.bindingElement().get());
     XTypeElement enclosingType = constructor.getEnclosingElement();
@@ -388,11 +424,15 @@ public final class FactoryGenerator extends SourceFileGenerator<ContributionBind
         XCodeBlock.ofNewInstance(enclosingType.getType().asTypeName(), "%L", arguments));
   }
 
-  // Example:
-  //
-  // public static Foo provideFoo(FooModule module, Bar bar, Baz baz) {
-  //   return Preconditions.checkNotNullFromProvides(module.provideFoo(bar, baz));
-  // }
+  /**
+   * Returns the static proxy method for a {@code @Provides} binding.
+   *
+   * <pre>{@code
+   * public static Foo provideFoo(FooModule module, Bar bar, Baz baz) {
+   *   return Preconditions.checkNotNullFromProvides(module.provideFoo(bar, baz));
+   * }
+   * }</pre>
+   */
   private ImmutableList<XFunSpec> staticProxyMethodsForProvision(ProvisionBinding binding) {
     XMethodElement method = asMethod(binding.bindingElement().get());
     XFunSpecs.Builder builder =

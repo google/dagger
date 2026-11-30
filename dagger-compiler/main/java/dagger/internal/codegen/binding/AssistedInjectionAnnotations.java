@@ -419,10 +419,15 @@ public final class AssistedInjectionAnnotations {
           .build();
     }
 
-    // The proxy method signature must be computed from the unresolved factory type (e.g.
-    // `FooFactory<T>`) rather than the component's resolved `factoryType()` (e.g.
-    // `FooFactory<String>`) so that the component's `@Override` implementation matches the
-    // `FooFactory_Proxy` interface generated on disk.
+    /**
+     * Returns the factory method type resolved against the unresolved factory type (e.g. {@code
+     * FooFactory<T>}) rather than the component's resolved {@code factoryType()} (e.g. {@code
+     * FooFactory<String>}).
+     *
+     * <p>The proxy method signature must be computed from the unresolved factory type so that the
+     * component's {@code @Override} implementation matches the {@code FooFactory_Proxy} interface
+     * generated on disk.
+     */
     @Memoized
     XMethodType unresolvedFactoryMethodType() {
       return factoryMethod().asMemberOf(factory().getType());

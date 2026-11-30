@@ -74,8 +74,12 @@ public abstract class BaseProcessingStep implements XProcessingStep {
     }
   }
 
-  // When this method is not implemented by users, all annotated elements will processed by this
-  // processing step.
+  /**
+   * Returns the annotation class names processed by this step.
+   *
+   * <p>When this method is not overridden, all annotated elements will be processed by this
+   * processing step.
+   */
   protected ImmutableSet<ClassName> annotationClassNames() {
     isAnnotationClassNamesOverridden = false;
     return ImmutableSet.of();

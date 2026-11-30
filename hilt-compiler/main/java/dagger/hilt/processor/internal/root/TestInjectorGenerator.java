@@ -40,11 +40,17 @@ public final class TestInjectorGenerator {
     this.metadata = metadata;
   }
 
-  // @GeneratedEntryPoint
-  // @InstallIn(SingletonComponent.class)
-  // public interface FooTest_GeneratedInjector {
-  //   void injectTest(FooTest fooTest);
-  // }
+  /**
+   * Generates the {@code _GeneratedInjector} entry point interface for the test.
+   *
+   * <pre>{@code
+   * @GeneratedEntryPoint
+   * @InstallIn(SingletonComponent.class)
+   * public interface FooTest_GeneratedInjector {
+   *   void injectTest(FooTest fooTest);
+   * }
+   * }</pre>
+   */
   public void generate() throws IOException {
     TypeSpec.Builder builder =
         TypeSpec.interfaceBuilder(metadata.testInjectorName())

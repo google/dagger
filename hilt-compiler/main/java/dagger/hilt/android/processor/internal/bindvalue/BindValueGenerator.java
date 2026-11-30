@@ -62,11 +62,17 @@ final class BindValueGenerator {
     className = Processors.append(testClassName, SUFFIX);
   }
 
-  //  @Module
-  //  @InstallIn(SingletonComponent.class)
-  //  public final class FooTest_BindValueModule {
-  //     // providesMethods ...
-  //  }
+  /**
+   * Generates the {@code _BindValueModule} class for the test.
+   *
+   * <pre>{@code
+   * @Module
+   * @InstallIn(SingletonComponent.class)
+   * public final class FooTest_BindValueModule {
+   *   // providesMethods ...
+   * }
+   * }</pre>
+   */
   void generate() throws IOException {
     TypeSpec.Builder builder = TypeSpec.classBuilder(className);
     JavaPoetExtKt.addOriginatingElement(builder, metadata.testElement())
@@ -88,13 +94,20 @@ final class BindValueGenerator {
         .write(JavaFile.builder(className.packageName(), builder.build()).build(), Mode.Isolating);
   }
 
-  // @Provides
-  // static FooTest providesFooTest(@ApplicationContext Context context) {
-  //   return (FooTest)
-  //       ((TestApplicationComponentManager)
-  //           ((TestApplicationComponentManagerHolder) context).componentManager())
-  //               .getTestInstance();
-  // }
+  /**
+   * Returns the {@code @Provides} method that extracts the test instance from the application
+   * context.
+   *
+   * <pre>{@code
+   * @Provides
+   * static FooTest providesFooTest(@ApplicationContext Context context) {
+   *   return (FooTest)
+   *       ((TestApplicationComponentManager)
+   *           ((TestApplicationComponentManagerHolder) context).componentManager())
+   *               .getTestInstance();
+   * }
+   * }</pre>
+   */
   private MethodSpec providesTestMethod() {
     String methodName = "provides" + testClassName.simpleName();
     MethodSpec.Builder builder =
@@ -114,11 +127,17 @@ final class BindValueGenerator {
     return builder.build();
   }
 
-  // @Provides
-  // @BarQualifier
-  // static Bar providesBarQualifierBar(FooTest test) {
-  //   return test.bar;
-  // }
+  /**
+   * Returns the {@code @Provides} method for a single {@code @BindValue} element.
+   *
+   * <pre>{@code
+   * @Provides
+   * @BarQualifier
+   * static Bar providesBarQualifierBar(FooTest test) {
+   *   return test.bar;
+   * }
+   * }</pre>
+   */
   private MethodSpec providesMethod(BindValueElement bindValue) {
     // We only allow fields in the Test class, which should have unique variable names.
     String methodName =

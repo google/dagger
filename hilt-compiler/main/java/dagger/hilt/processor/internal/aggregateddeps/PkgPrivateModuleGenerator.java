@@ -41,18 +41,23 @@ final class PkgPrivateModuleGenerator {
     this.metadata = metadata;
   }
 
-  // This method creates the following generated code for a pkg-private module, pkg.MyModule:
-  //
-  // package pkg; //same as module
-  //
-  // import dagger.Module;
-  // import dagger.hilt.InstallIn;
-  // import javax.annotation.Generated;
-  //
-  // @Generated("dagger.hilt.processor.internal.aggregateddeps.PkgPrivateModuleGenerator")
-  // @InstallIn(ActivityComponent.class)
-  // @Module(includes = MyModule.class)
-  // public final class HiltModuleWrapper_MyModule {}
+  /**
+   * This method creates the following generated code for a pkg-private module, {@code
+   * pkg.MyModule}:
+   *
+   * <pre>{@code
+   * package pkg; // same as module
+   *
+   * import dagger.Module;
+   * import dagger.hilt.InstallIn;
+   * import javax.annotation.Generated;
+   *
+   * @Generated("dagger.hilt.processor.internal.aggregateddeps.PkgPrivateModuleGenerator")
+   * @InstallIn(ActivityComponent.class)
+   * @Module(includes = MyModule.class)
+   * public final class HiltModuleWrapper_MyModule {}
+   * }</pre>
+   */
   void generate() throws IOException {
     TypeSpec.Builder builder =
         TypeSpec.classBuilder(metadata.generatedClassName().simpleName())

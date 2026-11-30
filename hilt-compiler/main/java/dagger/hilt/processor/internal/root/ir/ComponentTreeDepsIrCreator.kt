@@ -18,7 +18,7 @@ package dagger.hilt.processor.internal.root.ir
 
 import com.squareup.javapoet.ClassName
 
-// Produces ComponentTreeDepsIr for a set of aggregated deps and roots to process.
+/** Produces [ComponentTreeDepsIr] for a set of aggregated deps and roots to process. */
 class ComponentTreeDepsIrCreator
 private constructor(
   private val isSharedTestComponentsEnabled: Boolean,

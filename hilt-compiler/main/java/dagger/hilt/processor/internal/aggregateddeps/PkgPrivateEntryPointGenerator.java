@@ -39,21 +39,24 @@ final class PkgPrivateEntryPointGenerator {
     this.metadata = metadata;
   }
 
-  // This method creates the following generated code for an EntryPoint in pkg.MyEntryPoint that is
-  // package
-  // private
-  //
-  // package pkg; //same package
-  //
-  // import dagger.hilt.InstallIn;
-  // import dagger.hilt.EntryPoint;;
-  // import javax.annotation.Generated;
-  //
-  // @Generated("dagger.hilt.processor.internal.aggregateddeps.PkgPrivateEntryPointGenerator")
-  // @InstallIn(InstallIn.Component.ACTIVITY)
-  // @EntryPoint
-  // public final class HiltWrapper_MyEntryPoint extends MyEntryPoint  {
-  // }
+  /**
+   * This method creates the following generated code for an {@code EntryPoint} in {@code
+   * pkg.MyEntryPoint} that is package-private:
+   *
+   * <pre>{@code
+   * package pkg; // same package
+   *
+   * import dagger.hilt.InstallIn;
+   * import dagger.hilt.EntryPoint;
+   * import javax.annotation.Generated;
+   *
+   * @Generated("dagger.hilt.processor.internal.aggregateddeps.PkgPrivateEntryPointGenerator")
+   * @InstallIn(InstallIn.Component.ACTIVITY)
+   * @EntryPoint
+   * public final class HiltWrapper_MyEntryPoint extends MyEntryPoint {
+   * }
+   * }</pre>
+   */
   void generate() throws IOException {
 
     TypeSpec.Builder entryPointInterfaceBuilder =

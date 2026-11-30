@@ -19,7 +19,7 @@ package dagger.hilt.processor.internal.root.ir
 import com.squareup.javapoet.ClassName
 import kotlin.jvm.Throws
 
-// Validates roots being processed.
+/** Validates roots being processed. */
 object AggregatedRootIrValidator {
   @JvmStatic
   @Throws(InvalidRootsException::class)
@@ -88,5 +88,5 @@ object AggregatedRootIrValidator {
   }
 }
 
-// An exception thrown when root validation fails.
+/** An exception thrown when root validation fails. */
 class InvalidRootsException(msg: String) : Exception(msg)

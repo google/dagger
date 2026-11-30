@@ -51,6 +51,7 @@ public final class RootMetadata {
   private final AliasOfs aliasOfs;
   private final Supplier<ImmutableSetMultimap<ClassName, ClassName>> scopesByComponent =
       memoize(this::getScopesByComponentUncached);
+
   private final Supplier<TestRootMetadata> testRootMetadata =
       memoize(this::testRootMetadataUncached);
 

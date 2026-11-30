@@ -26,6 +26,7 @@ import com.android.build.api.variant.AndroidTest
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import com.android.build.api.variant.Component
 import com.android.build.api.variant.KotlinMultiplatformAndroidComponentsExtension
+import com.android.build.api.variant.KotlinMultiplatformAndroidVariant
 import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import com.android.build.api.variant.ScopedArtifacts
 import com.android.build.api.variant.TestAndroidComponentsExtension
@@ -35,6 +36,7 @@ import dagger.hilt.android.plugin.rules.HiltArtifactCompatibilityRule
 import dagger.hilt.android.plugin.rules.HiltArtifactDisambiguationRule
 import dagger.hilt.android.plugin.task.AggregateDepsTask
 import dagger.hilt.android.plugin.task.HiltCollectClassesTask
+import dagger.hilt.android.plugin.task.HiltKmpTransformClassesTask
 import dagger.hilt.android.plugin.transform.AggregatedPackagesTransform
 import dagger.hilt.android.plugin.transform.AndroidEntryPointClassVisitor
 import dagger.hilt.android.plugin.transform.CopyTransform
@@ -44,6 +46,7 @@ import dagger.hilt.android.plugin.util.addKspTaskProcessorOptions
 import dagger.hilt.android.plugin.util.capitalize
 import dagger.hilt.android.plugin.util.getConfigName
 import dagger.hilt.android.plugin.util.getKaptConfigName
+import dagger.hilt.android.plugin.util.getKmpCompilationClassesDirs
 import dagger.hilt.android.plugin.util.getKspConfigName
 import dagger.hilt.android.plugin.util.onAllVariants
 import dagger.hilt.android.plugin.util.onRootVariants
@@ -107,12 +110,26 @@ class HiltGradlePlugin @Inject constructor(private val providers: ProviderFactor
     val hiltExtension =
       project.extensions.create(HiltExtension::class.java, "hilt", HiltExtensionImpl::class.java)
     HiltPluginEnvironment(project, hiltExtension).apply {
+      validateKmpConfiguration()
       configureCompatibilityRules()
       configureDependencyTransforms()
       configureCompileClasspath()
       configureBytecodeTransformASM()
       configureAggregatingTask()
       configureProcessorFlags()
+    }
+  }
+
+  private fun HiltPluginEnvironment.validateKmpConfiguration() {
+    if (!isKmpProject) {
+      return
+    }
+    androidExtension.onVariants { variant ->
+      check(variant.sources.java != null) {
+        "The Hilt Android Gradle plugin requires Java compilation to be enabled in Kotlin " +
+          "Multiplatform Android Library projects so Hilt's generated Java classes are compiled. " +
+          "Enable `withJava()` inside `kotlin { androidLibrary { ... } }`."
+      }
     }
   }
 
@@ -190,20 +207,47 @@ class HiltGradlePlugin @Inject constructor(private val providers: ProviderFactor
           }
         }
 
-      project.dependencies.add("${getConfigName(variant)}CompileOnly", artifactView.files)
+      project.dependencies.add(
+        "${getConfigName(variant, isKmpProject = isKmpProject)}CompileOnly",
+        artifactView.files,
+      )
     }
   }
 
   private fun HiltPluginEnvironment.configureBytecodeTransformASM() {
     androidExtension.onAllVariants { variant, _ ->
-      variant.instrumentation.transformClassesWith(
-        classVisitorFactoryImplClass = AndroidEntryPointClassVisitor.Factory::class.java,
-        scope = InstrumentationScope.PROJECT,
-        instrumentationParamsConfig = {},
-      )
-      variant.instrumentation.setAsmFramesComputationMode(
-        FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS
-      )
+      if (variant is KotlinMultiplatformAndroidVariant) {
+        // TODO(b/591786278): Remove this workaround once AGP's KmpTaskManager creates
+        // TransformClassesWithAsmTask for KMP main variants and switch back to
+        // variant.instrumentation.transformClassesWith(...).
+        // Workaround for AGP 9.0 KmpTaskManager not creating TransformClassesWithAsmTask for
+        // the main KMP Android library variant. Use ScopedArtifacts to transform project classes
+        // directly instead of variant.instrumentation.transformClassesWith(...) to avoid
+        // double-transforming if a future AGP version wires ASM transforms for KMP main variants.
+        val transformTask =
+          project.tasks.register(
+            "hiltTransformClasses${variant.name.capitalize()}",
+            HiltKmpTransformClassesTask::class.java,
+          )
+        variant.artifacts
+          .forScope(ScopedArtifacts.Scope.PROJECT)
+          .use(transformTask)
+          .toTransform(
+            type = ScopedArtifact.CLASSES,
+            inputJars = HiltKmpTransformClassesTask::inputJars,
+            inputDirectories = HiltKmpTransformClassesTask::inputDirectories,
+            into = HiltKmpTransformClassesTask::outputJar,
+          )
+      } else {
+        variant.instrumentation.transformClassesWith(
+          classVisitorFactoryImplClass = AndroidEntryPointClassVisitor.Factory::class.java,
+          scope = InstrumentationScope.PROJECT,
+          instrumentationParamsConfig = {},
+        )
+        variant.instrumentation.setAsmFramesComputationMode(
+          FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS
+        )
+      }
     }
   }
 
@@ -307,6 +351,15 @@ class HiltGradlePlugin @Inject constructor(private val providers: ProviderFactor
         add(name, project.files(hiltCollectClassesTask.map { it.classesDirectories }))
         add(name, project.files(hiltCollectClassesTask.map { it.testedClassesJars }))
         add(name, project.files(hiltCollectClassesTask.map { it.testedClassesDirectories }))
+        if (isKmpProject) {
+          // TODO(b/591783141): Remove this workaround once AGP's KmpComponentImpl adds Kotlin
+          // compilation outputs to ScopedArtifact.POST_COMPILATION_CLASSES.
+          // AGP's KmpComponentImpl adds Kotlin compilation outputs directly to
+          // ScopedArtifact.CLASSES rather than POST_COMPILATION_CLASSES, so collect them
+          // explicitly for KMP test variants to avoid missing Kotlin test classes without
+          // introducing a circular dependency on ScopedArtifact.CLASSES.
+          add(name, getKmpCompilationClassesDirs(project, variant))
+        }
       }
     }
   }
@@ -349,22 +402,23 @@ class HiltGradlePlugin @Inject constructor(private val providers: ProviderFactor
       val mainBootstrapClasspath = project.files(androidExtension.sdkComponents.bootClasspath)
       if (isJava9Compatible()) {
         compileTask.classpath = classpath.plus(mainBootstrapClasspath)
-        //  Copies argument providers from original task, which should contain the JdkImageInput
-        val javaCompilation =
-          if (isKmpProject) {
-            null
-          } else {
-            variant.javaCompilation
-          }
-        javaCompilation
-          ?.annotationProcessor
-          ?.argumentProviders
-          ?.filter { it is HiltCommandLineArgumentProvider || it is JdkImageInput }
-          ?.forEach { compileTask.options.compilerArgumentProviders.add(it) }
+        if (isKmpProject) {
+          compileTask.options.compilerArgumentProviders.add(createArgsProvider(forKsp = false))
+        } else {
+          // Copies argument providers from original task, which should contain the JdkImageInput
+          variant.javaCompilation
+            ?.annotationProcessor
+            ?.argumentProviders
+            ?.filter { it is HiltCommandLineArgumentProvider || it is JdkImageInput }
+            ?.forEach { compileTask.options.compilerArgumentProviders.add(it) }
+        }
         compileTask.options.compilerArgs.add("-XDstringConcat=inline")
       } else {
         compileTask.classpath = classpath
         compileTask.options.bootstrapClasspath = mainBootstrapClasspath
+        if (isKmpProject) {
+          compileTask.options.compilerArgumentProviders.add(createArgsProvider(forKsp = false))
+        }
       }
       compileTask.options.apply {
         annotationProcessorPath = hiltAnnotationProcessorConfiguration
@@ -394,15 +448,19 @@ class HiltGradlePlugin @Inject constructor(private val providers: ProviderFactor
       // Add user annotation processor configuration, so that SPI plugins and other processors
       // are discoverable.
       val apConfigurations: List<Configuration> = buildList {
-        add(variant.annotationProcessorConfiguration)
-        project.plugins.withId("kotlin-kapt") {
-          project.configurations.findByName(getKaptConfigName(variant))?.let { add(it) }
+        if (!isKmpProject) {
+          add(variant.annotationProcessorConfiguration)
+          project.plugins.withId("kotlin-kapt") {
+            project.configurations.findByName(getKaptConfigName(variant))?.let { add(it) }
+          }
         }
         project.plugins.withId("com.google.devtools.ksp") {
           // Add the main 'ksp' config since the variant aware config does not extend main.
           // https://github.com/google/ksp/issues/1433
           project.configurations.findByName("ksp")?.let { add(it) }
-          project.configurations.findByName(getKspConfigName(variant))?.let { add(it) }
+          project.configurations.findByName(getKspConfigName(variant, isKmpProject))?.let {
+            add(it)
+          }
         }
       }
       extendsFrom(*apConfigurations.toTypedArray())
@@ -412,28 +470,11 @@ class HiltGradlePlugin @Inject constructor(private val providers: ProviderFactor
   }
 
   private fun HiltPluginEnvironment.configureProcessorFlags() {
-    val projectType =
-      when (androidExtension) {
-        is ApplicationAndroidComponentsExtension -> GradleProjectType.APP
-        is LibraryAndroidComponentsExtension -> GradleProjectType.LIBRARY
-        is KotlinMultiplatformAndroidComponentsExtension -> GradleProjectType.LIBRARY
-        is TestAndroidComponentsExtension -> GradleProjectType.TEST
-        else -> error("Hilt plugin does not know how to configure '$androidExtension'")
-      }
-
     androidExtension.onAllVariants { variant, _ ->
       // Pass annotation processor flags via a CommandLineArgumentProvider so that plugin
       // options defined in the extension are populated from the user's build file.
-      fun createArgsProvider(forKsp: Boolean) =
-        HiltCommandLineArgumentProvider(
-          forKsp = forKsp,
-          projectType = projectType,
-          enableAggregatingTask = isAggregatingTaskEnabled(),
-          disableCrossCompilationRootValidation = !isCrossCompilationRootValidationEnabled(),
-          enableFastInit = isFastInitEnabled(),
-        )
-      val javaArgsProvider = createArgsProvider(false)
-      val kspArgsProvider = createArgsProvider(true)
+      val javaArgsProvider = createArgsProvider(forKsp = false)
+      val kspArgsProvider = createArgsProvider(forKsp = true)
 
       addKaptTaskProcessorOptions(project, variant, javaArgsProvider)
       addKspTaskProcessorOptions(project, variant, kspArgsProvider)
@@ -558,6 +599,24 @@ private class HiltPluginEnvironment(
       } ?: error("Could not find the Android Gradle Plugin (AGP) components extension.")
 
   val isKmpProject: Boolean = androidExtension is KotlinMultiplatformAndroidComponentsExtension
+
+  val projectType: GradleProjectType =
+    when (androidExtension) {
+      is ApplicationAndroidComponentsExtension -> GradleProjectType.APP
+      is LibraryAndroidComponentsExtension -> GradleProjectType.LIBRARY
+      is KotlinMultiplatformAndroidComponentsExtension -> GradleProjectType.LIBRARY
+      is TestAndroidComponentsExtension -> GradleProjectType.TEST
+      else -> error("Hilt plugin does not know how to configure '$androidExtension'")
+    }
+
+  fun createArgsProvider(forKsp: Boolean) =
+    HiltCommandLineArgumentProvider(
+      forKsp = forKsp,
+      projectType = projectType,
+      enableAggregatingTask = isAggregatingTaskEnabled(),
+      disableCrossCompilationRootValidation = !isCrossCompilationRootValidationEnabled(),
+      enableFastInit = isFastInitEnabled(),
+    )
 
   private val commonExtension by lazy {
     project.extensions.findByType(CommonExtension::class.java)

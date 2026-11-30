@@ -93,7 +93,10 @@ internal fun addKspTaskProcessorOptions(
     fun Task.matchesVariant() =
       name == "ksp${variantName}Kotlin" ||
         // Task names in shared/src/AndroidMain in KMP projects has a platform suffix.
-        name == "ksp${variantName}KotlinAndroid"
+        name == "ksp${variantName}KotlinAndroid" ||
+        // Task names in com.android.kotlin.multiplatform.library projects have no Kotlin suffix
+        // (e.g. kspAndroidMain, kspAndroidHostTest, kspAndroidDeviceTest).
+        name == "ksp$variantName"
 
     if (kspOneTaskClass != null) {
       project.tasks.withType(kspOneTaskClass).configureEach { task ->

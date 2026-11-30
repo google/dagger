@@ -31,8 +31,22 @@ import org.objectweb.asm.Opcodes
 class AndroidEntryPointClassVisitor(
   private val apiVersion: Int,
   nextClassVisitor: ClassVisitor,
-  private val classContext: ClassContext
+  private val hasOnReceiveBytecodeInjectionMarker: (superclassFQName: String) -> Boolean,
 ) : ClassVisitor(apiVersion, nextClassVisitor) {
+
+  constructor(
+    apiVersion: Int,
+    nextClassVisitor: ClassVisitor,
+    classContext: ClassContext,
+  ) : this(
+    apiVersion = apiVersion,
+    nextClassVisitor = nextClassVisitor,
+    hasOnReceiveBytecodeInjectionMarker = { newSuperclassFQName ->
+      classContext.loadClassData(newSuperclassFQName)
+        ?.classAnnotations?.contains(ON_RECEIVE_MARKER_ANNOTATION)
+        ?: error("Cannot load class $newSuperclassFQName!")
+    },
+  )
 
   abstract class Factory : AsmClassVisitorFactory<InstrumentationParameters.None> {
     override fun createClassVisitor(
@@ -191,12 +205,8 @@ class AndroidEntryPointClassVisitor(
    * Check if Hilt generated class is a BroadcastReceiver with the marker annotation which means
    * a super.onReceive invocation has to be inserted in the implementation.
    */
-  private fun hasOnReceiveBytecodeInjectionMarker(): Boolean {
-    val newSuperclassFQName = newSuperclassName.toFQName()
-    return classContext.loadClassData(newSuperclassFQName)
-      ?.classAnnotations?.contains(ON_RECEIVE_MARKER_ANNOTATION)
-      ?: error("Cannot load class $newSuperclassFQName!")
-  }
+  private fun hasOnReceiveBytecodeInjectionMarker(): Boolean =
+    hasOnReceiveBytecodeInjectionMarker.invoke(newSuperclassName.toFQName())
 
   /**
    * Return a fully qualified name from an internal name.

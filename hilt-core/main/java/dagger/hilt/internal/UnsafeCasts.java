@@ -19,7 +19,10 @@ package dagger.hilt.internal;
 /** Runtime utility method for performing a casting in generated code. */
 public final class UnsafeCasts {
 
-  // Only used where code generations makes it safe.
+  /**
+   * Casts {@code obj} to {@code T} without an unchecked warning; only used where code generation
+   * makes the cast safe.
+   */
   @SuppressWarnings({"TypeParameterUnusedInFormals", "unchecked"})
   public static <T> T unsafeCast(Object obj) {
     return (T) obj;

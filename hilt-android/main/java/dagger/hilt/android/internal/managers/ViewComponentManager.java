@@ -98,7 +98,7 @@ public final class ViewComponentManager implements GeneratedComponentManager<Obj
     }
   }
 
-  /* Returns the component manager of the parent or null if not found. */
+  /** Returns the component manager of the parent or null if not found. */
   public GeneratedComponentManager<?> maybeGetParentComponentManager() {
     return getParentComponentManager(/*allowMissing=*/ true);
   }

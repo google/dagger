@@ -56,7 +56,10 @@ public final class HiltViewModelFactory implements ViewModelProvider.Factory {
     @HiltViewModelMap
     Map<Class<?>, Provider<ViewModel>> getHiltViewModelMap();
 
-    // From ViewModel class names to user defined @AssistedFactory-annotated implementations.
+    /**
+     * Returns a map from ViewModel class names to user-defined {@code @AssistedFactory}-annotated
+     * implementations.
+     */
     @HiltViewModelAssistedMap
     Map<Class<?>, Object> getHiltViewModelAssistedMap();
   }
@@ -193,6 +196,11 @@ public final class HiltViewModelFactory implements ViewModelProvider.Factory {
     ViewModelComponentBuilder getViewModelComponentBuilder();
   }
 
+  /**
+   * Creates a {@code ViewModelProvider.Factory} retrieving the view model key set and component
+   * builder from an activity entry point, used by AndroidX for owners not supported by default in
+   * Hilt (e.g. {@code NavBackStackEntry}).
+   */
   public static ViewModelProvider.Factory createInternal(
       @NonNull Activity activity,
       @NonNull SavedStateRegistryOwner owner,

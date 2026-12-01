@@ -74,8 +74,8 @@ loadScripts(document, 'script');</script>
 <div class="block">A Hilt component that has the lifetime of a single <code>ViewModel</code>.
 
  <p>This Hilt component is the source of <a href="../lifecycle/HiltViewModel.html" title="annotation interface in dagger.hilt.android.lifecycle"><code>HiltViewModel</code></a>-annotated <code>ViewModel</code>s
- used by the <code>dagger.hilt.android.lifecycle.HiltViewModelFactory</code>. It contains a default
- binding for the <code>SavedStateHandle</code> associated with the <code>
+ used by the <a href="../internal/lifecycle/HiltViewModelFactory.html" title="class in dagger.hilt.android.internal.lifecycle"><code>HiltViewModelFactory</code></a>. It contains a
+ default binding for the <code>SavedStateHandle</code> associated with the <code>
  ViewModel</code> that can be used by other dependencies provided by the component.
 
  <p>Dependencies available in the <a href="../../components/SingletonComponent.html" title="interface in dagger.hilt.components"><code>SingletonComponent</code></a> and <a href="ActivityRetainedComponent.html" title="interface in dagger.hilt.android.components"><code>ActivityRetainedComponent</code></a> are also available in this component since it is a child of <code>

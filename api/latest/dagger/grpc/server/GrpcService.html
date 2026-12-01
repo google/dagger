@@ -77,21 +77,19 @@ loadScripts(document, 'script');</script>
 
  <ul>
  <li>Interfaces <code>FooComponent</code> and <code>FooComponent.Factory</code>.
- <li><a href="../../Module.html" title="annotation interface in dagger">Modules</a> <code>FooGrpcProxyModule</code> and <code>
-     FooGrpcServiceModule</code>.
+ <li>Modules <code>FooGrpcProxyModule</code> and <code>FooGrpcServiceModule</code>.
  </ul>
 
  <p>To use these types to configure a server:
 
  <ol>
- <li>Create a <a href="../../Subcomponent.html" title="annotation interface in dagger">subcomponent</a> that implements <code>FooComponent</code>
-     and installs <code>FooGrpcServiceModule</code>.
- <li>Install <a href="NettyServerModule.html" title="class in dagger.grpc.server"><code>NettyServerModule</code></a> or another <a href="ServerModule.html" title="class in dagger.grpc.server"><code>ServerModule</code></a> subclass and <code>
-     FooGrpcProxyModule</code> into your <code>@Singleton</code> <a href="../../Component.html" title="annotation interface in dagger">component</a>.
- <li>Bind an implementation of <code>FooComponent.Factory</code> in your <code>@Singleton</code> <a href="../../Component.html" title="annotation interface in dagger">component</a>. The
-     implementation will typically inject the <code>@Singleton</code>
-     <a href="../../Component.html" title="annotation interface in dagger">component</a> and call subcomponent factory methods to instantiate
-     the correct subcomponent.
+ <li>Create a subcomponent that implements <code>FooComponent</code> and installs <code>
+     FooGrpcServiceModule</code>.
+ <li>Install <code>NettyServerModule</code> or another <code>ServerModule</code> subclass and <code>
+     FooGrpcProxyModule</code> into your <code>@Singleton</code> component.
+ <li>Bind an implementation of <code>FooComponent.Factory</code> in your <code>@Singleton</code> component. The implementation will typically inject the
+     <code>@Singleton</code> component and call subcomponent factory methods to
+     instantiate the correct subcomponent.
  </ol></div>
 </section>
 <section class="summary">

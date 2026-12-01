@@ -74,8 +74,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Identifies a <code>ViewModel</code> for construction injection.
 
  <p>The <code>ViewModel</code> annotated with <a href="HiltViewModel.html" title="annotation interface in dagger.hilt.android.lifecycle"><code>HiltViewModel</code></a> will be available for creation by
- the <code>dagger.hilt.android.lifecycle.HiltViewModelFactory</code> and can be retrieved by default in
- an <code>Activity</code> or <code>Fragment</code> annotated with <a href="../AndroidEntryPoint.html" title="annotation interface in dagger.hilt.android"><code>AndroidEntryPoint</code></a>. The <code>HiltViewModel</code> containing a constructor
+ the <a href="../internal/lifecycle/HiltViewModelFactory.html" title="class in dagger.hilt.android.internal.lifecycle"><code>HiltViewModelFactory</code></a> and can be retrieved by
+ default in an <code>Activity</code> or <code>Fragment</code> annotated with <a href="../AndroidEntryPoint.html" title="annotation interface in dagger.hilt.android"><code>AndroidEntryPoint</code></a>. The <code>HiltViewModel</code> containing a constructor
  annotated with <code>Inject</code> will have its dependencies defined in the constructor
  parameters injected by Dagger's Hilt.
 

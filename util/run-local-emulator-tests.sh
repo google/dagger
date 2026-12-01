@@ -10,7 +10,9 @@ readonly GRADLE_PROJECTS=(
     "javatests/artifacts/hilt-android/simpleKotlin"
     "javatests/artifacts/hilt-android/viewmodel"
     "javatests/artifacts/hilt-android/lazyclasskey"
+    "javatests/artifacts/hilt-android/kmp"
     "javatests/artifacts/dagger/lazyclasskey"
+    "javatests/artifacts/dagger/kmp"
 )
 for project in "${GRADLE_PROJECTS[@]}"; do
     echo "Running gradle Android emulator tests for $project"

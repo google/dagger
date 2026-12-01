@@ -26,6 +26,10 @@ readonly JAVA_ANDROID_GRADLE_PROJECTS=(
 readonly KOTLIN_ANDROID_GRADLE_PROJECTS=(
     "javatests/artifacts/hilt-android/simpleKotlin"
 )
+readonly KMP_ANDROID_GRADLE_PROJECTS=(
+    "javatests/artifacts/dagger/kmp"
+    "javatests/artifacts/hilt-android/kmp"
+)
 
 for project in "${JAVA_ANDROID_GRADLE_PROJECTS[@]}"; do
     echo "Running gradle tests for $project with AGP $AGP_VERSION_INPUT"
@@ -38,4 +42,10 @@ for project in "${KOTLIN_ANDROID_GRADLE_PROJECTS[@]}"; do
     ./$project/gradlew -p $project assembleDebug $GRADLE_ARGS
     ./$project/gradlew -p $project testWithKaptDebugUnitTest --continue $GRADLE_ARGS
     ./$project/gradlew -p $project testWithKspDebugUnitTest --continue $GRADLE_ARGS
+done
+
+for project in "${KMP_ANDROID_GRADLE_PROJECTS[@]}"; do
+    echo "Running gradle tests for $project with AGP $AGP_VERSION_INPUT"
+    ./$project/gradlew -p $project bundleAndroidMainAar assembleAndroidTest assembleDebug $GRADLE_ARGS
+    ./$project/gradlew -p $project testAndroidHostTest testDebugUnitTest --continue $GRADLE_ARGS
 done

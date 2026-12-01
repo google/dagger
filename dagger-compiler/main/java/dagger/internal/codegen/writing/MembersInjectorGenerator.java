@@ -32,7 +32,7 @@ import static dagger.internal.codegen.writing.InjectionMethods.copyParameter;
 import static dagger.internal.codegen.writing.InjectionMethods.copyParameters;
 import static dagger.internal.codegen.xprocessing.Accessibility.isRawTypePubliclyAccessible;
 import static dagger.internal.codegen.xprocessing.Accessibility.isTypeAccessibleFrom;
-import static dagger.internal.codegen.xprocessing.Accessibility.isTypeAccessibleFromPublicApi;
+import static dagger.internal.codegen.xprocessing.Accessibility.publicApiTypeName;
 import static dagger.internal.codegen.xprocessing.XAnnotationSpecs.Suppression.RAWTYPES;
 import static dagger.internal.codegen.xprocessing.XAnnotationSpecs.suppressWarnings;
 import static dagger.internal.codegen.xprocessing.XCodeBlocks.makeParametersCodeBlock;
@@ -258,17 +258,21 @@ public final class MembersInjectorGenerator extends SourceFileGenerator<MembersI
 
   private XCodeBlock copyInstance(
       XFunSpecs.Builder methodBuilder, UniqueNameSet parameterNameSet, XType type) {
-    boolean isTypeNameAccessible = isRawTypePubliclyAccessible(type);
+    XTypeName typeName = type.asTypeName();
+    XTypeName publicTypeName =
+        isRawTypePubliclyAccessible(type)
+            ? typeName
+            : XTypeName.ANY_OBJECT.copy(/* nullable= */ true);
     XCodeBlock instance =
         copyParameter(
             methodBuilder,
             parameterNameSet.getUniqueName("instance"),
-            type.asTypeName(),
+            typeName,
+            publicTypeName,
             Nullability.NOT_NULLABLE,
-            isTypeNameAccessible,
             compilerOptions);
     // If we had to cast the instance add an extra parenthesis incase we're calling a method on it.
-    return isTypeNameAccessible ? instance : XCodeBlock.of("(%L)", instance);
+    return typeName.equals(publicTypeName) ? instance : XCodeBlock.of("(%L)", instance);
   }
 
   /**
@@ -336,21 +340,12 @@ public final class MembersInjectorGenerator extends SourceFileGenerator<MembersI
             .returns(membersInjectorOf(membersInjectedTypeName(binding)));
 
     ImmutableList.Builder<XCodeBlock> arguments = ImmutableList.builder();
-    frameworkFields
-        .forEach(
-            (dependencyRequest, field) -> {
-              String parameterName = field.getName(); // SUPPRESS_GET_NAME_CHECK
-              XType dependencyType = dependencyRequest.key().type().xprocessing();
-              arguments.add(
-                  copyFrameworkParameter(
-                      createMethodBuilder,
-                      parameterName,
-                      field.getType(),
-                      Nullability.NOT_NULLABLE,
-                      /* isTypeNameAccessible= */
-                      isTypeAccessibleFromPublicApi(dependencyType, compilerOptions),
-                      compilerOptions));
-            });
+    frameworkFields.forEach((dependencyRequest, field) -> {
+      String parameterName = field.getName(); // SUPPRESS_GET_NAME_CHECK
+      arguments.add(
+          copyFrameworkParameter(
+              createMethodBuilder, parameterName, field.getType(), compilerOptions));
+    });
     return createMethodBuilder
         .addStatement(
             "return %L",
@@ -414,10 +409,7 @@ public final class MembersInjectorGenerator extends SourceFileGenerator<MembersI
   }
 
   private XTypeName membersInjectedTypeName(MembersInjectionBinding binding) {
-    XType membersInjectedType = binding.key().type().xprocessing();
-    return isTypeAccessibleFromPublicApi(membersInjectedType, compilerOptions)
-        ? membersInjectedType.asTypeName()
-        : XTypeName.ANY_OBJECT;
+    return publicApiTypeName(binding.key().type().xprocessing()).copy(/* nullable= */ false);
   }
 
   private static ImmutableMap<DependencyRequest, XPropertySpec> frameworkFields(

@@ -22,6 +22,7 @@ import static androidx.room3.compiler.processing.XElementKt.isMethodParameter;
 import static androidx.room3.compiler.processing.XElementKt.isTypeElement;
 import static com.google.common.collect.Iterables.getLast;
 import static dagger.internal.codegen.model.BindingKind.MEMBERS_INJECTOR;
+import static dagger.internal.codegen.xprocessing.Accessibility.isTypeAccessibleFromPublicApi;
 import static dagger.internal.codegen.xprocessing.NullableTypeNames.asNullableTypeName;
 import static dagger.internal.codegen.xprocessing.XElements.getSimpleName;
 
@@ -47,6 +48,18 @@ import java.util.Optional;
  * </ul>
  */
 public final class FrameworkField {
+
+  /**
+   * Returns {@code true} if a component framework field for {@code type} must use a wildcard type
+   * argument (e.g. {@code Provider<?>}) rather than {@code type}.
+   *
+   * <p>In Kotlin codegen, component framework fields use {@code Provider<T>}/{@code Producer<T>}
+   * only for public non-parameterized types and {@code Provider<?>}/{@code Producer<?>} otherwise.
+   * In Java codegen, this always returns {@code false}.
+   */
+  public static boolean useWildcardType(XType type) {
+    return !isTypeAccessibleFromPublicApi(type);
+  }
 
   /**
    * Creates a framework field.

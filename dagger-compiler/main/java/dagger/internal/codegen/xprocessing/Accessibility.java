@@ -20,6 +20,7 @@ import static androidx.room3.compiler.processing.XElementKt.isField;
 import static androidx.room3.compiler.processing.XElementKt.isTypeElement;
 import static androidx.room3.compiler.processing.XTypeKt.isArray;
 import static androidx.room3.compiler.processing.compat.XConverters.getProcessingEnv;
+import static dagger.internal.codegen.xprocessing.NullableTypeNames.asNullableTypeName;
 import static dagger.internal.codegen.xprocessing.XElements.asTypeElement;
 import static dagger.internal.codegen.xprocessing.XElements.isExecutable;
 import static dagger.internal.codegen.xprocessing.XElements.isPackage;
@@ -69,21 +70,26 @@ public final class Accessibility {
     // the raw type is publicly accessible.
     return isTypeAccessibleFromPublicApi(type)
         ? XExpressionType.create(type)
-        : XExpressionType.create(getProcessingEnv(type).requireType(XTypeName.ANY_OBJECT));
+        : XExpressionType.create(
+            getProcessingEnv(type).requireType(XTypeName.ANY_OBJECT).makeNullable());
   }
 
   /**
-   * Returns {@code true} if the given type can be referenced from the public API of a method.
-   *
-   * <p>When generating Java, this method always returns {@code true}, since any type can be
-   * referenced from the public API of a method that has access to it.
-   *
-   * <p>When generating Kotlin, this method only returns {@code true} for public types.
+   * Returns a publicly accessible {@link XTypeName} for the given {@code type}, falling back to
+   * nullable {@code Any?} when {@code type} is not publicly accessible in Kotlin codegen.
    */
-  public static boolean isTypeAccessibleFromPublicApi(XType type, CompilerOptions compilerOptions) {
-    // TODO: b/432473752 - Remove this overload and migrate callers to
-    // isTypeAccessibleFromPublicApi(XType).
-    return isTypeAccessibleFromPublicApi(type);
+  public static XTypeName publicApiTypeName(XType type) {
+    return publicApiType(type).asTypeName();
+  }
+
+  /**
+   * Returns a publicly accessible {@link XTypeName} for the given {@code type} and {@code
+   * nullability}, falling back to nullable {@code Any?} when {@code type} is not publicly
+   * accessible in Kotlin codegen.
+   */
+  public static XTypeName publicApiTypeName(
+      XType type, Nullability nullability, CompilerOptions compilerOptions) {
+    return asNullableTypeName(publicApiTypeName(type), nullability, compilerOptions);
   }
 
   /**

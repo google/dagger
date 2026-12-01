@@ -33,7 +33,6 @@ import static dagger.internal.codegen.xprocessing.XCodeBlocks.toParametersCodeBl
 import static dagger.internal.codegen.xprocessing.XElements.asExecutable;
 import static dagger.internal.codegen.xprocessing.XElements.asMethodParameter;
 import static dagger.internal.codegen.xprocessing.XElements.getSimpleName;
-import static dagger.internal.codegen.xprocessing.XTypeNames.asClassName;
 import static dagger.internal.codegen.xprocessing.XTypes.erasedTypeName;
 
 import androidx.room3.compiler.codegen.XClassName;
@@ -272,46 +271,27 @@ final class InjectionMethods {
       List<? extends XVariableElement> parameters,
       CompilerOptions compilerOptions) {
     return parameters.stream()
-        .map(
-            parameter -> {
-              String name =
-                  parameterNameSet.getUniqueName(
-                      isMethodParameter(parameter)
-                          ? asMethodParameter(parameter).getJvmName()
-                          : getSimpleName(parameter));
-              boolean isTypeNameAccessible = isRawTypePubliclyAccessible(parameter.getType());
-              return copyParameter(
-                  methodBuilder,
-                  name,
-                  parameter.getType().asTypeName(),
-                  Nullability.of(parameter),
-                  isTypeNameAccessible,
-                  compilerOptions);
-            })
+        .map(parameter -> {
+          String name =
+              parameterNameSet.getUniqueName(
+                  isMethodParameter(parameter)
+                      ? asMethodParameter(parameter).getJvmName()
+                      : getSimpleName(parameter));
+          XType type = parameter.getType();
+          XTypeName typeName = type.asTypeName();
+          XTypeName publicTypeName =
+              isRawTypePubliclyAccessible(type)
+                  ? typeName
+                  : XTypeName.ANY_OBJECT.copy(/* nullable= */ true);
+          return copyParameter(
+              methodBuilder,
+              name,
+              typeName,
+              publicTypeName,
+              Nullability.of(parameter),
+              compilerOptions);
+        })
         .collect(toParametersCodeBlock());
-  }
-
-  /**
-   * Adds the parameter to the given {@code methodBuilder} and returns a code block that can be used
-   * to call the parameter.
-   *
-   * <p>If {@code isTypeNameAccessible} is false, {@link Object} is used as the parameter type and
-   * the returned code block will contain a cast to {@code typeName}.
-   */
-  static XCodeBlock copyParameter(
-      XFunSpecs.Builder methodBuilder,
-      String name,
-      XTypeName typeName,
-      Nullability nullability,
-      boolean isTypeNameAccessible,
-      CompilerOptions compilerOptions) {
-    return copyParameter(
-        methodBuilder,
-        name,
-        typeName,
-        isTypeNameAccessible ? typeName : XTypeName.ANY_OBJECT.copy(/* nullable= */ true),
-        nullability,
-        compilerOptions);
   }
 
   /**
@@ -339,23 +319,16 @@ final class InjectionMethods {
    * Adds the framework parameter to the given {@code methodBuilder} and returns a code block that
    * can be used to call the parameter.
    *
-   * <p>If the given {@code typeName} is not accessible, the unbounded framework type, e.g. {@code
-   * Provider<?>} is used as the parameter type instead, and the code block will contain a cast to
-   * the {@code typeName}.
+   * <p>When generating Kotlin, the unbounded framework type (e.g. {@code Provider<*>}) is used as
+   * the parameter type and the returned code block will contain a cast to {@code typeName}.
    */
   static XCodeBlock copyFrameworkParameter(
       XFunSpecs.Builder methodBuilder,
       String name,
       XTypeName typeName,
-      Nullability nullability,
-      boolean isTypeNameAccessible,
       CompilerOptions compilerOptions) {
-    boolean useRawFrameworkType = !isTypeNameAccessible;
-    XTypeName publicTypeName =
-        useRawFrameworkType
-            ? asClassName(typeName.getRawTypeName()).parametrizedBy(XTypeName.ANY_WILDCARD)
-            : typeName;
+    XTypeName publicTypeName = typeName;
     return copyParameter(
-        methodBuilder, name, typeName, publicTypeName, nullability, compilerOptions);
+        methodBuilder, name, typeName, publicTypeName, Nullability.NOT_NULLABLE, compilerOptions);
   }
 }

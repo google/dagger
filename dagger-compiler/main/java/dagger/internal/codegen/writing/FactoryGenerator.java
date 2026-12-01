@@ -30,7 +30,7 @@ import static dagger.internal.codegen.writing.GwtCompatibility.gwtIncompatibleAn
 import static dagger.internal.codegen.writing.InjectionMethods.copyFrameworkParameter;
 import static dagger.internal.codegen.writing.InjectionMethods.copyParameter;
 import static dagger.internal.codegen.writing.InjectionMethods.copyParameters;
-import static dagger.internal.codegen.xprocessing.Accessibility.isTypeAccessibleFromPublicApi;
+import static dagger.internal.codegen.xprocessing.Accessibility.publicApiTypeName;
 import static dagger.internal.codegen.xprocessing.NullableTypeNames.asNullableTypeName;
 import static dagger.internal.codegen.xprocessing.XAnnotationSpecs.Suppression.RAWTYPES;
 import static dagger.internal.codegen.xprocessing.XAnnotationSpecs.Suppression.UNCHECKED;
@@ -88,6 +88,7 @@ import dagger.internal.codegen.writing.InjectionMethods.ProvisionMethod;
 import dagger.internal.codegen.xprocessing.Nullability;
 import dagger.internal.codegen.xprocessing.XAnnotationSpecs;
 import dagger.internal.codegen.xprocessing.XFunSpecs;
+import dagger.internal.codegen.xprocessing.XParameterSpecs;
 import dagger.internal.codegen.xprocessing.XPropertySpecs;
 import dagger.internal.codegen.xprocessing.XTypeNames;
 import dagger.internal.codegen.xprocessing.XTypeSpecs;
@@ -257,35 +258,24 @@ public final class FactoryGenerator extends SourceFileGenerator<ContributionBind
       createMethodBuilder.addStatement("return %T.INSTANCE", instanceHolderClassName(binding));
     } else {
       ImmutableList.Builder<XCodeBlock> arguments = ImmutableList.builder();
-      factoryFields.moduleField.ifPresent(
-          module -> {
-            String moduleName = module.getName(); // SUPPRESS_GET_NAME_CHECK
-            XType moduleType = binding.bindingTypeElement().get().getType();
-            arguments.add(
-                copyParameter(
-                    createMethodBuilder,
-                    moduleName,
-                    module.getType(),
-                    Nullability.NOT_NULLABLE,
-                    /* isTypeNameAccessible= */
-                    isTypeAccessibleFromPublicApi(moduleType, compilerOptions),
-                    compilerOptions));
-          });
-      factoryFields.frameworkFields
-          .forEach(
-              (dependencyRequest, field) -> {
-                String parameterName = field.getName(); // SUPPRESS_GET_NAME_CHECK
-                XType dependencyType = dependencyRequest.key().type().xprocessing();
-                arguments.add(
-                    copyFrameworkParameter(
-                        createMethodBuilder,
-                        parameterName,
-                        field.getType(),
-                        Nullability.NOT_NULLABLE,
-                        /* isTypeNameAccessible= */
-                        isTypeAccessibleFromPublicApi(dependencyType, compilerOptions),
-                        compilerOptions));
-              });
+      factoryFields.moduleField.ifPresent(module -> {
+        String moduleName = module.getName(); // SUPPRESS_GET_NAME_CHECK
+        XType moduleType = binding.bindingTypeElement().get().getType();
+        arguments.add(
+            copyParameter(
+                createMethodBuilder,
+                moduleName,
+                module.getType(),
+                publicApiTypeName(moduleType),
+                Nullability.NOT_NULLABLE,
+                compilerOptions));
+      });
+      factoryFields.frameworkFields.forEach((dependencyRequest, field) -> {
+        String parameterName = field.getName(); // SUPPRESS_GET_NAME_CHECK
+        arguments.add(
+            copyFrameworkParameter(
+                createMethodBuilder, parameterName, field.getType(), compilerOptions));
+      });
       createMethodBuilder
           .addStatement(
               "return %L",
@@ -336,19 +326,15 @@ public final class FactoryGenerator extends SourceFileGenerator<ContributionBind
                 toImmutableMap(
                     parameter -> parameter,
                     parameter -> {
-                      boolean eraseTypeParameter =
-                          shouldEraseTypeParameter(parameter.getType(), compilerOptions);
-                      return copyParameter(
-                          getMethod,
-                          uniqueFieldNames.getUniqueName(parameter.getJvmName()),
-                          eraseTypeParameter
-                              ? XTypeName.ANY_OBJECT.copy(/* nullable= */ true)
-                              : parameter.getType().asTypeName(),
-                          Nullability.of(parameter),
-                          /* isTypeNameAccessible= */ eraseTypeParameter
-                              || isTypeAccessibleFromPublicApi(
-                                  parameter.getType(), compilerOptions),
-                          compilerOptions);
+                      String name = uniqueFieldNames.getUniqueName(parameter.getJvmName());
+                      Nullability nullability = Nullability.of(parameter);
+                      getMethod.addParameter(
+                          XParameterSpecs.of(
+                              name,
+                              publicApiTypeName(parameter.getType()),
+                              nullability,
+                              compilerOptions));
+                      return XCodeBlock.of("%N", name);
                     }));
 
     XCodeBlock invokeNewInstance =
@@ -485,17 +471,18 @@ public final class FactoryGenerator extends SourceFileGenerator<ContributionBind
 
   private XCodeBlock copyInstance(
       XFunSpecs.Builder methodBuilder, UniqueNameSet parameterNameSet, XType type) {
-    boolean isTypeNameAccessible = isTypeAccessibleFromPublicApi(type, compilerOptions);
+    XTypeName typeName = type.asTypeName();
+    XTypeName publicTypeName = publicApiTypeName(type);
     XCodeBlock instance =
         copyParameter(
             methodBuilder,
             parameterNameSet.getUniqueName("instance"),
-            type.asTypeName(),
+            typeName,
+            publicTypeName,
             Nullability.NOT_NULLABLE,
-            isTypeNameAccessible,
             compilerOptions);
     // If we had to cast the module add an extra parenthesis since we're calling a method on it.
-    return isTypeNameAccessible ? instance : XCodeBlock.of("(%L)", instance);
+    return typeName.equals(publicTypeName) ? instance : XCodeBlock.of("(%L)", instance);
   }
 
   private XAnnotationSpec scopeMetadataAnnotation(ContributionBinding binding) {
@@ -552,11 +539,7 @@ public final class FactoryGenerator extends SourceFileGenerator<ContributionBind
   }
 
   private XTypeName providedTypeName(ContributionBinding binding) {
-    XTypeName typeName =
-        isTypeAccessibleFromPublicApi(binding.contributedType())
-            ? binding.contributedType().asTypeName()
-            : XTypeName.ANY_OBJECT.copy(/* nullable= */ true);
-    return asNullableTypeName(typeName, binding.nullability(), compilerOptions);
+    return publicApiTypeName(binding.contributedType(), binding.nullability(), compilerOptions);
   }
 
   /**

@@ -74,7 +74,6 @@ final class SwitchingProviders {
       new LinkedHashMap<>();
 
   private final ShardImplementation shardImplementation;
-  private final CompilerOptions compilerOptions;
   private final XProcessingEnv processingEnv;
   private final XTypeName typeVariable;
   private final int maxCasesPerSwitch;
@@ -85,7 +84,6 @@ final class SwitchingProviders {
       CompilerOptions compilerOptions,
       XProcessingEnv processingEnv) {
     this.shardImplementation = checkNotNull(shardImplementation);
-    this.compilerOptions = checkNotNull(compilerOptions);
     this.processingEnv = checkNotNull(processingEnv);
     this.maxCasesPerSwitch = compilerOptions.casesPerSwitchingProviderSwitch();
     this.maxCasesPerClass = (long) maxCasesPerSwitch * maxCasesPerSwitch;

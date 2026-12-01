@@ -26,8 +26,7 @@ import static dagger.internal.codegen.extension.DaggerStreams.toImmutableList;
 import static dagger.internal.codegen.writing.GwtCompatibility.gwtIncompatibleAnnotation;
 import static dagger.internal.codegen.writing.InjectionMethods.copyFrameworkParameter;
 import static dagger.internal.codegen.writing.InjectionMethods.copyParameter;
-import static dagger.internal.codegen.xprocessing.Accessibility.isTypeAccessibleFromPublicApi;
-import static dagger.internal.codegen.xprocessing.NullableTypeNames.asNullableTypeName;
+import static dagger.internal.codegen.xprocessing.Accessibility.publicApiTypeName;
 import static dagger.internal.codegen.xprocessing.XAnnotationSpecs.Suppression.FUTURE_RETURN_VALUE_IGNORED;
 import static dagger.internal.codegen.xprocessing.XAnnotationSpecs.Suppression.UNCHECKED;
 import static dagger.internal.codegen.xprocessing.XAnnotationSpecs.suppressWarnings;
@@ -217,36 +216,25 @@ public final class ProducerFactoryGenerator extends SourceFileGenerator<Producti
             .addTypeVariableNames(bindingTypeElementTypeVariableNames(binding));
 
     ImmutableList.Builder<XCodeBlock> arguments = ImmutableList.builder();
-    factoryFields.moduleField.ifPresent(
-        module -> {
-          String moduleName = module.getName(); // SUPPRESS_GET_NAME_CHECK
-          XType moduleType = moduleElement(binding).getType();
-          arguments.add(
-              copyParameter(
-                  createMethodBuilder,
-                  moduleName,
-                  module.getType(),
-                  Nullability.NOT_NULLABLE,
-                  /* isTypeNameAccessible= */
-                  isTypeAccessibleFromPublicApi(moduleType, compilerOptions),
-                  compilerOptions));
-        });
+    factoryFields.moduleField.ifPresent(module -> {
+      String moduleName = module.getName(); // SUPPRESS_GET_NAME_CHECK
+      XType moduleType = moduleElement(binding).getType();
+      arguments.add(
+          copyParameter(
+              createMethodBuilder,
+              moduleName,
+              module.getType(),
+              publicApiTypeName(moduleType),
+              Nullability.NOT_NULLABLE,
+              compilerOptions));
+    });
 
-    factoryFields.frameworkFields
-        .forEach(
-            (dependencyRequest, field) -> {
-              String parameterName = field.getName(); // SUPPRESS_GET_NAME_CHECK
-              XType dependencyType = dependencyRequest.key().type().xprocessing();
-              arguments.add(
-                  copyFrameworkParameter(
-                      createMethodBuilder,
-                      parameterName,
-                      field.getType(),
-                      Nullability.NOT_NULLABLE,
-                      /* isTypeNameAccessible= */
-                      isTypeAccessibleFromPublicApi(dependencyType, compilerOptions),
-                      compilerOptions));
-            });
+    factoryFields.frameworkFields.forEach((dependencyRequest, field) -> {
+      String parameterName = field.getName(); // SUPPRESS_GET_NAME_CHECK
+      arguments.add(
+          copyFrameworkParameter(
+              createMethodBuilder, parameterName, field.getType(), compilerOptions));
+    });
 
     return createMethodBuilder
         .addStatement(
@@ -508,11 +496,7 @@ public final class ProducerFactoryGenerator extends SourceFileGenerator<Producti
   }
 
   private XTypeName contributedTypeName(ProductionBinding binding) {
-    XTypeName typeName =
-        isTypeAccessibleFromPublicApi(binding.contributedType())
-            ? binding.contributedType().asTypeName()
-            : XTypeName.ANY_OBJECT.copy(/* nullable= */ true);
-    return asNullableTypeName(typeName, binding.nullability(), compilerOptions);
+    return publicApiTypeName(binding.contributedType(), binding.nullability(), compilerOptions);
   }
 
   /** Represents the available fields in the generated factory class. */

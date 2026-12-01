@@ -420,7 +420,7 @@ def _package_android_library_impl(ctx):
                 cp {proguardSpec} $TMPDIR/proguard.txt
             fi
             touch $TMPDIR/R.txt
-            zip -j {outputFile} $TMPDIR/*
+            zip -q -j {outputFile} $TMPDIR/*
             """.format(
             manifest = ctx.file.manifest.path,
             classesJar = ctx.file.classesJar.path,

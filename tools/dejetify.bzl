@@ -38,10 +38,10 @@ def _dejetify_library(name, input, output):
         outs = [output],
         cmd = """
             TEMP="$$(mktemp -d)"
-            curl {tool_link} --output $$TEMP/jetifier-standalone.zip
-            unzip $$TEMP/jetifier-standalone.zip -d $$TEMP/
+            curl -sS {tool_link} --output $$TEMP/jetifier-standalone.zip
+            unzip -q $$TEMP/jetifier-standalone.zip -d $$TEMP/
             $$TEMP/jetifier-standalone/bin/jetifier-standalone -r \
-              -l info -i $< -o $@
+              -l warning -i $< -o $@
         """.format(tool_link = JETIFIER_STANDALONE),
         local = 1,
     )

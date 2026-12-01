@@ -46,6 +46,13 @@ bazel_dep(
     version = RULES_JVM_EXTERNAL_TAG,
 )
 
+# Declared only so .bazelrc can enable --@protobuf//bazel/toolchains:prefer_prebuilt_protoc.
+# Can be removed once Dagger upgrades to protobuf 34+, where prebuilt protoc is the default.
+bazel_dep(
+    name = "protobuf",
+    version = "33.4",
+)
+
 DAGGER_ARTIFACTS = [
     "com.google.dagger:dagger:" + DAGGER_TAG,
     "com.google.dagger:dagger-compiler:" + DAGGER_TAG,

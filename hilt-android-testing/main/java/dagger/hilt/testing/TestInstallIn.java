@@ -52,6 +52,9 @@ public @interface TestInstallIn {
   /** Returns the component(s) into which the annotated module will be installed. */
   Class<?>[] components();
 
-  /** Returns the {@link InstallIn} module(s) that the annotated class will replace in tests. */
+  /**
+   * Returns the {@link dagger.hilt.InstallIn} module(s) that the annotated class will replace in
+   * tests.
+   */
   Class<?>[] replaces();
 }

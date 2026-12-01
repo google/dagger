@@ -26,8 +26,8 @@ import java.lang.annotation.Target;
  * Identifies a {@link androidx.lifecycle.ViewModel} for construction injection.
  *
  * <p>The {@code ViewModel} annotated with {@link HiltViewModel} will be available for creation by
- * the {@link dagger.hilt.android.lifecycle.HiltViewModelFactory} and can be retrieved by default in
- * an {@code Activity} or {@code Fragment} annotated with {@link
+ * the {@link dagger.hilt.android.internal.lifecycle.HiltViewModelFactory} and can be retrieved by
+ * default in an {@code Activity} or {@code Fragment} annotated with {@link
  * dagger.hilt.android.AndroidEntryPoint}. The {@code HiltViewModel} containing a constructor
  * annotated with {@link javax.inject.Inject} will have its dependencies defined in the constructor
  * parameters injected by Dagger's Hilt.

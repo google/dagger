@@ -37,7 +37,7 @@ public final class KspOriginatingElementProcessor extends KspBaseProcessingStepP
     return new OriginatingElementProcessingStep(getXProcessingEnv());
   }
 
-  /** Provides the {@link KspOriginatingElemenetProcessor}. */
+  /** Provides the {@link KspOriginatingElementProcessor}. */
   @AutoService(SymbolProcessorProvider.class)
   public static final class Provider implements SymbolProcessorProvider {
     @Override

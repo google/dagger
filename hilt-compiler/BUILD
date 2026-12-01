@@ -94,16 +94,6 @@ _ARTIFACT_TARGET_MAVEN_DEPS = [
     "org.jetbrains.kotlin:kotlin-stdlib",
 ]
 
-_JAVA_DOC_ROOT_PACKAGES = [
-    # Java 11 javadocs requires non-empty root package so use ".internal" as the root package.
-    "dagger.hilt.processor.internal",
-    "dagger.hilt.android.processor.internal",
-]
-
-_JAVA_DOC_SRCS = [
-    "//java/dagger/hilt:hilt_processing_filegroup",
-]
-
 java_library(
     name = "artifact-lib",
     tags = ["maven_coordinates=com.google.dagger:hilt-compiler:" + POM_VERSION],
@@ -117,9 +107,6 @@ gen_maven_artifact(
     artifact_target = ":artifact-lib",
     artifact_target_libs = _ARTIFACT_TARGET_LIBS,
     artifact_target_maven_deps = _ARTIFACT_TARGET_MAVEN_DEPS,
-    javadoc_android_api_level = 36,
-    javadoc_root_packages = _JAVA_DOC_ROOT_PACKAGES,
-    javadoc_srcs = _JAVA_DOC_SRCS,
 )
 
 java_library(
@@ -137,8 +124,5 @@ gen_maven_artifact(
     artifact_target = ":legacy-artifact-lib",
     artifact_target_libs = _ARTIFACT_TARGET_LIBS,
     artifact_target_maven_deps = _ARTIFACT_TARGET_MAVEN_DEPS,
-    javadoc_android_api_level = 36,
-    javadoc_root_packages = _JAVA_DOC_ROOT_PACKAGES,
-    javadoc_srcs = _JAVA_DOC_SRCS,
     pom_name = "legacy-pom",
 )

@@ -24,8 +24,8 @@ import dagger.hilt.android.scopes.ViewModelScoped;
  *
  * <p>This Hilt component is the source of {@link
  * dagger.hilt.android.lifecycle.HiltViewModel}-annotated {@link androidx.lifecycle.ViewModel}s
- * used by the {@link dagger.hilt.android.lifecycle.HiltViewModelFactory}. It contains a default
- * binding for the {@link androidx.lifecycle.SavedStateHandle} associated with the {@code
+ * used by the {@link dagger.hilt.android.internal.lifecycle.HiltViewModelFactory}. It contains a
+ * default binding for the {@link androidx.lifecycle.SavedStateHandle} associated with the {@code
  * ViewModel} that can be used by other dependencies provided by the component.
  *
  * <p>Dependencies available in the {@link dagger.hilt.components.SingletonComponent} and {@link

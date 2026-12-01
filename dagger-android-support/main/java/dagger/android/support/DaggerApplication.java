@@ -19,9 +19,10 @@ package dagger.android.support;
 import dagger.android.AndroidInjector;
 
 /**
- * An {@link Application} that injects its members and can be used to inject classes that the
+ * An Android application that injects its members and can be used to inject classes that the
  * Android framework instantiates. Injection is performed in {@link #onCreate()} or the first call
- * to {@link AndroidInjection#inject(ContentProvider)}, whichever happens first.
+ * to {@link dagger.android.AndroidInjection#inject(android.content.ContentProvider)}, whichever
+ * happens first.
  */
 // TODO(ronshapiro): deprecate and remove this class
 public abstract class DaggerApplication extends dagger.android.DaggerApplication {

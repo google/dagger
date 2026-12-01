@@ -19,7 +19,7 @@ package dagger.hilt.processor.internal;
 import androidx.room3.compiler.processing.XElement;
 
 /**
- * Exception to throw when a required {@link Element} is or inherits from an error kind.
+ * Exception to throw when a required {@link XElement} is or inherits from an error kind.
  *
  * <p>Includes element to point to for the cause of the error
  */

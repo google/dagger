@@ -27,23 +27,20 @@ import java.lang.annotation.Target;
  *
  * <ul>
  * <li>Interfaces {@code FooComponent} and {@code FooComponent.Factory}.
- * <li>{@linkplain dagger.Module Modules} {@code FooGrpcProxyModule} and {@code
- *     FooGrpcServiceModule}.
+ * <li>Modules {@code FooGrpcProxyModule} and {@code FooGrpcServiceModule}.
  * </ul>
  *
  * <p>To use these types to configure a server:
  *
  * <ol>
- * <li>Create a {@linkplain dagger.Subcomponent subcomponent} that implements {@code FooComponent}
- *     and installs {@code FooGrpcServiceModule}.
- * <li>Install {@link NettyServerModule} or another {@link ServerModule} subclass and {@code
- *     FooGrpcProxyModule} into your {@link javax.inject.Singleton @Singleton} {@linkplain
- *     dagger.Component component}.
+ * <li>Create a subcomponent that implements {@code FooComponent} and installs {@code
+ *     FooGrpcServiceModule}.
+ * <li>Install {@code NettyServerModule} or another {@code ServerModule} subclass and {@code
+ *     FooGrpcProxyModule} into your {@link javax.inject.Singleton @Singleton} component.
  * <li>Bind an implementation of {@code FooComponent.Factory} in your {@link
- *     javax.inject.Singleton @Singleton} {@linkplain dagger.Component component}. The
- *     implementation will typically inject the {@link javax.inject.Singleton @Singleton}
- *     {@linkplain dagger.Component component} and call subcomponent factory methods to instantiate
- *     the correct subcomponent.
+ *     javax.inject.Singleton @Singleton} component. The implementation will typically inject the
+ *     {@link javax.inject.Singleton @Singleton} component and call subcomponent factory methods to
+ *     instantiate the correct subcomponent.
  * </ol>
  */
 @Documented

@@ -42,10 +42,16 @@ public final class ServiceGenerator {
     generatedClassName = metadata.generatedClassName();
   }
 
-  // @Generated("ServiceGenerator")
-  // abstract class Hilt_$CLASS extends $BASE {
-  //   ...
-  // }
+  /**
+   * Generates the Hilt base {@code Service} class.
+   *
+   * <pre>{@code
+   * @Generated("ServiceGenerator")
+   * abstract class Hilt_$CLASS extends $BASE {
+   *   ...
+   * }
+   * }</pre>
+   */
   public void generate() throws IOException {
     TypeSpec.Builder builder =
         TypeSpec.classBuilder(generatedClassName.simpleName())
@@ -74,12 +80,18 @@ public final class ServiceGenerator {
             XFiler.Mode.Isolating);
   }
 
-  // @CallSuper
-  // @Override
-  // protected void onCreate() {
-  //   inject();
-  //   super.onCreate();
-  // }
+  /**
+   * Returns the {@code onCreate} override that performs injection.
+   *
+   * <pre>{@code
+   * @CallSuper
+   * @Override
+   * protected void onCreate() {
+   *   inject();
+   *   super.onCreate();
+   * }
+   * }</pre>
+   */
   private MethodSpec onCreateMethod() throws IOException {
     return MethodSpec.methodBuilder("onCreate")
         .addAnnotation(AndroidClassNames.CALL_SUPER)

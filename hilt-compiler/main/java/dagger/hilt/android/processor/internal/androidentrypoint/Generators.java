@@ -164,11 +164,15 @@ final class Generators {
    * Returns a {@link MethodSpec} for a constructor matching the given {@link XConstructorElement}
    * constructor signature, and just calls super. If the constructor is {@link
    * android.annotation.TargetApi} guarded, adds the TargetApi as well.
+   *
+   * <p>Example:
+   *
+   * <pre>{@code
+   * Foo(Param1 param1, Param2 param2) {
+   *   super(param1, param2);
+   * }
+   * }</pre>
    */
-  // Example:
-  //   Foo(Param1 param1, Param2 param2) {
-  //     super(param1, param2);
-  //   }
   static MethodSpec copyConstructor(XConstructorElement constructor) {
     return copyConstructor(constructor, CodeBlock.builder().build());
   }
@@ -227,10 +231,16 @@ final class Generators {
     }
   }
 
-  // @Override
-  // public CompT generatedComponent() {
-  //   return componentManager().generatedComponent();
-  // }
+  /**
+   * Adds the {@code generatedComponent} override delegating to the component manager.
+   *
+   * <pre>{@code
+   * @Override
+   * public CompT generatedComponent() {
+   *   return componentManager().generatedComponent();
+   * }
+   * }</pre>
+   */
   static void addComponentOverride(AndroidEntryPointMetadata metadata, TypeSpec.Builder builder) {
     if (metadata.overridesAndroidEntryPointClass()) {
       // We don't need to override this method if we are extending a Hilt type.
@@ -283,17 +293,23 @@ final class Generators {
     throw new IllegalStateException("Method not found for signature: " + methodSignature);
   }
 
-  // @Override
-  // public FragmentComponentManager componentManager() {
-  //   if (componentManager == null) {
-  //     synchronize (componentManagerLock) {
-  //       if (componentManager == null) {
-  //         componentManager = createComponentManager();
-  //       }
-  //     }
-  //   }
-  //   return componentManager;
-  // }
+  /**
+   * Adds the {@code componentManager} getter and supporting lock and creation members.
+   *
+   * <pre>{@code
+   * @Override
+   * public FragmentComponentManager componentManager() {
+   *   if (componentManager == null) {
+   *     synchronize (componentManagerLock) {
+   *       if (componentManager == null) {
+   *         componentManager = createComponentManager();
+   *       }
+   *     }
+   *   }
+   *   return componentManager;
+   * }
+   * }</pre>
+   */
   private static void addComponentManagerMethods(
       AndroidEntryPointMetadata metadata, TypeSpec.Builder typeSpecBuilder) {
     if (metadata.overridesAndroidEntryPointClass()) {
@@ -337,9 +353,15 @@ final class Generators {
     typeSpecBuilder.addMethod(methodSpecBuilder.build());
   }
 
-  // protected FragmentComponentManager createComponentManager() {
-  //   return new FragmentComponentManager(initArgs);
-  // }
+  /**
+   * Returns the {@code createComponentManager} factory method.
+   *
+   * <pre>{@code
+   * protected FragmentComponentManager createComponentManager() {
+   *   return new FragmentComponentManager(initArgs);
+   * }
+   * }</pre>
+   */
   private static MethodSpec createComponentManagerMethod(AndroidEntryPointMetadata metadata) {
     Preconditions.checkState(
         metadata.componentManagerInitArgs().isPresent(),
@@ -355,7 +377,13 @@ final class Generators {
         .build();
   }
 
-  // private volatile ComponentManager componentManager;
+  /**
+   * Returns the {@code componentManager} field specification.
+   *
+   * <pre>{@code
+   * private volatile ComponentManager componentManager;
+   * }</pre>
+   */
   private static FieldSpec componentManagerField(AndroidEntryPointMetadata metadata) {
     ParameterSpec managerParam = metadata.componentManagerParam();
     FieldSpec.Builder builder = FieldSpec.builder(managerParam.type, managerParam.name)
@@ -369,7 +397,13 @@ final class Generators {
     return builder.build();
   }
 
-  // private final Object componentManagerLock = new Object();
+  /**
+   * Returns the {@code componentManagerLock} field specification.
+   *
+   * <pre>{@code
+   * private final Object componentManagerLock = new Object();
+   * }</pre>
+   */
   private static FieldSpec componentManagerLockField() {
     return FieldSpec.builder(TypeName.get(Object.class), "componentManagerLock")
         .addModifiers(Modifier.PRIVATE, Modifier.FINAL)
@@ -377,12 +411,18 @@ final class Generators {
         .build();
   }
 
-  // protected void inject() {
-  //   if (!injected) {
-  //     injected = true;
-  //     generatedComponent().inject$CLASS(($CLASS) this);
-  //   }
-  // }
+  /**
+   * Adds the {@code inject} method and optional-injection helpers.
+   *
+   * <pre>{@code
+   * protected void inject() {
+   *   if (!injected) {
+   *     injected = true;
+   *     generatedComponent().inject$CLASS(($CLASS) this);
+   *   }
+   * }
+   * }</pre>
+   */
   private static void addInjectAndMaybeOptionalInjectMethod(
       AndroidEntryPointMetadata metadata, TypeSpec.Builder typeSpecBuilder) {
     MethodSpec.Builder methodSpecBuilder = MethodSpec.methodBuilder("inject")
@@ -563,7 +603,13 @@ final class Generators {
     return false;
   }
 
-  // private boolean injected = false;
+  /**
+   * Returns the {@code injected} guard field specification.
+   *
+   * <pre>{@code
+   * private boolean injected = false;
+   * }</pre>
+   */
   private static FieldSpec injectedField(AndroidEntryPointMetadata metadata) {
     FieldSpec.Builder builder = FieldSpec.builder(TypeName.BOOLEAN, "injected")
         .addModifiers(Modifier.PRIVATE);
@@ -581,7 +627,13 @@ final class Generators {
     return builder.build();
   }
 
-  // private final Object injectedLock = new Object();
+  /**
+   * Returns the {@code injectedLock} field specification.
+   *
+   * <pre>{@code
+   * private final Object injectedLock = new Object();
+   * }</pre>
+   */
   private static FieldSpec injectedLockField() {
     return FieldSpec.builder(TypeName.OBJECT, "injectedLock")
         .addModifiers(Modifier.PRIVATE, Modifier.FINAL)

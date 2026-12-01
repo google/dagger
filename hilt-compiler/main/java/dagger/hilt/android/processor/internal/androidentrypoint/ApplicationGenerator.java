@@ -60,10 +60,16 @@ public final class ApplicationGenerator {
     this.componentNames = ComponentNames.withoutRenaming();
   }
 
-  // @Generated("ApplicationGenerator")
-  // abstract class Hilt_$APP extends $BASE implements ComponentManager<ApplicationComponent> {
-  //   ...
-  // }
+  /**
+   * Generates the Hilt base {@code Application} class.
+   *
+   * <pre>{@code
+   * @Generated("ApplicationGenerator")
+   * abstract class Hilt_$APP extends $BASE implements ComponentManager<ApplicationComponent> {
+   *   ...
+   * }
+   * }</pre>
+   */
   public void generate() throws IOException {
     TypeSpec.Builder typeSpecBuilder =
         TypeSpec.classBuilder(wrapperClassName.simpleName())
@@ -129,8 +135,14 @@ public final class ApplicationGenerator {
     return hasCustomInject;
   }
 
-  // private final ApplicationComponentManager<ApplicationComponent> componentManager =
-  //     new ApplicationComponentManager(/* creatorType */);
+  /**
+   * Returns the {@code componentManager} field specification.
+   *
+   * <pre>{@code
+   * private final ApplicationComponentManager<ApplicationComponent> componentManager =
+   *     new ApplicationComponentManager($CREATOR_TYPE);
+   * }</pre>
+   */
   private FieldSpec componentManagerField() {
     ParameterSpec managerParam = metadata.componentManagerParam();
     return FieldSpec.builder(managerParam.type, managerParam.name)
@@ -139,9 +151,15 @@ public final class ApplicationGenerator {
         .build();
   }
 
-  // protected ApplicationComponentManager<ApplicationComponent> componentManager() {
-  //   return componentManager();
-  // }
+  /**
+   * Returns the {@code componentManager} getter override.
+   *
+   * <pre>{@code
+   * protected ApplicationComponentManager<ApplicationComponent> componentManager() {
+   *   return componentManager();
+   * }
+   * }</pre>
+   */
   private MethodSpec componentManagerMethod() {
     return MethodSpec.methodBuilder("componentManager")
         .addAnnotation(Override.class)
@@ -151,14 +169,20 @@ public final class ApplicationGenerator {
         .build();
   }
 
-  // new Supplier<ApplicationComponent>() {
-  //   @Override
-  //   public ApplicationComponent get() {
-  //     return DaggerApplicationComponent.builder()
-  //         .applicationContextModule(new ApplicationContextModule(Hilt_$APP.this))
-  //         .build();
-  //   }
-  // }
+  /**
+   * Returns the anonymous {@code ComponentSupplier} type that builds the singleton component.
+   *
+   * <pre>{@code
+   * new Supplier<ApplicationComponent>() {
+   *   @Override
+   *   public ApplicationComponent get() {
+   *     return DaggerApplicationComponent.builder()
+   *         .applicationContextModule(new ApplicationContextModule(Hilt_$APP.this))
+   *         .build();
+   *   }
+   * }
+   * }</pre>
+   */
   private TypeSpec creatorType() {
     return TypeSpec.anonymousClassBuilder("")
         .addSuperinterface(AndroidClassNames.COMPONENT_SUPPLIER)
@@ -172,9 +196,15 @@ public final class ApplicationGenerator {
         .build();
   }
 
-  // return DaggerApplicationComponent.builder()
-  //     .applicationContextModule(new ApplicationContextModule(Hilt_$APP.this))
-  //     .build();
+  /**
+   * Returns the code block that builds the singleton component.
+   *
+   * <pre>{@code
+   * return DaggerApplicationComponent.builder()
+   *     .applicationContextModule(new ApplicationContextModule(Hilt_$APP.this))
+   *     .build();
+   * }</pre>
+   */
   private CodeBlock componentBuilder() {
     ClassName component =
         componentNames.generatedComponent(
@@ -188,12 +218,18 @@ public final class ApplicationGenerator {
         .build();
   }
 
-  // @CallSuper
-  // @Override
-  // public void onCreate() {
-  //   hiltInternalInject();
-  //   super.onCreate();
-  // }
+  /**
+   * Returns the {@code onCreate} override that performs Hilt injection.
+   *
+   * <pre>{@code
+   * @CallSuper
+   * @Override
+   * public void onCreate() {
+   *   hiltInternalInject();
+   *   super.onCreate();
+   * }
+   * }</pre>
+   */
   private MethodSpec onCreateMethod() {
     return MethodSpec.methodBuilder("onCreate")
         .addAnnotation(AndroidClassNames.CALL_SUPER)
@@ -204,14 +240,20 @@ public final class ApplicationGenerator {
         .build();
   }
 
-  // public void hiltInternalInject() {
-  //   if (!injected) {
-  //     injected = true;
-  //     // This is a known unsafe cast but should be fine if the only use is
-  //     // $APP extends Hilt_$APP
-  //     generatedComponent().inject(($APP) this);
-  //   }
-  // }
+  /**
+   * Returns the {@code hiltInternalInject} method that injects the application once.
+   *
+   * <pre>{@code
+   * public void hiltInternalInject() {
+   *   if (!injected) {
+   *     injected = true;
+   *     // This is a known unsafe cast but should be fine if the only use is
+   *     // $APP extends Hilt_$APP
+   *     generatedComponent().inject(($APP) this);
+   *   }
+   * }
+   * }</pre>
+   */
   private MethodSpec injectionMethod() {
     return MethodSpec.methodBuilder("hiltInternalInject")
         .addModifiers(Modifier.PROTECTED)
@@ -222,7 +264,13 @@ public final class ApplicationGenerator {
         .build();
   }
 
-  // private boolean injected = false;
+  /**
+   * Returns the {@code injected} guard field specification.
+   *
+   * <pre>{@code
+   * private boolean injected = false;
+   * }</pre>
+   */
   private static FieldSpec injectedField() {
     return FieldSpec.builder(TypeName.BOOLEAN, "injected")
         .addModifiers(Modifier.PRIVATE)
@@ -230,10 +278,16 @@ public final class ApplicationGenerator {
         .build();
   }
 
-  // @Override
-  // public final void customInject() {
-  //   hiltInternalInject();
-  // }
+  /**
+   * Returns the {@code customInject} override delegating to {@code hiltInternalInject}.
+   *
+   * <pre>{@code
+   * @Override
+   * public final void customInject() {
+   *   hiltInternalInject();
+   * }
+   * }</pre>
+   */
   private MethodSpec customInjectMethod() {
     return MethodSpec.methodBuilder("customInject")
         .addAnnotation(Override.class)
@@ -242,9 +296,15 @@ public final class ApplicationGenerator {
         .build();
   }
 
-  //   // This is a known unsafe cast but is safe in the only correct use case:
-  //   // $APP extends Hilt_$APP
-  //   generatedComponent().inject$APP(($APP) this);
+  /**
+   * Returns the code block that injects the application via the generated component.
+   *
+   * <pre>{@code
+   * // This is a known unsafe cast but is safe in the only correct use case:
+   * // $APP extends Hilt_$APP
+   * generatedComponent().inject$APP(($APP) this);
+   * }</pre>
+   */
   private CodeBlock injectCodeBlock() {
     return CodeBlock.builder()
         .add("// This is a known unsafe cast, but is safe in the only correct use case:\n")

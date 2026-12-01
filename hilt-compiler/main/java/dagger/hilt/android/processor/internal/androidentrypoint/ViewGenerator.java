@@ -48,11 +48,17 @@ public final class ViewGenerator {
     generatedClassName = metadata.generatedClassName();
   }
 
-  // @Generated("ViewGenerator")
-  // abstract class Hilt_$CLASS extends $BASE implements
-  //    ComponentManagerHolder<ViewComponentManager<$CLASS_EntryPoint>> {
-  //   ...
-  // }
+  /**
+   * Generates the Hilt base {@code View} class.
+   *
+   * <pre>{@code
+   * @Generated("ViewGenerator")
+   * abstract class Hilt_$CLASS extends $BASE implements
+   *    ComponentManagerHolder<ViewComponentManager<$CLASS_EntryPoint>> {
+   *   ...
+   * }
+   * }</pre>
+   */
   public void generate() {
     // Note: we do not use the Generators helper methods here because injection is called
     // from the constructor where the double-check pattern doesn't work (due to the super

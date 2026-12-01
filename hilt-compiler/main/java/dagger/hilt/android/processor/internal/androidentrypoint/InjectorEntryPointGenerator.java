@@ -38,11 +38,17 @@ public final class InjectorEntryPointGenerator {
     this.metadata = metadata;
   }
 
-  // @Generated("InjectorEntryPointGenerator")
-  // @InstallIn({$SCOPES})
-  // public interface FooActivity_GeneratedInjector {
-  //   void injectFoo(FooActivity foo);
-  // }
+  /**
+   * Generates the {@code _GeneratedInjector} entry point interface.
+   *
+   * <pre>{@code
+   * @Generated("InjectorEntryPointGenerator")
+   * @InstallIn({$SCOPES})
+   * public interface FooActivity_GeneratedInjector {
+   *   void injectFoo(FooActivity foo);
+   * }
+   * }</pre>
+   */
   public void generate() throws IOException {
     ClassName name = metadata.injectorClassName();
     TypeSpec.Builder builder =

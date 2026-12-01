@@ -65,10 +65,16 @@ public final class FragmentGenerator {
             XFiler.Mode.Isolating);
   }
 
-  // @Generated("FragmentGenerator")
-  // abstract class Hilt_$CLASS extends $BASE implements ComponentManager<?> {
-  //   ...
-  // }
+  /**
+   * Creates the {@link TypeSpec} for the Hilt base {@code Fragment} class.
+   *
+   * <pre>{@code
+   * @Generated("FragmentGenerator")
+   * abstract class Hilt_$CLASS extends $BASE implements ComponentManager<?> {
+   *   ...
+   * }
+   * }</pre>
+   */
   TypeSpec createTypeSpec() {
     TypeSpec.Builder builder =
         TypeSpec.classBuilder(generatedClassName.simpleName())
@@ -104,14 +110,20 @@ public final class FragmentGenerator {
     return builder.build();
   }
 
-  // @CallSuper
-  // @Override
-  // public void onAttach(Context context) {
-  //   super.onAttach(context);
-  //   initializeComponentContext();
-  //   componentManager().initSavedStateHandleHolder();
-  //   inject();
-  // }
+  /**
+   * Returns the {@code onAttach(Context)} override that initializes the context and injects.
+   *
+   * <pre>{@code
+   * @CallSuper
+   * @Override
+   * public void onAttach(Context context) {
+   *   super.onAttach(context);
+   *   initializeComponentContext();
+   *   componentManager().initSavedStateHandleHolder();
+   *   inject();
+   * }
+   * }</pre>
+   */
   private MethodSpec onAttachContextMethod() {
     MethodSpec.Builder builder = MethodSpec.methodBuilder("onAttach")
         .addAnnotation(Override.class)
@@ -125,18 +137,24 @@ public final class FragmentGenerator {
     return builder.build();
   }
 
-  // @CallSuper
-  // @Override
-  // @SuppressWarnings("deprecation")
-  // public void onAttach(Activity activity) {
-  //   super.onAttach(activity);
-  //   Preconditions.checkState(
-  //       componentContext == null || FragmentComponentManager.findActivity(
-  //           componentContext) == activity, "...");
-  //   initializeComponentContext();
-  //   componentManager().initSavedStateHandleHolder();
-  //   inject();
-  // }
+  /**
+   * Returns the {@code onAttach(Activity)} override that validates the activity and injects.
+   *
+   * <pre>{@code
+   * @CallSuper
+   * @Override
+   * @SuppressWarnings("deprecation")
+   * public void onAttach(Activity activity) {
+   *   super.onAttach(activity);
+   *   Preconditions.checkState(
+   *       componentContext == null || FragmentComponentManager.findActivity(
+   *           componentContext) == activity, "...");
+   *   initializeComponentContext();
+   *   componentManager().initSavedStateHandleHolder();
+   *   inject();
+   * }
+   * }</pre>
+   */
   private MethodSpec onAttachActivityMethod() {
     MethodSpec.Builder builder = MethodSpec.methodBuilder("onAttach")
         .addAnnotation(Override.class)
@@ -163,16 +181,22 @@ public final class FragmentGenerator {
     return builder.build();
   }
 
-  // private void initializeComponentContext() {
-  //   if (componentContext == null) {
-  //     // Note: The LayoutInflater provided by this componentContext may be different from super
-  //     // Fragment's because we are getting it from base context instead of cloning from super
-  //     // Fragment's LayoutInflater.
-  //     componentContext = FragmentComponentManager.createContextWrapper(super.getContext(), this);
-  //     disableGetContextFix = FragmentGetContextFix.isFragmentGetContextFixDisabled(
-  //         super.getContext());
-  //   }
-  // }
+  /**
+   * Returns the {@code initializeComponentContext} helper method.
+   *
+   * <pre>{@code
+   * private void initializeComponentContext() {
+   *   if (componentContext == null) {
+   *     // Note: The LayoutInflater provided by this componentContext may be different from super
+   *     // Fragment's because we are getting it from base context instead of cloning from super
+   *     // Fragment's LayoutInflater.
+   *     componentContext = FragmentComponentManager.createContextWrapper(super.getContext(), this);
+   *     disableGetContextFix = FragmentGetContextFix.isFragmentGetContextFixDisabled(
+   *         super.getContext());
+   *   }
+   * }
+   * }</pre>
+   */
   private MethodSpec initializeComponentContextMethod() {
     MethodSpec.Builder builder = MethodSpec.methodBuilder("initializeComponentContext")
         .addModifiers(Modifier.PRIVATE)
@@ -211,14 +235,20 @@ public final class FragmentGenerator {
         .build();
   }
 
-  // @Override
-  // public Context getContext() {
-  //   if (super.getContext() == null && !disableGetContextFix) {
-  //     return null;
-  //   }
-  //   initializeComponentContext();
-  //   return componentContext;
-  // }
+  /**
+   * Returns the {@code getContext} override returning the Hilt context wrapper.
+   *
+   * <pre>{@code
+   * @Override
+   * public Context getContext() {
+   *   if (super.getContext() == null && !disableGetContextFix) {
+   *     return null;
+   *   }
+   *   initializeComponentContext();
+   *   return componentContext;
+   * }
+   * }</pre>
+   */
   private MethodSpec getContextMethod() {
     return MethodSpec.methodBuilder("getContext")
         .returns(AndroidClassNames.CONTEXT)
@@ -241,11 +271,17 @@ public final class FragmentGenerator {
         .build();
   }
 
-  // @Override
-  // public LayoutInflater onGetLayoutInflater(Bundle savedInstanceState) {
-  //   LayoutInflater inflater = super.onGetLayoutInflater(savedInstanceState);
-  //   return LayoutInflater.from(FragmentComponentManager.createContextWrapper(inflater, this));
-  // }
+  /**
+   * Returns the {@code onGetLayoutInflater} override wrapping the layout inflater context.
+   *
+   * <pre>{@code
+   * @Override
+   * public LayoutInflater onGetLayoutInflater(Bundle savedInstanceState) {
+   *   LayoutInflater inflater = super.onGetLayoutInflater(savedInstanceState);
+   *   return LayoutInflater.from(FragmentComponentManager.createContextWrapper(inflater, this));
+   * }
+   * }</pre>
+   */
   private MethodSpec inflatorMethod() {
     return MethodSpec.methodBuilder("onGetLayoutInflater")
         .addAnnotation(Override.class)
@@ -261,11 +297,17 @@ public final class FragmentGenerator {
         .build();
   }
 
-  // @Override
-  // public ViewModelProvider.Factory getDefaultViewModelProviderFactory() {
-  //   return DefaultViewModelFactories.getFragmentFactory(
-  //       this, super.getDefaultViewModelProviderFactory());
-  // }
+  /**
+   * Returns the {@code getDefaultViewModelProviderFactory} override for Hilt ViewModels.
+   *
+   * <pre>{@code
+   * @Override
+   * public ViewModelProvider.Factory getDefaultViewModelProviderFactory() {
+   *   return DefaultViewModelFactories.getFragmentFactory(
+   *       this, super.getDefaultViewModelProviderFactory());
+   * }
+   * }</pre>
+   */
   private MethodSpec getDefaultViewModelProviderFactory() {
     MethodSpec.Builder builder = MethodSpec.methodBuilder("getDefaultViewModelProviderFactory")
         .addAnnotation(Override.class)

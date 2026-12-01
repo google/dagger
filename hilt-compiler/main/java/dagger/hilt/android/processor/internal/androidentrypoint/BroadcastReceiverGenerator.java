@@ -57,10 +57,16 @@ public final class BroadcastReceiverGenerator {
     generatedClassName = metadata.generatedClassName();
   }
 
-  // @Generated("BroadcastReceiverGenerator")
-  // abstract class Hilt_$CLASS extends $BASE {
-  //   ...
-  // }
+  /**
+   * Generates the Hilt base {@code BroadcastReceiver} class.
+   *
+   * <pre>{@code
+   * @Generated("BroadcastReceiverGenerator")
+   * abstract class Hilt_$CLASS extends $BASE {
+   *   ...
+   * }
+   * }</pre>
+   */
   public void generate() throws IOException {
     TypeSpec.Builder builder =
         TypeSpec.classBuilder(generatedClassName.simpleName())
@@ -108,11 +114,17 @@ public final class BroadcastReceiverGenerator {
     }
   }
 
-  // @Override
-  // public void onReceive(Context context, Intent intent) {
-  //   inject(context);
-  //   super.onReceive();
-  // }
+  /**
+   * Returns the {@code onReceive} override that performs injection.
+   *
+   * <pre>{@code
+   * @Override
+   * public void onReceive(Context context, Intent intent) {
+   *   inject(context);
+   *   super.onReceive();
+   * }
+   * }</pre>
+   */
   private MethodSpec onReceiveMethod() throws IOException {
     MethodSpec.Builder method =
         MethodSpec.methodBuilder("onReceive")

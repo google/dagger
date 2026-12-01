@@ -163,6 +163,61 @@ class HiltGradlePluginTest {
     gradleRunner.build()
   }
 
+  // Regression test for https://github.com/google/dagger/issues/5407: verify that fastInit is
+  // propagated to hiltJavaCompile when JavaCompile tasks are configured eagerly.
+  @Test
+  fun test_compilerOptionPropagation_eagerJavaCompileConfiguration() {
+    gradleRunner.addDependencies(
+      "implementation 'androidx.appcompat:appcompat:1.1.0'",
+      "implementation 'com.google.dagger:hilt-android:LOCAL-SNAPSHOT'",
+      "annotationProcessor 'com.google.dagger:hilt-compiler:LOCAL-SNAPSHOT'",
+    )
+    gradleRunner.addSrc(
+      srcPath = "minimal/MyApp.java",
+      srcContent =
+        """
+        package minimal;
+
+        import android.app.Application;
+        import dagger.hilt.android.HiltAndroidApp;
+
+        @HiltAndroidApp
+        public class MyApp extends Application {}
+        """
+          .trimIndent(),
+    )
+    gradleRunner.setAppClassName(".MyApp")
+    val compilerArgsFile = File(testProjectDir.root, "hiltJavaCompileArgs.txt")
+    gradleRunner.addAdditionalClosure(
+      """
+      // Eagerly realizes every JavaCompile task as soon as it is registered.
+      def argsFile = file('${compilerArgsFile.name}')
+      tasks.withType(JavaCompile) {
+        options.encoding = 'UTF-8'
+        // Record the resolved javac args at execution time so the test can assert on them.
+        if (name == 'hiltJavaCompileDebug') {
+          doFirst { task ->
+            argsFile.text = task.options.allCompilerArgs.join('\n')
+          }
+        }
+      }
+      """
+        .trimIndent()
+    )
+
+    gradleRunner.build()
+
+    val compilerArgs = compilerArgsFile.readLines()
+    assertThat(compilerArgs)
+      .containsAtLeast(
+        "-Adagger.hilt.internal.useAggregatingRootProcessor=false",
+        "-Adagger.hilt.android.internal.disableAndroidSuperclassValidation=true",
+      )
+    // TODO: https://github.com/google/dagger/issues/5407 - fastInit is currently dropped when
+    // JavaCompile tasks are realized eagerly.
+    assertThat(compilerArgs).doesNotContain("-Adagger.fastInit=enabled")
+  }
+
   @Test
   fun test_r8_hiltViewModel() {
     gradleRunner.addPluginId("com.google.devtools.ksp")

@@ -100,7 +100,7 @@ jobs:
     ]
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: 'Install Java ${{ env.USE_JAVA_VERSION_FOR_BAZEL }}'
         uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.8.0
@@ -158,18 +158,48 @@ jobs:
         shell: bash
         env:
           SONATYPE_TOKEN: ${{ secrets.SONATYPE_TOKEN }}
+      - name: 'Clean bazel cache'
+        run: rm -rf $(bazel info repository_cache)
+        shell: bash
+  # Split from `publish-artifacts` so artifact publishing only needs
+  # `contents: read` (keeping `contents: write` isolated to tagging/docs), and
+  # so a transient tagging or docs failure can be retried via "Re-run failed
+  # jobs" without re-running `publish-artifacts`.
+  publish-tagged-release:
+    name: 'Publish tagged release and docs'
+    needs: publish-artifacts
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 'Check out repository'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: 'Install Java ${{ env.USE_JAVA_VERSION_FOR_BAZEL }}'
+        uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.8.0
+        with:
+          distribution: '${{ env.USE_JAVA_DISTRIBUTION }}'
+          java-version: '${{ env.USE_JAVA_VERSION_FOR_BAZEL }}'
+      - name: 'Cache Bazel files'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/bazel_github # The bazel cache path set in .bazelrc.
+          key: ${{ runner.os }}-bazel-build-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-bazel-build-
       - name: 'Set git credentials'
         run: |
-            git config --global user.email "dagger-dev+github@google.com"
-            git config --global user.name "Dagger Team"
+          git config --global user.email "dagger-dev+github@google.com"
+          git config --global user.name "Dagger Team"
         shell: bash
       - name: 'Publish tagged release'
-        run: util/publish-tagged-release.sh ${DAGGER_RELEASE_VERSION}
+        run: util/publish-tagged-release.sh "${DAGGER_RELEASE_VERSION}"
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
       - name: 'Publish tagged docs'
-        run: util/publish-tagged-docs.sh ${DAGGER_RELEASE_VERSION}
+        run: util/publish-tagged-docs.sh "${DAGGER_RELEASE_VERSION}"
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

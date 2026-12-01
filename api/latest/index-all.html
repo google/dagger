@@ -862,7 +862,11 @@ loadScripts(document, 'script');</script>
 <dt><a href="dagger/hilt/android/internal/lifecycle/HiltViewModelFactory.html#createInternal(android.app.Activity,androidx.lifecycle.ViewModelProvider.Factory)" class="member-name-link">createInternal(Activity, ViewModelProvider.Factory)</a> - Static method in class dagger.hilt.android.internal.lifecycle.<a href="dagger/hilt/android/internal/lifecycle/HiltViewModelFactory.html" title="class in dagger.hilt.android.internal.lifecycle">HiltViewModelFactory</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="dagger/hilt/android/internal/lifecycle/HiltViewModelFactory.html#createInternal(android.app.Activity,androidx.savedstate.SavedStateRegistryOwner,android.os.Bundle,androidx.lifecycle.ViewModelProvider.Factory)" class="member-name-link">createInternal(Activity, SavedStateRegistryOwner, Bundle, ViewModelProvider.Factory)</a> - Static method in class dagger.hilt.android.internal.lifecycle.<a href="dagger/hilt/android/internal/lifecycle/HiltViewModelFactory.html" title="class in dagger.hilt.android.internal.lifecycle">HiltViewModelFactory</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Creates a <code>ViewModelProvider.Factory</code> retrieving the view model key set and component
+ builder from an activity entry point, used by AndroidX for owners not supported by default in
+ Hilt (e.g.</div>
+</dd>
 <dt><a href="dagger/hilt/android/internal/lifecycle/HiltViewModelFactory.html#CREATION_CALLBACK_KEY" class="member-name-link">CREATION_CALLBACK_KEY</a> - Static variable in class dagger.hilt.android.internal.lifecycle.<a href="dagger/hilt/android/internal/lifecycle/HiltViewModelFactory.html" title="class in dagger.hilt.android.internal.lifecycle">HiltViewModelFactory</a></dt>
 <dd>
 <div class="block">Creation extra key for the callbacks that create @AssistedInject-annotated ViewModels.</div>
@@ -1597,7 +1601,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="dagger/hilt/android/internal/lifecycle/DefaultViewModelFactories.FragmentEntryPoint.html#getHiltInternalFactoryFactory()" class="member-name-link">getHiltInternalFactoryFactory()</a> - Method in interface dagger.hilt.android.internal.lifecycle.<a href="dagger/hilt/android/internal/lifecycle/DefaultViewModelFactories.FragmentEntryPoint.html" title="interface in dagger.hilt.android.internal.lifecycle">DefaultViewModelFactories.FragmentEntryPoint</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="dagger/hilt/android/internal/lifecycle/HiltViewModelFactory.ViewModelFactoriesEntryPoint.html#getHiltViewModelAssistedMap()" class="member-name-link">getHiltViewModelAssistedMap()</a> - Method in interface dagger.hilt.android.internal.lifecycle.<a href="dagger/hilt/android/internal/lifecycle/HiltViewModelFactory.ViewModelFactoriesEntryPoint.html" title="interface in dagger.hilt.android.internal.lifecycle">HiltViewModelFactory.ViewModelFactoriesEntryPoint</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Returns a map from ViewModel class names to user-defined <code>@AssistedFactory</code>-annotated
+ implementations.</div>
+</dd>
 <dt><a href="dagger/hilt/android/internal/lifecycle/HiltViewModelFactory.ViewModelFactoriesEntryPoint.html#getHiltViewModelMap()" class="member-name-link">getHiltViewModelMap()</a> - Method in interface dagger.hilt.android.internal.lifecycle.<a href="dagger/hilt/android/internal/lifecycle/HiltViewModelFactory.ViewModelFactoriesEntryPoint.html" title="interface in dagger.hilt.android.internal.lifecycle">HiltViewModelFactory.ViewModelFactoriesEntryPoint</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="dagger/hilt/android/internal/testing/TestApplicationComponentManager.html#getOnComponentReadyRunner()" class="member-name-link">getOnComponentReadyRunner()</a> - Method in class dagger.hilt.android.internal.testing.<a href="dagger/hilt/android/internal/testing/TestApplicationComponentManager.html" title="class in dagger.hilt.android.internal.testing">TestApplicationComponentManager</a></dt>
@@ -2199,7 +2206,9 @@ loadScripts(document, 'script');</script>
 <dt><a href="dagger/hilt/android/internal/testing/MarkThatRulesRanRule.html#%3Cinit%3E(java.lang.Object)" class="member-name-link">MarkThatRulesRanRule(Object)</a> - Constructor for class dagger.hilt.android.internal.testing.<a href="dagger/hilt/android/internal/testing/MarkThatRulesRanRule.html" title="class in dagger.hilt.android.internal.testing">MarkThatRulesRanRule</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="dagger/hilt/android/internal/managers/ViewComponentManager.html#maybeGetParentComponentManager()" class="member-name-link">maybeGetParentComponentManager()</a> - Method in class dagger.hilt.android.internal.managers.<a href="dagger/hilt/android/internal/managers/ViewComponentManager.html" title="class in dagger.hilt.android.internal.managers">ViewComponentManager</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Returns the component manager of the parent or null if not found.</div>
+</dd>
 <dt><a href="dagger/android/DispatchingAndroidInjector.html#maybeInject(T)" class="member-name-link">maybeInject(T)</a> - Method in class dagger.android.<a href="dagger/android/DispatchingAndroidInjector.html" title="class in dagger.android">DispatchingAndroidInjector</a></dt>
 <dd>
 <div class="block">Attempts to perform members-injection on <code>instance</code>, returning <code>true</code> if

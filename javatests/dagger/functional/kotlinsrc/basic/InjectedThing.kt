@@ -94,7 +94,7 @@ internal constructor(
   @JvmField @Inject internal var primitiveByte: Byte = 0.toByte()
   @JvmField @Inject internal var primitiveChar: Char = 0.toChar()
   @JvmField @Inject internal var primitiveShort: Short = 0.toShort()
-  @JvmField @Inject internal var primitiveInt: Int = 0.toInt()
+  @JvmField @Inject internal var primitiveInt: Int = 0
   @JvmField @Inject internal var primitiveLong: Long = 0.toLong()
   @JvmField @Inject internal var primitiveBoolean: Boolean = false
   @JvmField @Inject internal var primitiveFloat: Float = 0.toFloat()

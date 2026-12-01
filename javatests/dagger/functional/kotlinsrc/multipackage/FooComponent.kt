@@ -34,7 +34,7 @@ import dagger.functional.kotlinsrc.multipackage.sub.FooChildComponent
 // NOTE(beder): Be careful about changing any bindings in either this component or the subcomponent.
 // Even adding a binding might stop this test from testing what it's supposed to test.
 @Component(modules = [AModule::class])
-internal interface FooComponent {
+interface FooComponent {
   fun setOfString(): Set<String>
   fun fooChildComponent(): FooChildComponent
   fun usesInaccessible(): UsesInaccessible

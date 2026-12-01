@@ -83,9 +83,9 @@ class MultibindingTest {
   fun nestedKeyMap() {
     assertThat(multibindingComponent.nestedKeyMap())
       .containsExactly(
-        AutoAnnotationHolder.nestedWrappedKey(java.lang.Integer::class.java),
+        AutoAnnotationHolder.nestedWrappedKey(Int::class.javaObjectType),
         "integer",
-        AutoAnnotationHolder.nestedWrappedKey(java.lang.Long::class.java),
+        AutoAnnotationHolder.nestedWrappedKey(Long::class.javaObjectType),
         "long"
       )
   }
@@ -104,7 +104,7 @@ class MultibindingTest {
           AutoAnnotationHolder.testStringKey("foo"),
           intArrayOf(1, 2, 3),
           arrayOf(),
-          arrayOf(java.lang.Long::class.java, java.lang.Integer::class.java)
+          arrayOf(Long::class.javaObjectType, Int::class.javaObjectType)
         ),
         "wrapped foo annotation"
       )
@@ -129,7 +129,7 @@ class MultibindingTest {
   @Test
   fun classKeyMap() {
     assertThat(multibindingComponent.classKeyMap())
-      .containsExactly(java.lang.Integer::class.java, "integer", java.lang.Long::class.java, "long")
+      .containsExactly(Int::class.javaObjectType, "integer", Long::class.javaObjectType, "long")
   }
 
   @Test

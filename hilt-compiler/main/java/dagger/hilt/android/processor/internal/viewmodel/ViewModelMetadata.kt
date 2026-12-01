@@ -65,11 +65,10 @@ private constructor(val viewModelElement: XTypeElement, val assistedFactory: XTy
       processingEnv: XProcessingEnv,
       viewModelElement: XTypeElement,
     ): ViewModelMetadata? {
+      @Suppress("DEPRECATION") // Migrate to XTypeName once AndroidClassNames uses XPoet.
+      val viewModelType = processingEnv.requireType(AndroidClassNames.VIEW_MODEL)
       ProcessorErrors.checkState(
-        XTypes.isSubtype(
-          viewModelElement.type,
-          processingEnv.requireType(AndroidClassNames.VIEW_MODEL),
-        ),
+        XTypes.isSubtype(viewModelElement.type, viewModelType),
         viewModelElement,
         "@HiltViewModel is only supported on types that subclass %s.",
         AndroidClassNames.VIEW_MODEL,

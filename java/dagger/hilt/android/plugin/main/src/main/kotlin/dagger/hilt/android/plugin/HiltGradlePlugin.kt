@@ -402,25 +402,21 @@ class HiltGradlePlugin @Inject constructor(private val providers: ProviderFactor
       val mainBootstrapClasspath = project.files(androidExtension.sdkComponents.bootClasspath)
       if (isJava9Compatible()) {
         compileTask.classpath = classpath.plus(mainBootstrapClasspath)
-        if (isKmpProject) {
-          compileTask.options.compilerArgumentProviders.add(createArgsProvider(forKsp = false))
-        } else {
+        if (!isKmpProject) {
           // Copies argument providers from original task, which should contain the JdkImageInput
           variant.javaCompilation
             ?.annotationProcessor
             ?.argumentProviders
-            ?.filter { it is HiltCommandLineArgumentProvider || it is JdkImageInput }
+            ?.filterIsInstance<JdkImageInput>()
             ?.forEach { compileTask.options.compilerArgumentProviders.add(it) }
         }
         compileTask.options.compilerArgs.add("-XDstringConcat=inline")
       } else {
         compileTask.classpath = classpath
         compileTask.options.bootstrapClasspath = mainBootstrapClasspath
-        if (isKmpProject) {
-          compileTask.options.compilerArgumentProviders.add(createArgsProvider(forKsp = false))
-        }
       }
       compileTask.options.apply {
+        compilerArgumentProviders.add(createArgsProvider(forKsp = false))
         annotationProcessorPath = hiltAnnotationProcessorConfiguration
         generatedSourceOutputDirectory.set(
           project.buildDir("generated/hilt/component_sources/${variant.name}/")
@@ -428,8 +424,6 @@ class HiltGradlePlugin @Inject constructor(private val providers: ProviderFactor
         if (isJava8Compatible()) {
           compilerArgs.add("-parameters")
         }
-        compilerArgs.add("-Adagger.hilt.internal.useAggregatingRootProcessor=false")
-        compilerArgs.add("-Adagger.hilt.android.internal.disableAndroidSuperclassValidation=true")
         encoding = this@configureJavaCompileTask.encoding
       }
       compileTask.sourceCompatibility = this@configureJavaCompileTask.sourceCompatibility.toString()

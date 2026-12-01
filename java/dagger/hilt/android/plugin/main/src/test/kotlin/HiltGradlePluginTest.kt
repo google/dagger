@@ -212,10 +212,8 @@ class HiltGradlePluginTest {
       .containsAtLeast(
         "-Adagger.hilt.internal.useAggregatingRootProcessor=false",
         "-Adagger.hilt.android.internal.disableAndroidSuperclassValidation=true",
+        "-Adagger.fastInit=enabled",
       )
-    // TODO: https://github.com/google/dagger/issues/5407 - fastInit is currently dropped when
-    // JavaCompile tasks are realized eagerly.
-    assertThat(compilerArgs).doesNotContain("-Adagger.fastInit=enabled")
   }
 
   @Test

@@ -20,4 +20,8 @@ sed -i s/'${project.version}'/"${VERSION_NAME}"/g build_defs.bzl
 # we need to run the script again.
 git commit -m "${VERSION_NAME} release" build_defs.bzl
 git tag -a -m "Dagger ${VERSION_NAME}" dagger-"${VERSION_NAME}"
-git push origin tag dagger-"${VERSION_NAME}"
+if [[ -n "${GH_TOKEN:-}" ]]; then
+  git push "https://x-access-token:${GH_TOKEN}@github.com/google/dagger" tag "dagger-${VERSION_NAME}"
+else
+  git push origin tag "dagger-${VERSION_NAME}"
+fi

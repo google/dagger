@@ -177,14 +177,15 @@ When the flag is enabled Dagger should enforce strict duplicate checking of map
 multibinding contributions (e.g., identical `@IntoMap` bindings) across
 component boundaries.
 
-By default, this flag is disabled, meaning Dagger preserves the legacy lenient
-behavior and ignores duplicate map key contributions across component
-boundaries.
+By default, this flag is enabled, meaning Dagger enforces strict checking of
+duplicate map key contributions across component boundaries at compile time.
 
-To opt-in to strict duplicate detection at compile time (for Maps), enable the
-flag by passing the following compiler option:
+This flag is only a temporary flag meant to give users time to migrate and will
+be removed in a future version of Dagger. To temporarily opt-out of this strict
+detection and preserve the legacy lenient behavior, disable the flag by passing
+the following compiler option:
 
-`-Adagger.mapMultibindingDuplicateDetectionFix=ENABLED`
+`-Adagger.mapMultibindingDuplicateDetectionFix=DISABLED`
 
 ## Nullable type annotations
 

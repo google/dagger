@@ -130,6 +130,23 @@ be instantiated, or because you want to handle Provider exceptions from
 entries, or because you want to get a potentially new instance of each value
 each time you query the map.
 
+> **Duplicates across Component Boundaries:** Because subcomponents inherit
+> multibindings from their parent components, map contributions are aggregated
+> down the component hierarchy. This means: - A parent component and a
+> subcomponent (or any of its descendants) **cannot** contribute duplicate keys
+> to the same map multibinding. Doing so will result in a compile-time error. -
+> Sibling components (or their separate subtrees) **can** contribute the same
+> key, because they are independent and do not inherit from each other. Sibling
+> A contributing key `K` does not conflict with Sibling B contributing key `K`.
+>
+> By default, Dagger strictly enforces this compile-time validation across the
+> component hierarchy. If you need to temporarily opt-out and preserve the
+> legacy lenient behavior (which ignored duplicates across component
+> boundaries), you can disable the `dagger.mapMultibindingDuplicateDetectionFix`
+> compiler option. See
+> [Compiler Options](compiler-options.md#map-multibinding-duplicate-detection-fix)
+> for more details.
+
 **Warning:**
 With Kotlin sources, the type argument of a multibinding set may end up
 being [replaced with a wildcard type](https://kotlinlang.org/docs/java-to-kotlin-interop.html#variant-generics),

@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-load("@io_bazel_rules_kotlin//kotlin:kotlin.bzl", "define_kt_toolchain")
 load("//tools/javadoc:javadoc.bzl", "javadoc_library")
 load("@rules_android//rules:rules.bzl", "android_library")
 
@@ -21,13 +20,6 @@ package(default_visibility = ["//visibility:public"])
 package_group(
     name = "src",
     packages = ["//..."],
-)
-
-define_kt_toolchain(
-    name = "kotlin_toolchain",
-    api_version = "1.6",
-    jvm_target = "1.8",
-    language_version = "1.6",
 )
 
 android_library(

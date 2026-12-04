@@ -484,9 +484,7 @@ public class FooTest {
 @HiltAndroidTest
 class FooTest {
   ...
-  @BindValue
-  @JvmField
-  val fakeBar: Bar = FakeBar()
+  @BindValue val fakeBar: Bar = FakeBar()
 }
 ```
 {: .c-codeselector__code .c-codeselector__code_kotlin }

@@ -28,6 +28,11 @@ build --tool_java_language_version=17
 build --java_runtime_version=remotejdk_17
 build --tool_java_runtime_version=remotejdk_17
 
+# Use Dagger's custom Kotlin toolchain with explicit language, API, and JVM
+# target versions rather than relying on rules_kotlin defaults.
+# Registered here rather than MODULE.bazel so downstream consumers are unaffected.
+build --extra_toolchains=//tools/toolchains:dagger_kotlin_toolchain
+
 # Default source/target to 8 and disable associated deprecation warnings.
 build --javacopt="-source 8 -target 8"
 build --javacopt="-Xlint:-options"

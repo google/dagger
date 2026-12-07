@@ -25,17 +25,3 @@ java_library(
     tags = ["maven:compile_only"],
     exports = ["@maven//:com_google_errorprone_error_prone_annotations"],
 )
-
-java_library(
-    name = "check_api",
-    exports = [
-        "@maven//:com_google_errorprone_error_prone_annotation",
-        "@maven//:com_google_errorprone_error_prone_check_api",
-    ],
-    runtime_deps = [
-        ":annotations",
-        "//third_party/java/checker_framework:dataflow",
-        "//third_party/java/diffutils",
-        "//third_party/java/jsr305_annotations",
-    ],
-)

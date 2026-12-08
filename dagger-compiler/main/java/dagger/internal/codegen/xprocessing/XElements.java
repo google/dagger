@@ -50,9 +50,11 @@ import androidx.room3.compiler.processing.XPropertyElement;
 import androidx.room3.compiler.processing.XTypeElement;
 import androidx.room3.compiler.processing.XTypeParameterElement;
 import androidx.room3.compiler.processing.XVariableElement;
+import androidx.room3.compiler.processing.compat.XConverters;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.devtools.ksp.symbol.KSAnnotated;
+import com.google.devtools.ksp.symbol.Origin;
 import java.util.Collection;
 import java.util.Optional;
 import javax.annotation.Nullable;
@@ -190,6 +192,27 @@ public final class XElements {
 
   public static boolean isInternal(XElement element) {
     return asHasModifiers(element).isInternal();
+  }
+
+  /**
+   * Returns {@code true} if {@code element} originates from a source file in the current KSP
+   * compilation unit (rather than a compiled dependency library).
+   */
+  public static boolean isFromCurrentCompilationUnit(XElement element) {
+    checkState(getProcessingEnv(element).getBackend() == XProcessingEnv.Backend.KSP);
+    // Check the closest enclosing type when present so synthetic members (e.g., default
+    // constructors) inherit the origin of their declaring class.
+    // TODO(b/556951341): KSP's public API does not expose friend (`associates`) module membership,
+    // so `Origin.KOTLIN_LIB` elements from friend targets return false here.
+    KSAnnotated ksElement =
+        optionalClosestEnclosingTypeElement(element)
+            .<KSAnnotated>map(XConverters::toKS)
+            .orElseGet(() -> toKSAnnotated(element));
+    if (ksElement == null) {
+      return false;
+    }
+    Origin origin = ksElement.getOrigin();
+    return origin == Origin.KOTLIN || origin == Origin.JAVA;
   }
 
   public static boolean isStatic(XElement element) {

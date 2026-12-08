@@ -208,7 +208,8 @@ public class ModuleConstructorProxyGeneratorTest {
           subject.hasErrorCount(0);
           // In Java codegen an internal class is treated as public, so no proxy is needed.
           if (compilerMode.isKotlinCodegenEnabled()) {
-            // The proxy stays public, so newInstance() returns Any and the component casts it.
+            // The proxy is still generated for cross-module callers (returning Any), while a
+            // component in the same compilation unit can instantiate TestModule directly.
             assertSourceMatchesGolden(subject, "test/TestModule_Proxy");
           } else {
             assertFileNotGenerated(subject, "test/TestModule_Proxy.java");

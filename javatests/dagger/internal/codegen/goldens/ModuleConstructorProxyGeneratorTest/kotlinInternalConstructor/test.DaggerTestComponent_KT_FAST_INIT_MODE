@@ -4,7 +4,6 @@ import dagger.internal.DaggerGenerated;
 import dagger.internal.Preconditions;
 import javax.annotation.processing.Generated;
 import modules.TestModule;
-import modules.TestModule_Proxy;
 import modules.TestModule_StringFactory;
 
 @DaggerGenerated
@@ -46,7 +45,7 @@ final class DaggerTestComponent {
 
     public TestComponent build() {
       if (testModule == null) {
-        this.testModule = TestModule_Proxy.newInstance();
+        this.testModule = new TestModule();
       }
       return new ComponentImpl(testModule);
     }

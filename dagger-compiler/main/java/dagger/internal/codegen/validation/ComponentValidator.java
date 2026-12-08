@@ -39,8 +39,10 @@ import static dagger.internal.codegen.xprocessing.XElements.asTypeElement;
 import static dagger.internal.codegen.xprocessing.XElements.getAnyAnnotation;
 import static dagger.internal.codegen.xprocessing.XElements.getSimpleName;
 import static dagger.internal.codegen.xprocessing.XElements.hasAnyAnnotation;
+import static dagger.internal.codegen.xprocessing.XElements.isPrivate;
 import static dagger.internal.codegen.xprocessing.XProcessingEnvs.javacOverrides;
 import static dagger.internal.codegen.xprocessing.XTypeElements.getAllUnimplementedMethods;
+import static dagger.internal.codegen.xprocessing.XTypeElements.isEffectivelyPrivate;
 import static dagger.internal.codegen.xprocessing.XTypes.isDeclared;
 import static java.util.Comparator.comparing;
 
@@ -165,6 +167,7 @@ public final class ComponentValidator implements ClearableCache {
         return report.addError(invalidTypeError(), component).build();
       }
       superficialValidation.validateTypeOf(component);
+      validateComponentVisibility();
       validateUseOfCancellationPolicy();
       validateIsAbstractType();
       validateCreators();
@@ -182,6 +185,20 @@ public final class ComponentValidator implements ClearableCache {
       return String.format(
           "Components may not be annotated with more than one component annotation: found %s",
           annotationsFor(componentKinds));
+    }
+
+    private void validateComponentVisibility() {
+      if (isPrivate(component)) {
+        report.addError(
+            String.format("@%s cannot be private.", componentKind().annotation().getSimpleName()),
+            component);
+      } else if (isEffectivelyPrivate(component)) {
+        report.addError(
+            String.format(
+                "@%s cannot be enclosed in private types.",
+                componentKind().annotation().getSimpleName()),
+            component);
+      }
     }
 
     private void validateUseOfCancellationPolicy() {

@@ -1208,14 +1208,35 @@ public class AssistedFactoryTest {
           if (compilerMode.isKotlinCodegenEnabled()) {
             assertSourceMatchesGolden(subject, "subpackage/FooFactory_Proxy");
             if (compilerMode.isFastInitEnabled()) {
+              // In the same compilation unit, the internal factory method is accessible directly.
               subject
                   .generatedSourceFileWithPath("test/DaggerTestComponent.java")
-                  .contains("FooFactory_Proxy.createFactory");
+                  .doesNotContain("FooFactory_Proxy.createFactory");
             }
           } else {
             assertSourceFileNotGenerated(subject, "subpackage/FooFactory_Proxy");
           }
         });
+
+    if (compilerMode.isKotlinCodegenEnabled()) {
+      ImmutableList<File> fooLib =
+          CompilerTests.daggerCompiler(foo)
+              .withProcessingOptions(compilerMode.processorOptions())
+              .compileFilesWithKsp();
+      CompilerTests.daggerCompiler(component)
+          .withAdditionalClasspath(fooLib)
+          .withProcessingOptions(compilerMode.processorOptions())
+          .compile(
+              subject -> {
+                subject.hasErrorCount(0);
+                if (compilerMode.isFastInitEnabled()) {
+                  // Across compilation units, the internal factory method requires the proxy.
+                  subject
+                      .generatedSourceFileWithPath("test/DaggerTestComponent.java")
+                      .contains("FooFactory_Proxy.createFactory");
+                }
+              });
+    }
   }
 
   @Test

@@ -532,4 +532,122 @@ public final class ComponentValidationTest {
     CompilerTests.daggerCompiler(abstractModule, subclassedModule, component)
         .compile(subject -> subject.hasErrorCount(0));
   }
+
+  @Test
+  public void privateComponent() {
+    Source enclosing =
+        CompilerTests.javaSource(
+            "test.Enclosing",
+            "package test;",
+            "",
+            "import dagger.Component;",
+            "",
+            "final class Enclosing {",
+            "  @Component",
+            "  private interface PrivateComponent {}",
+            "}");
+    CompilerTests.daggerCompiler(enclosing)
+        .compile(
+            subject -> {
+              subject.hasErrorCount(1);
+              subject
+                  .hasErrorContaining("@Component cannot be private.")
+                  .onSource(enclosing)
+                  .onLineContaining("private interface PrivateComponent");
+            });
+  }
+
+  @Test
+  public void componentEnclosedInPrivateType() {
+    Source enclosing =
+        CompilerTests.javaSource(
+            "test.Enclosing",
+            "package test;",
+            "",
+            "import dagger.Component;",
+            "",
+            "final class Enclosing {",
+            "  private static final class PrivateEnclosing {",
+            "    @Component",
+            "    interface EnclosedComponent {}",
+            "  }",
+            "}");
+    CompilerTests.daggerCompiler(enclosing)
+        .compile(
+            subject -> {
+              subject.hasErrorCount(1);
+              subject
+                  .hasErrorContaining("@Component cannot be enclosed in private types.")
+                  .onSource(enclosing)
+                  .onLineContaining("interface EnclosedComponent");
+            });
+  }
+
+  @Test
+  public void privateComponent_kotlin() {
+    Source component =
+        CompilerTests.kotlinSource(
+            "test/PrivateComponent.kt",
+            "package test",
+            "",
+            "import dagger.Component",
+            "",
+            "@Component private interface PrivateComponent");
+    CompilerTests.daggerCompiler(component)
+        .compile(
+            subject -> {
+              subject.hasErrorCount(1);
+              subject
+                  .hasErrorContaining("@Component cannot be private.")
+                  .onSource(component)
+                  .onLineContaining("private interface PrivateComponent");
+            });
+  }
+
+  @Test
+  public void componentEnclosedInPrivateType_kotlin() {
+    Source component =
+        CompilerTests.kotlinSource(
+            "test/Enclosing.kt",
+            "package test",
+            "",
+            "import dagger.Component",
+            "",
+            "private class PrivateEnclosing {",
+            "  @Component interface EnclosedComponent",
+            "}");
+    CompilerTests.daggerCompiler(component)
+        .compile(
+            subject -> {
+              subject.hasErrorCount(1);
+              subject
+                  .hasErrorContaining("@Component cannot be enclosed in private types.")
+                  .onSource(component)
+                  .onLineContaining("interface EnclosedComponent");
+            });
+  }
+
+  @Test
+  public void privateSubcomponent() {
+    Source enclosing =
+        CompilerTests.javaSource(
+            "test.Enclosing",
+            "package test;",
+            "",
+            "import dagger.Subcomponent;",
+            "",
+            "final class Enclosing {",
+            "  @Subcomponent",
+            "  private interface PrivateSubcomponent {}",
+            "}");
+    CompilerTests.daggerCompiler(enclosing)
+        .compile(
+            subject -> {
+              subject.hasErrorCount(1);
+              subject
+                  .hasErrorContaining("@Subcomponent cannot be private.")
+                  .onSource(enclosing)
+                  .onLineContaining("private interface PrivateSubcomponent");
+            });
+  }
 }

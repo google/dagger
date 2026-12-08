@@ -33,6 +33,7 @@ import static dagger.internal.codegen.binding.ConfigurationAnnotations.enclosedA
 import static dagger.internal.codegen.binding.ConfigurationAnnotations.isSubcomponentCreator;
 import static dagger.internal.codegen.extension.DaggerStreams.toImmutableMap;
 import static dagger.internal.codegen.extension.DaggerStreams.toImmutableSet;
+import static dagger.internal.codegen.xprocessing.Accessibility.isElementAccessibleFrom;
 import static dagger.internal.codegen.xprocessing.XElements.getSimpleName;
 import static dagger.internal.codegen.xprocessing.XElements.hasAnyAnnotation;
 import static dagger.internal.codegen.xprocessing.XTypeElements.getAllUnimplementedMethods;
@@ -167,6 +168,31 @@ public abstract class ComponentDescriptor {
             moduleTypes().stream()
                 .filter(dep -> !dep.isAbstract())
                 .map(module -> ComponentRequirement.forModule(module.getType())),
+            dependencies().stream())
+        .collect(toImmutableSet());
+  }
+
+  /**
+   * Returns the {@link ComponentRequirement}s that should have setter methods on the generated
+   * {@code Builder} for a root component without a user-defined {@link #creatorDescriptor()}.
+   */
+  @Memoized
+  public ImmutableSet<ComponentRequirement> generatedBuilderRequirements() {
+    checkState(!isSubcomponent());
+    checkState(!creatorDescriptor().isPresent());
+    String componentPackage = typeElement().asClassName().getPackageName();
+    return Stream.concat(
+            moduleTypes().stream()
+                .filter(module -> !module.isAbstract())
+                .map(module -> ComponentRequirement.forModule(module.getType()))
+                // Prune out module requirements that don't require a module instance.
+                .filter(ComponentRequirement::requiresModuleInstance)
+                // Prune out inaccessible modules unless they require a passed instance
+                // (e.g., an internal module from a Kotlin friend library).
+                .filter(
+                    requirement ->
+                        isElementAccessibleFrom(requirement.typeElement(), componentPackage)
+                            || requirement.requiresAPassedInstance()),
             dependencies().stream())
         .collect(toImmutableSet());
   }

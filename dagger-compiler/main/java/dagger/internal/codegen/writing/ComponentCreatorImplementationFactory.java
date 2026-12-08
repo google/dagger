@@ -22,7 +22,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.Iterables.getOnlyElement;
 import static dagger.internal.codegen.binding.SourceFiles.simpleVariableName;
-import static dagger.internal.codegen.xprocessing.Accessibility.isElementAccessibleFrom;
 import static dagger.internal.codegen.xprocessing.XCodeBlocks.toParametersCodeBlock;
 import static dagger.internal.codegen.xprocessing.XFunSpecs.constructorBuilder;
 import static dagger.internal.codegen.xprocessing.XFunSpecs.methodBuilder;
@@ -191,37 +190,21 @@ final class ComponentCreatorImplementationFactory {
       Maps.filterKeys(userSettableRequirements(), setterMethods()::contains)
           .forEach(
               (requirement, status) ->
-                  createSetterMethod(requirement, status).ifPresent(classBuilder::addFunction));
+                  classBuilder.addFunction(createSetterMethod(requirement, status)));
     }
 
     /** Creates a new setter method builder, with no method body, for the given requirement. */
     protected abstract XFunSpecs.Builder setterMethodBuilder(ComponentRequirement requirement);
 
-    private Optional<XFunSpec> createSetterMethod(
+    private XFunSpec createSetterMethod(
         ComponentRequirement requirement, RequirementStatus status) {
       switch (status) {
         case NEEDED:
-          return Optional.of(normalSetterMethod(requirement));
+          return normalSetterMethod(requirement);
         case UNNEEDED:
-          // If this is a generated Builder, then remove the setter methods for modules that don't
-          // require an instance.
-          if (!componentDescriptor().creatorDescriptor().isPresent()
-                  && !requirement.requiresModuleInstance()) {
-            return Optional.empty();
-          }
-          // TODO(bcorso): Don't generate noop setters for any unneeded requirements.
-          // However, since this is a breaking change we can at least avoid trying
-          // to generate noop setters for impossible cases like when the requirement type
-          // is in another package. This avoids unnecessary breakages in Dagger's generated
-          // due to the noop setters.
-          if (isElementAccessibleFrom(
-              requirement.typeElement(), componentImplementation.name().getPackageName())) {
-            return Optional.of(noopSetterMethod(requirement));
-          } else {
-            return Optional.empty();
-          }
+          return noopSetterMethod(requirement);
         case UNSETTABLE_REPEATED_MODULE:
-          return Optional.of(repeatedModuleSetterMethod(requirement));
+          return repeatedModuleSetterMethod(requirement);
       }
       throw new AssertionError();
     }
@@ -488,7 +471,7 @@ final class ComponentCreatorImplementationFactory {
 
     @Override
     protected ImmutableSet<ComponentRequirement> setterMethods() {
-      return componentDescriptor().dependenciesAndConcreteModules();
+      return componentDescriptor().generatedBuilderRequirements();
     }
 
     @Override

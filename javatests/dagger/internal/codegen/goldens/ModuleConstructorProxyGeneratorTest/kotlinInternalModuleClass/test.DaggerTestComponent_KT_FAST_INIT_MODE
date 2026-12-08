@@ -43,7 +43,7 @@ public final class DaggerTestComponent {
 
     public TestComponent build() {
       if (testModule == null) {
-        this.testModule = (TestModule) (TestModule_Proxy.newInstance());
+        this.testModule = new TestModule();
       }
       return new ComponentImpl(testModule);
     }

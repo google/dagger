@@ -257,4 +257,41 @@ public class HjarTest {
             "}");
     daggerCompiler(module).compile(subject -> subject.hasErrorCount(0));
   }
+
+  @Test
+  public void componentWithKeywordNamedModuleTest() {
+    Source module =
+        CompilerTests.javaSource(
+            "test.Package",
+            "package test;",
+            "",
+            "import dagger.Module;",
+            "import dagger.Provides;",
+            "",
+            "@Module",
+            "public final class Package {",
+            "  private final String value;",
+            "  public Package(String value) { this.value = value; }",
+            "  @Provides String provideString() { return value; }",
+            "}");
+    Source component =
+        CompilerTests.javaSource(
+            "test.MyComponent",
+            "package test;",
+            "",
+            "import dagger.Component;",
+            "",
+            "@Component(modules = Package.class)",
+            "public interface MyComponent {",
+            "  String getString();",
+            "}");
+    daggerCompiler(module, component)
+        .compile(
+            subject -> {
+              subject.hasErrorCount(0);
+              subject
+                  .generatedSourceFileWithPath("test/DaggerMyComponent.java")
+                  .contains("public Builder pkg(Package pkg)");
+            });
+  }
 }

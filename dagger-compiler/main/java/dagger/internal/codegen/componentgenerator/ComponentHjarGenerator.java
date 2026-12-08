@@ -16,14 +16,10 @@
 
 package dagger.internal.codegen.componentgenerator;
 
-import static com.google.common.base.CaseFormat.LOWER_CAMEL;
-import static com.google.common.base.CaseFormat.UPPER_CAMEL;
-import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.collect.Iterables.getOnlyElement;
 import static dagger.internal.codegen.base.ComponentCreatorKind.BUILDER;
+import static dagger.internal.codegen.binding.SourceFiles.simpleVariableName;
 import static dagger.internal.codegen.writing.ComponentNames.getTopLevelClassName;
-import static dagger.internal.codegen.xprocessing.Accessibility.isElementAccessibleFrom;
-import static dagger.internal.codegen.xprocessing.XElements.getSimpleName;
 import static dagger.internal.codegen.xprocessing.XFunSpecs.constructorBuilder;
 import static dagger.internal.codegen.xprocessing.XTypeElements.getAllUnimplementedMethods;
 import static javax.lang.model.element.Modifier.FINAL;
@@ -56,7 +52,6 @@ import dagger.internal.codegen.xprocessing.XFunSpecs;
 import dagger.internal.codegen.xprocessing.XTypeNames;
 import dagger.internal.codegen.xprocessing.XTypeSpecs;
 import java.util.Set;
-import java.util.stream.Stream;
 import javax.inject.Inject;
 
 /**
@@ -125,7 +120,7 @@ final class ComponentHjarGenerator extends SourceFileGenerator<ComponentDescript
       builderMethodReturnType = builderClassName;
       creatorKind = BUILDER;
       noArgFactoryMethod = true;
-      componentRequirements(componentDescriptor)
+      componentDescriptor.generatedBuilderRequirements().stream()
           .map(requirement -> builderSetterMethod(requirement.typeElement(), builderClassName))
           .forEach(builder::addFunction);
       builder.addFunction(builderBuildMethod(componentDescriptor));
@@ -136,7 +131,7 @@ final class ComponentHjarGenerator extends SourceFileGenerator<ComponentDescript
 
     if (noArgFactoryMethod
         && !hasBindsInstanceMethods(componentDescriptor)
-        && componentRequirements(componentDescriptor)
+        && componentDescriptor.dependenciesAndConcreteModules().stream()
             .noneMatch(ComponentRequirement::requiresAPassedInstance)) {
       generatedComponent.addFunction(createMethod(componentDescriptor));
     }
@@ -188,34 +183,6 @@ final class ComponentHjarGenerator extends SourceFileGenerator<ComponentDescript
     return constructorBuilder().addModifiers(PRIVATE).build();
   }
 
-  /**
-   * Returns the {@link ComponentRequirement}s for a component that does not have a {@link
-   * ComponentDescriptor#creatorDescriptor()}.
-   */
-  private static Stream<ComponentRequirement> componentRequirements(ComponentDescriptor component) {
-    // TODO(b/152802759): See if you can merge logics that normal component processing and hjar
-    // component processing use. So that there would't be a duplicated logic (like the lines below)
-    // everytime we modify the generated code for the component.
-    checkArgument(!component.isSubcomponent());
-    return Stream.concat(
-        component.dependencies().stream(),
-        component.modules().stream()
-            .filter(
-                module ->
-                    !module.moduleElement().isAbstract()
-                        && isElementAccessibleFrom(
-                            module.moduleElement(),
-                            component.typeElement().getClassName().packageName()))
-            .map(module -> ComponentRequirement.forModule(module.moduleElement().getType()))
-            // If the user hasn't defined an explicit creator/builder then we need to prune out the
-            // module requirements that don't require a module instance to match the non-hjar
-            // implementation.
-            .filter(
-                requirement ->
-                    component.creatorDescriptor().isPresent()
-                        || requirement.requiresModuleInstance()));
-  }
-
   private boolean hasBindsInstanceMethods(ComponentDescriptor componentDescriptor) {
     return componentDescriptor.creatorDescriptor().isPresent()
         && getAllUnimplementedMethods(componentDescriptor.creatorDescriptor().get().typeElement())
@@ -231,7 +198,7 @@ final class ComponentHjarGenerator extends SourceFileGenerator<ComponentDescript
 
   private static XFunSpec builderSetterMethod(
       XTypeElement componentRequirement, XClassName builderClass) {
-    String simpleName = UPPER_CAMEL.to(LOWER_CAMEL, getSimpleName(componentRequirement));
+    String simpleName = simpleVariableName(componentRequirement);
     return XFunSpecs.methodBuilder(simpleName)
         .addModifiers(PUBLIC)
         .addParameter(simpleName, componentRequirement.asClassName())

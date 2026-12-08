@@ -12,30 +12,25 @@ common --@com_google_protobuf//bazel/toolchains:prefer_prebuilt_protoc=true
 build --disk_cache=~/.cache/bazel_github
 build --experimental_disk_cache_gc_max_size=2G
 
-# Include debug info in the compiled jars
-build --javacopt=-g
-build --host_javacopt=-g
-
 # Enable The Guava Beta Checker.
 # TODO(ronshapiro): explore how much work it would be to reenable this
 build --javacopt="-Xep:BetaApi:ERROR"
 build --host_javacopt="-Xep:BetaApi:ERROR"
 
-# Sets the JDK for compiling sources.
-# TODO(b/394093156): Upgrade to JDK 21.
-build --java_language_version=17
-build --tool_java_language_version=17
-build --java_runtime_version=remotejdk_17
-build --tool_java_runtime_version=remotejdk_17
+# Compile targets for Java 8 while executing build tools and tests on JDK 21.
+build --java_language_version=8
+build --tool_java_language_version=21
+build --java_runtime_version=remotejdk_21
+build --tool_java_runtime_version=remotejdk_21
 
 # Use Dagger's custom Kotlin toolchain with explicit language, API, and JVM
 # target versions rather than relying on rules_kotlin defaults.
 # Registered here rather than MODULE.bazel so downstream consumers are unaffected.
 build --extra_toolchains=//tools/toolchains:dagger_kotlin_toolchain
 
-# Default source/target to 8 and disable associated deprecation warnings.
-build --javacopt="-source 8 -target 8"
+# Disable deprecation warnings for targeting Java 8.
 build --javacopt="-Xlint:-options"
+build --host_javacopt="-Xlint:-options"
 
 # Workaround for https://openjdk.java.net/jeps/411.
 # See https://github.com/bazelbuild/bazel/issues/14502#issuecomment-1018366245.

@@ -42,7 +42,7 @@ ECLIPSE_SISU_VERSION = "0.3.0"
 
 ERROR_PRONE_VERSION = "2.23.0"
 
-GUAVA_VERSION = "33.6.0"
+GUAVA_VERSION = "33.8.0"
 
 GRPC_VERSION = "1.2.0"
 
@@ -179,7 +179,7 @@ maven.install(
         "org.jetbrains.kotlin:kotlin-daemon-embeddable:%s" % KOTLIN_VERSION,
         "org.jetbrains.kotlin:kotlin-metadata-jvm:%s" % KOTLIN_VERSION,
         "org.jetbrains.kotlin:kotlin-stdlib:%s" % KOTLIN_VERSION,
-        "org.jspecify:jspecify:1.0.0",
+        "org.jspecify:jspecify:1.0.1",
         "org.pantsbuild:jarjar:1.7.2",
         "org.objenesis:objenesis:1.0",
         "org.ow2.asm:asm:%s" % ASM_VERSION,

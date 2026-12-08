@@ -170,9 +170,9 @@ dependencies {
   androidTestAnnotationProcessor("com.google.dagger:hilt-compiler:$dagger_version")
 
   // To help us catch usages of Guava APIs for Java 8 in the '-jre' variant.
-  annotationProcessor("com.google.guava:guava:33.6.0-android")
-  testAnnotationProcessor("com.google.guava:guava:33.6.0-android")
-  androidTestAnnotationProcessor("com.google.guava:guava:33.6.0-android")
+  annotationProcessor("com.google.guava:guava:33.8.0-android")
+  testAnnotationProcessor("com.google.guava:guava:33.8.0-android")
+  androidTestAnnotationProcessor("com.google.guava:guava:33.8.0-android")
 
   // To help us catch version skew related issues in hilt extensions.
   // TODO(bcorso): Add examples testing the actual API.

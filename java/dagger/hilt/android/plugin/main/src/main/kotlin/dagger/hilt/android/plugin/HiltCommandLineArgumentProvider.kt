@@ -17,6 +17,7 @@
 package dagger.hilt.android.plugin
 
 import dagger.hilt.processor.internal.optionvalues.GradleProjectType
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.Input
 import org.gradle.process.CommandLineArgumentProvider
 
@@ -26,7 +27,7 @@ internal class HiltCommandLineArgumentProvider(
   @get:Input val projectType: GradleProjectType,
   @get:Input val enableAggregatingTask: Boolean,
   @get:Input val disableCrossCompilationRootValidation: Boolean,
-  @get:Input val enableFastInit: Boolean,
+  @get:Input val enableFastInit: Provider<Boolean>,
 ) : CommandLineArgumentProvider {
 
   private val prefix = if (forKsp) "" else "-A"
@@ -34,7 +35,7 @@ internal class HiltCommandLineArgumentProvider(
   override fun asArguments() =
     buildMap {
         // Enable Dagger's fast-init, the best mode for Hilt.
-        if (enableFastInit) {
+        if (enableFastInit.get()) {
           put("dagger.fastInit", "enabled")
         }
         // Disable @AndroidEntryPoint superclass validation.

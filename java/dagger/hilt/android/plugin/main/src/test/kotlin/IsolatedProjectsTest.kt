@@ -36,14 +36,8 @@ class IsolatedProjectsTest {
   fun test_isolatedProjects_subprojectAssembleDebug() {
     writeProjectFiles()
 
-    // TODO: https://github.com/google/dagger/issues/5426 - Expect build() to succeed and store
-    // the Configuration Cache entry once isFastInitEnabled reads `dagger.hilt.fastInit` via
-    // providers.gradleProperty(...) instead of project.findProperty(...).
-    val result = createRunner(":app:assembleDebug").buildAndFail()
-    assertThat(result.output)
-      .contains("Project ':app' cannot dynamically look up a property in the parent project ':'")
-    assertThat(result.output).contains("isFastInitEnabled")
-    assertThat(result.output).contains("Configuration cache entry discarded")
+    val result = createRunner(":app:assembleDebug").build()
+    assertThat(result.output).contains("Configuration cache entry stored.")
   }
 
   // Verify overriding `dagger.hilt.fastInit` via command line succeeds, stores a Configuration

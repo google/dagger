@@ -62,7 +62,9 @@ import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.attributes.Attribute
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.FileCollection
+import org.gradle.api.logging.Logging
 import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.compile.JavaCompile
@@ -665,15 +667,15 @@ private class HiltPluginEnvironment(
   fun isCrossCompilationRootValidationEnabled() =
     !hiltExtension.disableCrossCompilationRootValidation
 
-  fun isFastInitEnabled(): Boolean {
+  fun isFastInitEnabled(): Provider<Boolean> =
     // Always allow overriding from the command line.
-    val cmdOverride = project.findProperty("dagger.hilt.fastInit")?.toString()?.toBoolean()
-    if (cmdOverride != null) {
-      project.logger.info(
-        "[Hilt] Overriding dagger.hilt.fastInit to $cmdOverride from command line."
-      )
-      return cmdOverride
-    }
-    return true
-  }
+    project.providers
+      .gradleProperty("dagger.hilt.fastInit")
+      .map { value ->
+        value.toBoolean().also { cmdOverride ->
+          Logging.getLogger(HiltGradlePlugin::class.java)
+            .info("[Hilt] Overriding dagger.hilt.fastInit to $cmdOverride from command line.")
+        }
+      }
+      .orElse(true)
 }

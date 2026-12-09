@@ -20,7 +20,6 @@ import com.android.build.api.variant.Component
 import com.android.build.api.variant.ComponentIdentity
 import com.google.devtools.ksp.gradle.KspAATask
 import org.gradle.api.Project
-import org.gradle.api.Task
 import org.gradle.process.CommandLineArgumentProvider
 import org.jetbrains.kotlin.gradle.internal.KaptTask
 
@@ -76,7 +75,7 @@ internal fun addKspTaskProcessorOptions(
   argProvider: CommandLineArgumentProvider,
 ) =
   project.plugins.withId("com.google.devtools.ksp") {
-    check(kspOneTaskClass != null || kspTwoTaskClass != null) {
+    checkClass("com.google.devtools.ksp.gradle.KspAATask") {
       """
       The KSP plugin was detected to be applied but its task class could not be found.
 
@@ -90,33 +89,16 @@ internal fun addKspTaskProcessorOptions(
         .trimIndent()
     }
     val variantName = variantIdentity.name.capitalize()
-    fun Task.matchesVariant() =
-      name == "ksp${variantName}Kotlin" ||
-        // Task names in shared/src/AndroidMain in KMP projects has a platform suffix.
-        name == "ksp${variantName}KotlinAndroid" ||
-        // Task names in com.android.kotlin.multiplatform.library projects have no Kotlin suffix
-        // (e.g. kspAndroidMain, kspAndroidHostTest, kspAndroidDeviceTest).
-        name == "ksp$variantName"
-
-    if (kspOneTaskClass != null) {
-      project.tasks.withType(kspOneTaskClass).configureEach { task ->
-        if (task.matchesVariant()) {
-          try {
-            val method = task.javaClass.getMethod("getCommandLineArgumentProviders")
-            val providers = method.invoke(task)
-            val addMethod = providers.javaClass.getMethod("add", Any::class.java)
-            addMethod.invoke(providers, argProvider)
-          } catch (e: Exception) {
-            throw RuntimeException("Failed to configure KSP1 task reflectively", e)
-          }
-        }
-      }
-    }
-    if (kspTwoTaskClass != null) {
-      project.tasks.withType(KspAATask::class.java).configureEach { task ->
-        if (task.matchesVariant()) {
-          task.commandLineArgumentProviders.add(argProvider)
-        }
+    project.tasks.withType(KspAATask::class.java).configureEach { task ->
+      if (
+        task.name == "ksp${variantName}Kotlin" ||
+          // Task names in shared/src/AndroidMain in KMP projects has a platform suffix.
+          task.name == "ksp${variantName}KotlinAndroid" ||
+          // Task names in com.android.kotlin.multiplatform.library projects have no Kotlin suffix
+          // (e.g. kspAndroidMain, kspAndroidHostTest, kspAndroidDeviceTest).
+          task.name == "ksp$variantName"
+      ) {
+        task.commandLineArgumentProviders.add(argProvider)
       }
     }
   }
@@ -128,17 +110,3 @@ private inline fun checkClass(fqn: String, msg: () -> String) {
     throw IllegalStateException(msg.invoke(), ex)
   }
 }
-
-private val kspOneTaskClass: Class<out Task>? =
-  try {
-    Class.forName("com.google.devtools.ksp.gradle.KspTask").asSubclass(Task::class.java)
-  } catch (ex: ClassNotFoundException) {
-    null
-  }
-
-private val kspTwoTaskClass: Class<out Task>? =
-  try {
-    Class.forName("com.google.devtools.ksp.gradle.KspAATask").asSubclass(Task::class.java)
-  } catch (ex: ClassNotFoundException) {
-    null
-  }

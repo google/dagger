@@ -29,6 +29,7 @@ java_library(
         ["*.java"],
         exclude = ["package-info.java"],
     ),
+    add_exports = ["jdk.compiler/com.sun.tools.javac.processing"],
     plugins = [
         "//dagger-compiler/main/java/dagger/internal/codegen/bootstrap",
     ],

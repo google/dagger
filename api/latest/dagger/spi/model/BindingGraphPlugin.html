@@ -112,30 +112,35 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Initializes this plugin with a <a href="DaggerProcessingEnv.html" title="class in dagger.spi.model"><code>DaggerProcessingEnv</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#onPluginEnd()" class="member-name-link">onPluginEnd</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#isEnabled()" class="member-name-link">isEnabled</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
-<div class="block">Perform any extra work after the plugin finished all its visiting.</div>
+<div class="block">Returns <code>true</code> if this plugin is enabled and should visit binding graphs.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#onProcessingRoundBegin()" class="member-name-link">onProcessingRoundBegin</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#onPluginEnd()" class="member-name-link">onPluginEnd</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Perform any extra work after the plugin finished all its visiting.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#onProcessingRoundBegin()" class="member-name-link">onProcessingRoundBegin</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Runs before each round of Dagger annotation processing.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#pluginName()" class="member-name-link">pluginName</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#pluginName()" class="member-name-link">pluginName</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">A distinguishing name of the plugin that will be used in diagnostics printed to the messager.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#supportedOptions()" class="member-name-link">supportedOptions</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#supportedOptions()" class="member-name-link">supportedOptions</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Returns the annotation-processing options that this plugin uses to configure behavior.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#visitGraph(dagger.spi.model.BindingGraph,dagger.spi.model.DiagnosticReporter)" class="member-name-link">visitGraph</a><wbr>(<a href="BindingGraph.html" title="class in dagger.spi.model">BindingGraph</a>&nbsp;bindingGraph,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#visitGraph(dagger.spi.model.BindingGraph,dagger.spi.model.DiagnosticReporter)" class="member-name-link">visitGraph</a><wbr>(<a href="BindingGraph.html" title="class in dagger.spi.model">BindingGraph</a>&nbsp;bindingGraph,
  <a href="DiagnosticReporter.html" title="class in dagger.spi.model">DiagnosticReporter</a>&nbsp;diagnosticReporter)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Called once for each valid root binding graph encountered by the Dagger processor.</div>
 </div>
 </div>
@@ -170,6 +175,15 @@ loadScripts(document, 'script');</script>
 
  <p>This will be called once per instance of this plugin, before any graph is
  <a href="#visitGraph(dagger.spi.model.BindingGraph,dagger.spi.model.DiagnosticReporter)">visited</a>.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isEnabled()">
+<h3>isEnabled</h3>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isEnabled</span>()</div>
+<div class="block">Returns <code>true</code> if this plugin is enabled and should visit binding graphs.
+
+ <p>This will be called once per instance of this plugin, after <a href="#init(dagger.spi.model.DaggerProcessingEnv,java.util.Map)"><code>init(DaggerProcessingEnv, Map)</code></a>. If this returns <code>false</code>, <a href="#onProcessingRoundBegin()"><code>onProcessingRoundBegin()</code></a>, <a href="#visitGraph(dagger.spi.model.BindingGraph,dagger.spi.model.DiagnosticReporter)"><code>visitGraph(BindingGraph, DiagnosticReporter)</code></a>, and <a href="#onPluginEnd()"><code>onPluginEnd()</code></a> will not be called.</div>
 </section>
 </li>
 <li>

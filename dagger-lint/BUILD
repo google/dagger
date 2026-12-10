@@ -15,7 +15,11 @@
 # Description:
 #   Dagger Lint Rules
 
-load("//:build_defs.bzl", "POM_VERSION")
+load(
+    "//:build_defs.bzl",
+    "POM_VERSION",
+    "RUNTIME_JAVA_VERSION",
+)
 load("//tools/maven:maven.bzl", "gen_maven_artifact")
 
 package(default_visibility = ["//:src"])
@@ -32,5 +36,6 @@ gen_maven_artifact(
         "com.android.tools.lint:lint",
         "com.android.tools.lint:lint-api",
     ],
+    java_language_version = RUNTIME_JAVA_VERSION,
     pom_name = "lint-pom",
 )

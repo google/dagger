@@ -1,7 +1,11 @@
 # A framework supporting Dagger-injected gRPC servers.
 
 load("@rules_java//java:defs.bzl", "java_library")
-load("//:build_defs.bzl", "POM_VERSION")
+load(
+    "//:build_defs.bzl",
+    "POM_VERSION",
+    "RUNTIME_JAVA_VERSION",
+)
 load("//tools/maven:maven.bzl", "gen_maven_artifact")
 
 package(default_visibility = ["//:src"])
@@ -34,6 +38,7 @@ gen_maven_artifact(
         "io.grpc:grpc-protobuf",
         "javax.inject:javax.inject",
     ],
+    java_language_version = RUNTIME_JAVA_VERSION,
     javadoc_root_packages = [
         "dagger.grpc.server",
     ],

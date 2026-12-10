@@ -16,12 +16,14 @@
 #   A library for the kythe plugin.
 
 load("@rules_java//java:defs.bzl", "java_import", "java_library")
+load("//tools:jdk_compat.bzl", "JDK_COMPILER_ADD_EXPORTS")
 
 package(default_visibility = ["//:src"])
 
 java_library(
     name = "kythe",
     srcs = glob(["*.java"]),
+    add_exports = JDK_COMPILER_ADD_EXPORTS,
     plugins = ["//dagger-compiler:component-codegen"],
     deps = [
         ":kythe_plugin",

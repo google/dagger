@@ -19,55 +19,51 @@ def main(argv):
         'Expected only two arguments but got {0}'.format(len(argv))
     )
 
-  jar_file, expected_language_level = argv[-2:]
+  jar_file, max_language_level = argv[-2:]
   print(
-      'Processing {0} with expected language level {1}...'.format(
+      'Processing {0} with max language level {1}...'.format(
           jar_file,
-          expected_language_level
+          max_language_level
       )
   )
   if jar_file.endswith('.jar'):
-    invalid_entries = _invalid_language_level(jar_file, expected_language_level)
+    invalid_entries = _invalid_language_level(jar_file, max_language_level)
   elif jar_file.endswith('.aar'):
     with tempfile.TemporaryDirectory() as dirpath:
       with zipfile.ZipFile(jar_file, 'r') as zip_file:
         class_file = zip_file.extract('classes.jar', dirpath)
         invalid_entries = _invalid_language_level(
             class_file,
-            expected_language_level
+            max_language_level
         )
   else:
     raise ValueError('Invalid jar file: {0}'.format(jar_file))
 
   if invalid_entries:
     raise ValueError(
-        'Found invalid entries in {0} that do not match the expected java'
+        'Found invalid entries in {0} that exceed the max java'
         ' language level ({1}):\n    {2}'.format(
-            jar_file, expected_language_level, '\n    '.join(invalid_entries)
+            jar_file, max_language_level, '\n    '.join(invalid_entries)
         )
     )
 
 
-def _invalid_language_level(jar_file, expected_language_level):
+def _invalid_language_level(jar_file, max_language_level):
   """Returns a list of jar entries with invalid language levels."""
-  expected_version = int(expected_language_level)
+  max_version = int(max_language_level)
   invalid_entries = []
   max_found = None
   with zipfile.ZipFile(jar_file, 'r') as zip_file:
     class_infolist = [
         info for info in zip_file.infolist()
-        if (
-            not info.is_dir()
-            and info.filename.endswith('.class')
-            and not is_shaded_class(info.filename)
-        )
+        if not info.is_dir() and info.filename.endswith('.class')
     ]
     num_classes = len(class_infolist)
     for info in class_infolist:
       class_language_level = _read_class_language_level(zip_file, info)
       if max_found is None or class_language_level > max_found:
         max_found = class_language_level
-      if class_language_level != expected_version:
+      if class_language_level > max_version:
         invalid_entries.append(
             '{0}: {1}'.format(info.filename, class_language_level)
         )
@@ -102,17 +98,6 @@ def _read_class_language_level(zip_file, info):
   # Per JVM Spec §4.1, bytes 0..3 are 0xCAFEBABE, bytes 4..5 are
   # minor_version, and bytes 6..7 are the big-endian unsigned major_version.
   return struct.unpack('>H', header[6:8])[0]
-
-
-def is_shaded_class(filename):
-  # Ignore the shaded deps because we don't really control these classes.
-  shaded_prefixes = [
-      'dagger/spi/internal/shaded/',
-  ]
-  for shaded_prefix in shaded_prefixes:
-    if filename.startswith(shaded_prefix):
-      return True
-  return False
 
 
 if __name__ == '__main__':

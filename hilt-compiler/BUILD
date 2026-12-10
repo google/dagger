@@ -16,7 +16,11 @@
 #   Hilt android processors.
 
 load("@rules_java//java:defs.bzl", "java_library")
-load("//:build_defs.bzl", "POM_VERSION")
+load(
+    "//:build_defs.bzl",
+    "POM_VERSION",
+    "PROCESSOR_JAVA_VERSION",
+)
 load("//tools/maven:maven.bzl", "gen_maven_artifact")
 
 package(default_visibility = ["//:src"])
@@ -107,6 +111,7 @@ gen_maven_artifact(
     artifact_target = ":artifact-lib",
     artifact_target_libs = _ARTIFACT_TARGET_LIBS,
     artifact_target_maven_deps = _ARTIFACT_TARGET_MAVEN_DEPS,
+    java_language_version = PROCESSOR_JAVA_VERSION,
 )
 
 java_library(
@@ -124,5 +129,6 @@ gen_maven_artifact(
     artifact_target = ":legacy-artifact-lib",
     artifact_target_libs = _ARTIFACT_TARGET_LIBS,
     artifact_target_maven_deps = _ARTIFACT_TARGET_MAVEN_DEPS,
+    java_language_version = PROCESSOR_JAVA_VERSION,
     pom_name = "legacy-pom",
 )

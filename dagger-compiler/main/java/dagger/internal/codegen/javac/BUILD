@@ -16,12 +16,14 @@
 #   A library for javac the javac plugin module.
 
 load("@rules_java//java:defs.bzl", "java_library")
+load("//tools:jdk_compat.bzl", "JDK_COMPILER_ADD_EXPORTS")
 
 package(default_visibility = ["//dagger-compiler:internal"])
 
 java_library(
     name = "javac",
     srcs = glob(["*.java"]),
+    add_exports = JDK_COMPILER_ADD_EXPORTS,
     plugins = ["//dagger-compiler/main/java/dagger/internal/codegen:component-codegen"],
     deps = [
         "//dagger-compiler/main/java/dagger/internal/codegen/compileroption",

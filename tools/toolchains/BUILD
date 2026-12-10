@@ -24,6 +24,12 @@ load(
     "DEFAULT_TOOLCHAIN_CONFIGURATION",
     "default_java_toolchain",
 )
+load(
+    "//:build_defs.bzl",
+    "PROCESSOR_JAVA_VERSION",
+    "RUNTIME_JAVA_VERSION",
+    "TOOL_JAVA_VERSION",
+)
 
 package(default_visibility = ["//visibility:public"])
 
@@ -45,8 +51,9 @@ package(default_visibility = ["//visibility:public"])
         ],
     )
     for version in [
-        "8",
-        "21",
+        RUNTIME_JAVA_VERSION,
+        PROCESSOR_JAVA_VERSION,
+        TOOL_JAVA_VERSION,
     ]
 ]
 

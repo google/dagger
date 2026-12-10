@@ -1,5 +1,9 @@
 load("@rules_java//java:defs.bzl", "java_library")
-load("//:build_defs.bzl", "POM_VERSION")
+load(
+    "//:build_defs.bzl",
+    "POM_VERSION",
+    "PROCESSOR_JAVA_VERSION",
+)
 load("//tools/maven:maven.bzl", "gen_maven_artifact")
 
 package(default_visibility = ["//:src"])
@@ -40,6 +44,7 @@ gen_maven_artifact(
         "com.squareup:javapoet",
         "javax.annotation:javax.annotation-api",
     ],
+    java_language_version = PROCESSOR_JAVA_VERSION,
     javadoc_root_packages = [
         "dagger.grpc.server.processor",
     ],

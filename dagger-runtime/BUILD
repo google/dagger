@@ -15,6 +15,7 @@
 load(
     "//:build_defs.bzl",
     "POM_VERSION",
+    "RUNTIME_JAVA_VERSION",
 )
 load("//tools/maven:maven.bzl", "gen_maven_artifact")
 
@@ -30,6 +31,7 @@ gen_maven_artifact(
         "jakarta.inject:jakarta.inject-api",
         "javax.inject:javax.inject",
     ],
+    java_language_version = RUNTIME_JAVA_VERSION,
     javadoc_root_packages = ["dagger"],
     javadoc_srcs = ["//dagger-runtime/main/java/dagger:javadoc-srcs"],
     proguard_specs = ["//dagger-runtime/main/resources:proguard"],

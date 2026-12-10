@@ -16,7 +16,11 @@
 #   Dagger Android Lint Rules
 
 load("@rules_android//rules:rules.bzl", "android_library")
-load("//:build_defs.bzl", "POM_VERSION")
+load(
+    "//:build_defs.bzl",
+    "POM_VERSION",
+    "RUNTIME_JAVA_VERSION",
+)
 load("//tools/maven:maven.bzl", "gen_maven_artifact")
 
 package(default_visibility = ["//:src"])
@@ -33,6 +37,7 @@ gen_maven_artifact(
     artifact_coordinates = "com.google.dagger:dagger-lint-aar:" + POM_VERSION,
     artifact_name = "Dagger Lint Rules AAR Distribution",
     artifact_target = ":lint-android-artifact-lib",
+    java_language_version = RUNTIME_JAVA_VERSION,
     lint_deps = ["//dagger-lint/main/java/dagger/lint:lint-artifact-lib"],
     manifest = "main/AndroidManifest.xml",
     packaging = "aar",

@@ -18,7 +18,15 @@ DOCLINT_HTML_AND_SYNTAX = ["-Xdoclint:html,syntax"]
 
 DOCLINT_REFERENCES = ["-Xdoclint:reference"]
 
-JAVA_RELEASE_MIN = ["-source 8 -target 8"]
+RUNTIME_JAVA_VERSION = "8"
+
+PROCESSOR_JAVA_VERSION = "11"
+
+TOOL_JAVA_VERSION = "21"
+
+JAVA_RELEASE_MIN = [
+    "-source %s -target %s" % (RUNTIME_JAVA_VERSION, RUNTIME_JAVA_VERSION),
+]
 
 TEST_MANIFEST_VALUES = {"minSdkVersion": "19"}
 

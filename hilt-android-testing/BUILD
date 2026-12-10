@@ -15,7 +15,11 @@
 #   Testing libraries for Hilt Android.
 
 load("@rules_android//rules:rules.bzl", "android_library")
-load("//:build_defs.bzl", "POM_VERSION")
+load(
+    "//:build_defs.bzl",
+    "POM_VERSION",
+    "RUNTIME_JAVA_VERSION",
+)
 load("//tools/maven:maven.bzl", "gen_maven_artifact")
 
 package(default_visibility = ["//:src"])
@@ -109,6 +113,7 @@ gen_maven_artifact(
         "com.google.guava:guava",
         "javax.annotation:javax.annotation-api",
     ],
+    java_language_version = RUNTIME_JAVA_VERSION,
     javadoc_android_api_level = 36,
     javadoc_exclude_packages = [
         "dagger.hilt.internal",

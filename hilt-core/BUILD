@@ -13,7 +13,11 @@
 # limitations under the License.
 
 load("@rules_java//java:defs.bzl", "java_library")
-load("//:build_defs.bzl", "POM_VERSION")
+load(
+    "//:build_defs.bzl",
+    "POM_VERSION",
+    "RUNTIME_JAVA_VERSION",
+)
 load("//tools/maven:maven.bzl", "gen_maven_artifact")
 
 # Description:
@@ -91,6 +95,7 @@ gen_maven_artifact(
         "com.google.guava:guava",
         "javax.annotation:javax.annotation-api",
     ],
+    java_language_version = RUNTIME_JAVA_VERSION,
     javadoc_exclude_packages = [
         "dagger.hilt.internal",
     ],

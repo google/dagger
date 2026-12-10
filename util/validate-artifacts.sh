@@ -4,6 +4,7 @@ set -euo pipefail
 
 readonly M2_DAGGER_REPO=~/.m2/repository/com/google/dagger
 readonly JDK8="52"
+readonly JDK11="55"
 
 _validate_jar() {
   local artifact_id=$1
@@ -48,9 +49,9 @@ _validate_jar "hilt-android" "aar" $JDK8
 _validate_jar "hilt-android-testing" "aar" $JDK8
 
 # Processor artifacts
-_validate_jar "dagger-spi" "jar" $JDK8
-_validate_jar "dagger-compiler" "jar" $JDK8
-_validate_jar "dagger-android-processor" "jar" $JDK8
-_validate_jar "dagger-grpc-server-processor" "jar" $JDK8
-_validate_jar "hilt-compiler" "jar" $JDK8
-_validate_jar "hilt-android-compiler" "jar" $JDK8
+_validate_jar "dagger-spi" "jar" $JDK11
+_validate_jar "dagger-compiler" "jar" $JDK11
+_validate_jar "dagger-android-processor" "jar" $JDK11
+_validate_jar "dagger-grpc-server-processor" "jar" $JDK11
+_validate_jar "hilt-compiler" "jar" $JDK11
+_validate_jar "hilt-android-compiler" "jar" $JDK11

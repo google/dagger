@@ -15,7 +15,11 @@
 # Description:
 #   An asynchronous dependency injection system that extends JSR-330.
 
-load("//:build_defs.bzl", "POM_VERSION")
+load(
+    "//:build_defs.bzl",
+    "POM_VERSION",
+    "RUNTIME_JAVA_VERSION",
+)
 load("//tools/maven:maven.bzl", "gen_maven_artifact")
 
 package(default_visibility = ["//:src"])
@@ -32,6 +36,7 @@ gen_maven_artifact(
         "javax.inject:javax.inject",
         "org.checkerframework:checker-compat-qual",
     ],
+    java_language_version = RUNTIME_JAVA_VERSION,
     javadoc_exclude_packages = [
         "dagger.producers.internal",
         "dagger.producers.monitoring.internal",

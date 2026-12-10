@@ -16,7 +16,11 @@
 #   The Service Provider Interface for Dagger's binding graph model
 
 load("@rules_java//java:defs.bzl", "java_library")
-load("//:build_defs.bzl", "POM_VERSION")
+load(
+    "//:build_defs.bzl",
+    "POM_VERSION",
+    "PROCESSOR_JAVA_VERSION",
+)
 load("//tools/maven:maven.bzl", "gen_maven_artifact")
 
 package(default_visibility = ["//:src"])
@@ -69,6 +73,7 @@ gen_maven_artifact(
         "com.squareup:javapoet",
         "javax.inject:javax.inject",
     ],
+    java_language_version = PROCESSOR_JAVA_VERSION,
     javadoc_root_packages = [
         "dagger.model",
         "dagger.spi",

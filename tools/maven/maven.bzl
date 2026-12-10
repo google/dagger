@@ -60,6 +60,7 @@ def gen_maven_artifact(
         artifact_name,
         artifact_coordinates,
         artifact_target,
+        java_language_version,
         artifact_target_libs = None,
         artifact_target_maven_deps = None,
         artifact_target_maven_deps_banned = None,
@@ -96,7 +97,8 @@ def gen_maven_artifact(
         lint_deps,
         proguard_and_r8_specs,
         r8_specs,
-        proguard_specs
+        proguard_specs,
+        java_language_version,
     )
 
 def _gen_maven_artifact(
@@ -119,7 +121,8 @@ def _gen_maven_artifact(
         lint_deps,
         proguard_and_r8_specs,
         r8_specs,
-        proguard_specs):
+        proguard_specs,
+        java_language_version):
     """Generates the files required for a maven artifact.
 
     This macro generates the following targets:
@@ -159,6 +162,8 @@ def _gen_maven_artifact(
       r8_specs: The proguard spec files to be used only for r8 when packaging an 'jar'.
       proguard_specs: The proguard spec files to be used only for proguard not r8 when
                            packaging an 'jar'.
+      java_language_version: The Java language version (e.g. "8", "11") to compile the
+                             artifact classes with.
     """
 
     _validate_maven_deps(
@@ -195,6 +200,7 @@ def _gen_maven_artifact(
             name = name + "-classes",
             testonly = testonly,
             jars = artifact_targets + shaded_deps,
+            java_language_version = java_language_version,
             merge_meta_inf_files = merge_meta_inf_files,
         )
         if lint_deps:
@@ -202,6 +208,7 @@ def _gen_maven_artifact(
             jarjar_library(
                 name = name + "-lint",
                 jars = lint_deps,
+                java_language_version = java_language_version,
             )
             lint_jar_name = name + "-lint.jar"
         else:
@@ -264,6 +271,7 @@ def _gen_maven_artifact(
             name = name + "-classes",
             testonly = testonly,
             jars = artifact_targets + shaded_deps,
+            java_language_version = java_language_version,
             merge_meta_inf_files = merge_meta_inf_files,
         )
         jar_name = name + "-classes.jar"

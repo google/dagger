@@ -42,6 +42,18 @@ public interface BindingGraphPlugin {
   default void init(DaggerProcessingEnv processingEnv, Map<String, String> options) {}
 
   /**
+   * Returns {@code true} if this plugin is enabled and should visit binding graphs.
+   *
+   * <p>This will be called once per instance of this plugin, after {@link
+   * #init(DaggerProcessingEnv, Map)}. If this returns {@code false}, {@link
+   * #onProcessingRoundBegin()}, {@link #visitGraph(BindingGraph, DiagnosticReporter)}, and {@link
+   * #onPluginEnd()} will not be called.
+   */
+  default boolean isEnabled() {
+    return true;
+  }
+
+  /**
    * Returns the annotation-processing options that this plugin uses to configure behavior.
    *
    * @see javax.annotation.processing.Processor#getSupportedOptions()

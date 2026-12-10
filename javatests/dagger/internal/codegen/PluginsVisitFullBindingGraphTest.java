@@ -16,6 +16,7 @@
 
 package dagger.internal.codegen;
 
+import static com.google.common.truth.Truth.assertThat;
 import static dagger.internal.codegen.TestUtils.endsWithMessage;
 import static javax.tools.Diagnostic.Kind.ERROR;
 
@@ -23,8 +24,11 @@ import androidx.room3.compiler.processing.util.Source;
 import com.google.common.collect.ImmutableMap;
 import dagger.spi.model.BindingGraph;
 import dagger.spi.model.BindingGraphPlugin;
+import dagger.spi.model.DaggerProcessingEnv;
 import dagger.spi.model.DiagnosticReporter;
 import dagger.testing.compile.CompilerTests;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -126,6 +130,61 @@ public final class PluginsVisitFullBindingGraphTest {
                   .onSource(MODULE_WITHOUT_ERRORS)
                   .onLineContaining("interface ModuleWithoutErrors");
             });
+  }
+
+  @Test
+  public void testDisabledPluginNotInvoked() {
+    Source component =
+        CompilerTests.javaSource(
+            "test.TestComponent",
+            "package test;",
+            "",
+            "import dagger.Component;",
+            "",
+            "@Component",
+            "interface TestComponent {}");
+    AtomicBoolean initCalled = new AtomicBoolean(false);
+    AtomicBoolean roundBeginCalled = new AtomicBoolean(false);
+    AtomicBoolean visitGraphCalled = new AtomicBoolean(false);
+    AtomicBoolean pluginEndCalled = new AtomicBoolean(false);
+
+    CompilerTests.daggerCompiler(component)
+        .withBindingGraphPlugins(
+            () ->
+                new BindingGraphPlugin() {
+                  @Override
+                  public void init(
+                      DaggerProcessingEnv processingEnv, Map<String, String> options) {
+                    initCalled.set(true);
+                  }
+
+                  @Override
+                  public boolean isEnabled() {
+                    return false;
+                  }
+
+                  @Override
+                  public void onProcessingRoundBegin() {
+                    roundBeginCalled.set(true);
+                  }
+
+                  @Override
+                  public void visitGraph(
+                      BindingGraph bindingGraph, DiagnosticReporter diagnosticReporter) {
+                    visitGraphCalled.set(true);
+                  }
+
+                  @Override
+                  public void onPluginEnd() {
+                    pluginEndCalled.set(true);
+                  }
+                })
+        .compile(subject -> subject.hasErrorCount(0));
+
+    assertThat(initCalled.get()).isTrue();
+    assertThat(roundBeginCalled.get()).isFalse();
+    assertThat(visitGraphCalled.get()).isFalse();
+    assertThat(pluginEndCalled.get()).isFalse();
   }
 
   /** A test plugin that just reports each component with the given {@link Diagnostic.Kind}. */

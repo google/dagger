@@ -18,12 +18,16 @@ package dagger.spi;
 
 import static com.google.testing.compile.CompilationSubject.assertThat;
 import static com.google.testing.compile.Compiler.javac;
+import static javax.tools.Diagnostic.Kind.ERROR;
 
 import com.google.common.base.Joiner;
 import com.google.common.collect.ImmutableList;
 import com.google.testing.compile.Compilation;
 import com.google.testing.compile.JavaFileObjects;
 import dagger.internal.codegen.ComponentProcessor;
+import dagger.spi.model.BindingGraph;
+import dagger.spi.model.BindingGraphPlugin;
+import dagger.spi.model.DiagnosticReporter;
 import javax.tools.JavaFileObject;
 import javax.tools.StandardLocation;
 import org.junit.Test;
@@ -498,6 +502,50 @@ public final class SpiPluginTest {
     Compilation compilation = javac().withProcessors(new ComponentProcessor()).compile(component);
     assertThat(compilation)
         .generatedFile(StandardLocation.SOURCE_OUTPUT, "", "onPluginEndTest.txt");
+  }
+
+  @Test
+  public void legacyAndModernPluginErrorsReportedTogether() {
+    JavaFileObject component =
+        JavaFileObjects.forSourceLines(
+            "test.TestComponent",
+            "package test;",
+            "",
+            "import dagger.Component;",
+            "",
+            "@Component",
+            "interface TestComponent {}");
+
+    BindingGraphPlugin modernPlugin =
+        new BindingGraphPlugin() {
+          @Override
+          public void visitGraph(
+              BindingGraph bindingGraph, DiagnosticReporter diagnosticReporter) {
+            diagnosticReporter.reportComponent(
+                ERROR, bindingGraph.rootComponentNode(), "Modern plugin error");
+          }
+
+          @Override
+          public String pluginName() {
+            return "ModernPlugin";
+          }
+        };
+
+    Compilation compilation =
+        javac()
+            .withProcessors(ComponentProcessor.withTestPlugins(modernPlugin))
+            .withOptions("-Aerror_on_component")
+            .compile(component);
+    assertThat(compilation).failed();
+    assertThat(compilation).hadErrorCount(2);
+    assertThat(compilation)
+        .hadErrorContaining("[FailingPlugin] Bad Component: test.TestComponent")
+        .inFile(component)
+        .onLineContaining("interface TestComponent");
+    assertThat(compilation)
+        .hadErrorContaining("[ModernPlugin] Modern plugin error")
+        .inFile(component)
+        .onLineContaining("interface TestComponent");
   }
 
   // This works around an issue in the opensource compile testing where only one diagnostic is

@@ -17,6 +17,7 @@
 package dagger.internal.codegen.validation;
 
 import static androidx.room3.compiler.processing.compat.XConverters.toJavac;
+import static com.google.common.base.Preconditions.checkState;
 import static dagger.internal.codegen.extension.DaggerStreams.toImmutableSet;
 import static javax.tools.Diagnostic.Kind.ERROR;
 
@@ -34,8 +35,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 import javax.inject.Inject;
+import javax.inject.Singleton;
 
 /** Initializes {@link BindingGraphPlugin}s. */
+@Singleton
 public final class ExternalBindingGraphPlugins {
   private final ImmutableSet<dagger.spi.BindingGraphPlugin> legacyPlugins;
   private final ImmutableSet<BindingGraphPlugin> plugins;
@@ -43,6 +46,9 @@ public final class ExternalBindingGraphPlugins {
   private final XFiler filer;
   private final XProcessingEnv processingEnv;
   private final Map<String, String> processingOptions;
+
+  // Populated by initializePlugins().
+  private ImmutableSet<BindingGraphPlugin> enabledPlugins;
 
   @Inject
   ExternalBindingGraphPlugins(
@@ -72,6 +78,8 @@ public final class ExternalBindingGraphPlugins {
   // TODO(ronshapiro): Should we validate the uniqueness of plugin names?
   public void initializePlugins() {
     plugins.forEach(this::initializePlugin);
+    enabledPlugins =
+        plugins.stream().filter(BindingGraphPlugin::isEnabled).collect(toImmutableSet());
     legacyPlugins.forEach(this::initializeLegacyPlugin);
   }
 
@@ -85,7 +93,8 @@ public final class ExternalBindingGraphPlugins {
   }
 
   public void onProcessingRoundBegin() {
-    plugins.forEach(BindingGraphPlugin::onProcessingRoundBegin);
+    checkState(enabledPlugins != null, "initializePlugins() must be called first.");
+    enabledPlugins.forEach(BindingGraphPlugin::onProcessingRoundBegin);
   }
 
   private void initializeLegacyPlugin(dagger.spi.BindingGraphPlugin plugin) {
@@ -100,7 +109,9 @@ public final class ExternalBindingGraphPlugins {
 
   /** Returns {@code false} if any of the plugins reported an error. */
   boolean visit(dagger.internal.codegen.model.BindingGraph graph) {
-    return visitLegacyPlugins(graph) && visitPlugins(graph);
+    boolean legacyClean = visitLegacyPlugins(graph);
+    boolean pluginsClean = visitPlugins(graph);
+    return legacyClean && pluginsClean;
   }
 
   private boolean visitLegacyPlugins(dagger.internal.codegen.model.BindingGraph graph) {
@@ -123,9 +134,15 @@ public final class ExternalBindingGraphPlugins {
   }
 
   private boolean visitPlugins(dagger.internal.codegen.model.BindingGraph graph) {
+    checkState(enabledPlugins != null, "initializePlugins() must be called first.");
+    // Return early to avoid converting the binding graph when there are no enabled external
+    // plugins.
+    if (enabledPlugins.isEmpty()) {
+      return true;
+    }
     BindingGraph spiGraph = SpiModelBindingGraphConverter.toSpiModel(graph, processingEnv);
     boolean isClean = true;
-    for (BindingGraphPlugin plugin : plugins) {
+    for (BindingGraphPlugin plugin : enabledPlugins) {
       DiagnosticReporterImpl reporter =
           diagnosticReporterFactory.reporter(graph, plugin.pluginName());
       plugin.visitGraph(spiGraph, SpiModelBindingGraphConverter.toSpiModel(reporter));
@@ -137,7 +154,8 @@ public final class ExternalBindingGraphPlugins {
   }
 
   public void endPlugins() {
+    checkState(enabledPlugins != null, "initializePlugins() must be called first.");
     legacyPlugins.forEach(dagger.spi.BindingGraphPlugin::onPluginEnd);
-    plugins.forEach(BindingGraphPlugin::onPluginEnd);
+    enabledPlugins.forEach(BindingGraphPlugin::onPluginEnd);
   }
 }

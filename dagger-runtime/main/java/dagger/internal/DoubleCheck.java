@@ -80,7 +80,7 @@ public final class DoubleCheck<T extends @Nullable Object> implements Provider<T
   public static <T extends @Nullable Object> dagger.internal.Provider<T> provider(
       dagger.internal.Provider<T> delegate) {
     checkNotNull(delegate);
-    if (delegate instanceof DoubleCheck) {
+    if (delegate instanceof DoubleCheck || delegate instanceof DoubleCheckSwitchingProvider) {
       /* This should be a rare case, but if we have a scoped @Binds that delegates to a scoped
        * binding, we shouldn't cache the value again. */
       return delegate;

@@ -2,7 +2,8 @@ package test;
 
 import dagger.internal.DaggerGenerated;
 import dagger.internal.Provider;
-import dagger.internal.SingleCheck;
+import dagger.internal.SingleCheckSwitchingProvider;
+import dagger.internal.SwitchingProvider;
 import javax.annotation.processing.Generated;
 import pkg.a.Foo;
 import pkg.a.Foo_Factory;
@@ -48,6 +49,8 @@ final class DaggerTestComponent {
   private static final class ComponentImpl implements TestComponent {
     private final ComponentImpl componentImpl = this;
 
+    private SwitchingProviderImpl<Object> sharedSwitchingProvider;
+
     @SuppressWarnings("rawtypes")
     Provider factoryProvider;
 
@@ -59,7 +62,8 @@ final class DaggerTestComponent {
 
     @SuppressWarnings("unchecked")
     private void initialize() {
-      this.factoryProvider = SingleCheck.provider(new SwitchingProvider<Foo.Factory>(componentImpl, 0));
+      this.sharedSwitchingProvider = new SwitchingProviderImpl<>(componentImpl, -1);
+      this.factoryProvider = SingleCheckSwitchingProvider.provider(sharedSwitchingProvider, 0);
     }
 
     @Override
@@ -67,19 +71,24 @@ final class DaggerTestComponent {
       return Client_Factory.newInstance((Foo.Factory) (factoryProvider.get()));
     }
 
-    private static final class SwitchingProvider<T> implements Provider<T> {
+    private static final class SwitchingProviderImpl<T> implements SwitchingProvider<T>, Provider<T> {
       private final ComponentImpl componentImpl;
 
       private final int id;
 
-      SwitchingProvider(ComponentImpl componentImpl, int id) {
+      SwitchingProviderImpl(ComponentImpl componentImpl, int id) {
         this.componentImpl = componentImpl;
         this.id = id;
       }
 
       @Override
-      @SuppressWarnings("unchecked")
       public T get() {
+        return get(id);
+      }
+
+      @Override
+      @SuppressWarnings("unchecked")
+      public T get(int id) {
         switch (id) {
           case 0: // pkg.a.Foo.Factory<pkg.b.PackagePrivateBar>
           return (T) Foo_Factory_Proxy.createFactory(new Foo_Factory_Proxy() {

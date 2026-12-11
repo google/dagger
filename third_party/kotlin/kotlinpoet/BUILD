@@ -12,11 +12,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+load("@rules_java//java:defs.bzl", "java_library")
+
 # BUILD rules for https://github.com/square/kotlinpoet
 
 package(default_visibility = ["//:src"])
 
-alias(
+# KotlinPoet 2.x publishes com.squareup:kotlinpoet as a KMP umbrella POM redirecting to
+# com.squareup:kotlinpoet-jvm (which contains the actual classes). Export both so direct
+# compilation sees the classes while POM generation retains com.squareup:kotlinpoet.
+java_library(
     name = "kotlinpoet",
-    actual = "@maven//:com_squareup_kotlinpoet",
+    exports = [
+        "@maven//:com_squareup_kotlinpoet",
+        "@maven//:com_squareup_kotlinpoet_jvm",
+    ],
+)
+
+alias(
+    name = "interop-ksp",
+    actual = "@maven//:com_squareup_kotlinpoet_ksp",
 )

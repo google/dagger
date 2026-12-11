@@ -15,7 +15,9 @@ junit = "4.13"
 jvmTarget = "1.8"
 kotlin = "2.3.21"
 kotlinTarget = "2.1"
-kotlinPoet = "1.11.0"
+kotlinPoet = "2.4.0"
+# kotlinpoet-javapoet (:interop:javapoet) stopped publishing after 2.2.0 (discontinued in 2.3.0).
+kotlinPoetJavaPoet = "2.2.0"
 ksp = "2.3.7"
 publish = "0.30.0"
 shadow = "8.3.5"
@@ -65,7 +67,8 @@ kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", ve
 kotlin-metadataJvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlin" }
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 kotlinPoet = { module = "com.squareup:kotlinpoet", version.ref = "kotlinPoet" }
-kotlinPoet-javaPoet = { module = "com.squareup:kotlinpoet-javapoet", version.ref = "kotlinPoet" }
+kotlinPoet-javaPoet = { module = "com.squareup:kotlinpoet-javapoet", version.ref = "kotlinPoetJavaPoet" }
+kotlinPoet-ksp = { module = "com.squareup:kotlinpoet-ksp", version.ref = "kotlinPoet" }
 ksp = { module = "com.google.devtools.ksp:symbol-processing", version.ref = "ksp" }
 ksp-api = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
 ksp-common = { module = "com.google.devtools.ksp:symbol-processing-common-deps", version.ref = "ksp" }

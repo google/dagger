@@ -30,6 +30,8 @@ EXCLUDED_MAVEN_DEPS = SHADED_MAVEN_DEPS + [
     # we exclude the transitive dep during validation as it will be required because the alias in
     # third_party/java/androidx/annotation/BUILD.oss exports both.
     "androidx.annotation:annotation-jvm",
+    # Same KMP umbrella redirect for KotlinPoet 2.x (third_party/kotlin/kotlinpoet/BUILD.oss).
+    "com.squareup:kotlinpoet-jvm",
 ]
 
 def dagger_pom_file(name, targets, artifact_name, artifact_id, packaging = None, **kwargs):

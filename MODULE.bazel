@@ -51,7 +51,10 @@ INCAP_VERSION = "0.2"
 
 KOTLIN_VERSION = "2.3.21"
 
-KOTLINPOET_VERSION = "1.11.0"
+KOTLINPOET_VERSION = "2.4.0"
+
+# kotlinpoet-javapoet (:interop:javapoet) stopped publishing after 2.2.0 (discontinued in 2.3.0).
+KOTLINPOET_JAVAPOET_VERSION = "2.2.0"
 
 KSP_VERSION = "2.3.12"
 
@@ -151,7 +154,8 @@ maven.install(
         "com.google.protobuf:protobuf-java:4.32.1",
         "com.squareup:javapoet:1.13.0",
         "com.squareup:kotlinpoet:%s" % KOTLINPOET_VERSION,
-        "com.squareup:kotlinpoet-javapoet:%s" % KOTLINPOET_VERSION,
+        "com.squareup:kotlinpoet-javapoet:%s" % KOTLINPOET_JAVAPOET_VERSION,
+        "com.squareup:kotlinpoet-ksp:%s" % KOTLINPOET_VERSION,
         "io.grpc:grpc-context:%s" % GRPC_VERSION,
         "io.grpc:grpc-core:%s" % GRPC_VERSION,
         "io.grpc:grpc-netty:%s" % GRPC_VERSION,

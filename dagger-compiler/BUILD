@@ -68,6 +68,7 @@ gen_maven_artifact(
         "com.google.guava:guava",
         "com.squareup:javapoet",
         "com.squareup:kotlinpoet",
+        "com.squareup:kotlinpoet-ksp",
         "javax.inject:javax.inject",
         "net.ltgt.gradle.incap:incap",
         "org.checkerframework:checker-compat-qual",

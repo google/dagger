@@ -30,6 +30,7 @@ dependencies {
   implementation(libs.kotlin.metadataJvm)
   implementation(libs.kotlinPoet)
   implementation(libs.kotlinPoet.javaPoet)
+  implementation(libs.kotlinPoet.ksp)
   implementation(libs.ksp.api)
 
   annotationProcessor(files(project.findBootstrapCompilerJar()))

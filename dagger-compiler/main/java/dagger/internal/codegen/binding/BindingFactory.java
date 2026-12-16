@@ -220,10 +220,11 @@ public final class BindingFactory {
 
     XMethodElement factoryMethod = AssistedInjectionAnnotations.assistedFactoryMethod(factory);
     XMethodType factoryMethodType = factoryMethod.asMemberOf(factoryType);
+    XType returnType = factoryMethodType.getReturnType();
     return AssistedFactoryBinding.builder()
         .key(keyFactory.forType(factoryType))
         .bindingElement(factory)
-        .assistedInjectKey(keyFactory.forType(factoryMethodType.getReturnType()))
+        .assistedInjectKey(keyFactory.forType(returnType))
         .build();
   }
 

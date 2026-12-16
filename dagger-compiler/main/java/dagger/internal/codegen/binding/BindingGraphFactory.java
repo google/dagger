@@ -24,6 +24,7 @@ import static dagger.internal.codegen.binding.AssistedInjectionAnnotations.isAss
 import static dagger.internal.codegen.extension.DaggerCollectors.onlyElement;
 import static dagger.internal.codegen.extension.DaggerGraphs.unreachableNodes;
 import static dagger.internal.codegen.extension.DaggerStreams.toImmutableSet;
+import static dagger.internal.codegen.model.BindingKind.ASSISTED_FACTORY;
 import static dagger.internal.codegen.model.BindingKind.ASSISTED_INJECTION;
 import static dagger.internal.codegen.model.BindingKind.DELEGATE;
 import static dagger.internal.codegen.model.BindingKind.INJECTION;
@@ -286,12 +287,15 @@ public final class BindingGraphFactory {
       }
 
       // Add Assisted Factory binding
-      if (isDeclared(requestKey.type().xprocessing())
+      if ( isDeclared(requestKey.type().xprocessing())
           && isAssistedFactoryType(requestKey.type().xprocessing().getTypeElement())) {
-        bindings.add(
+        AssistedFactoryBinding assistedFactoryBinding =
             bindingFactory.assistedFactoryBinding(
                 requestKey.type().xprocessing().getTypeElement(),
-                Optional.of(requestKey.type().xprocessing())));
+                Optional.of(requestKey.type().xprocessing()));
+        if (isCorrectlyScopedInSubcomponent(assistedFactoryBinding)) {
+          bindings.add(assistedFactoryBinding);
+        }
       }
 
       // If there are no bindings, add the implicit @Inject-constructed binding if there is one.
@@ -333,16 +337,28 @@ public final class BindingGraphFactory {
      * binding error at the root component).
      */
     private boolean isCorrectlyScopedInSubcomponent(ContributionBinding binding) {
-      checkArgument(binding.kind() == INJECTION || binding.kind() == ASSISTED_INJECTION);
-      if (!rootComponent().isSubcomponent()
-          || !binding.scope().isPresent()
-          || binding.scope().get().isReusable()) {
+      checkArgument(
+          binding.kind() == INJECTION
+              || binding.kind() == ASSISTED_INJECTION
+              || binding.kind() == ASSISTED_FACTORY);
+      if (!rootComponent().isSubcomponent()) {
         return true;
       }
 
-      Resolver owningResolver = getOwningResolver(binding).orElse(this);
-      ComponentDescriptor owningComponent = owningResolver.componentDescriptor;
-      return owningComponent.scopes().contains(binding.scope().get());
+      boolean hasExplicitScope =
+          binding.scope().isPresent() && !binding.scope().get().isReusable();
+      boolean hasPinnedScope =
+          false;
+      if (!hasExplicitScope && !hasPinnedScope) {
+        return true;
+      }
+
+      ComponentDescriptor owningComponent =
+          getOwningResolver(binding).orElse(this).componentDescriptor;
+      if (hasExplicitScope) {
+        return owningComponent.scopes().contains(binding.scope().get());
+      }
+      return true;
     }
 
     private ComponentDescriptor rootComponent() {
@@ -468,6 +484,7 @@ public final class BindingGraphFactory {
           }
         }
       }
+
       return Optional.empty();
     }
 
@@ -580,7 +597,7 @@ public final class BindingGraphFactory {
       return bindings;
     }
 
-     /** Resolves each of the dependencies of the bindings owned by this component. */
+    /** Resolves each of the dependencies of the bindings owned by this component. */
     private void resolveDependencies(ResolvedBindings resolvedBindings) {
       for (BindingNode binding : resolvedBindings.bindingNodesOwnedBy(componentPath)) {
         for (DependencyRequest request : binding.dependencies()) {

@@ -25,8 +25,29 @@ env:
 # TODO(bcorso):Convert these jobs into local composite actions to share with the
 # continuous integration workflow.
 jobs:
+  validate-release-version:
+    name: 'Validate release version'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 'Verify release repository and branch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REPOSITORY}" != "google/dagger" || "${GITHUB_REF}" != "refs/heads/master" ]]; then
+            echo "Releases must run from google/dagger refs/heads/master (got ${GITHUB_REPOSITORY} ${GITHUB_REF})." >&2
+            exit 1
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: 'Validate release version'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: util/validate-release-version.sh "${DAGGER_RELEASE_VERSION}"
   validate-latest-dagger-version:
     name: 'Validate Dagger version'
+    needs: validate-release-version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -91,6 +112,7 @@ jobs:
       - uses: ./.github/actions/artifact-android-local-tests
   publish-artifacts:
     name: 'Publish Artifact'
+    if: github.repository == 'google/dagger' && github.ref == 'refs/heads/master'
     needs: [
       bazel-test,
       artifact-verification-tests,
@@ -167,6 +189,7 @@ jobs:
   # jobs.
   publish-tagged-release:
     name: 'Publish tagged release'
+    if: github.repository == 'google/dagger' && github.ref == 'refs/heads/master'
     needs: publish-artifacts
     runs-on: ubuntu-latest
     permissions:
@@ -188,6 +211,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
   publish-tagged-docs:
     name: 'Publish tagged docs'
+    if: github.repository == 'google/dagger' && github.ref == 'refs/heads/master'
     needs: publish-tagged-release
     runs-on: ubuntu-latest
     permissions:

@@ -2,12 +2,16 @@
 
 set -euo pipefail
 
-if [ $# -lt 1 ]; then
-  echo "usage $0 <version-name>"
-  exit 1;
+if (( $# == 1 )) && [[ -n "$1" ]]; then
+  readonly VERSION_NAME="$1"
+  readonly DRY_RUN=false
+elif (( $# == 2 )) && [[ -n "$1" ]] && [[ "$2" == "--dry-run" ]]; then
+  readonly VERSION_NAME="$1"
+  readonly DRY_RUN=true
+else
+  echo "Usage: $0 <version-name> [--dry-run]" >&2
+  exit 1
 fi
-readonly VERSION_NAME=$1
-shift 1
 
 $(dirname $0)/validate-dagger-version.sh "$VERSION_NAME"
 
@@ -20,8 +24,17 @@ sed -i s/'${project.version}'/"${VERSION_NAME}"/g build_defs.bzl
 # we need to run the script again.
 git commit -m "${VERSION_NAME} release" build_defs.bzl
 git tag -a -m "Dagger ${VERSION_NAME}" dagger-"${VERSION_NAME}"
+# With --dry-run, git push still connects to GitHub, authenticates, checks
+# remote refs (catching an existing tag collision), and prints the ref update it
+# would send without transferring objects or creating the remote tag
+# (server-side hooks and tag rulesets do not run on dry run).
 if [[ -n "${GH_TOKEN:-}" ]]; then
-  git push "https://x-access-token:${GH_TOKEN}@github.com/google/dagger" tag "dagger-${VERSION_NAME}"
+  readonly REMOTE="https://x-access-token:${GH_TOKEN}@github.com/google/dagger"
 else
-  git push origin tag "dagger-${VERSION_NAME}"
+  readonly REMOTE="origin"
+fi
+if [[ "${DRY_RUN}" == "true" ]]; then
+  git push --dry-run "${REMOTE}" tag "dagger-${VERSION_NAME}"
+else
+  git push "${REMOTE}" tag "dagger-${VERSION_NAME}"
 fi

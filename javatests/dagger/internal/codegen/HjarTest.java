@@ -20,6 +20,7 @@ package dagger.internal.codegen;
 import androidx.room3.compiler.processing.util.Source;
 import com.google.common.base.Joiner;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.truth.StringSubject;
 import dagger.testing.compile.CompilerTests;
 import dagger.testing.compile.CompilerTests.DaggerCompiler;
 import dagger.testing.golden.GoldenFileRule;
@@ -157,21 +158,15 @@ public class HjarTest {
             "  char getChar();",
             "}");
     daggerCompilerExtendingComponent(component)
-        .compile(
-            subject -> {
-              subject.hasErrorCount(0);
-              // Use a targeted assertion instead of a golden file because HjarGenerator emits a
-              // literal NUL byte (U+0000) for char's default value, which causes diff/golden
-              // tooling to treat a golden file as binary or replace it with U+FFFD.
-              subject
-                  .generatedSourceFileWithPath("test/DaggerMyComponent.java")
-                  .contains(
-                      NEWLINES.join(
-                          "  @Override",
-                          "  public char getChar() {",
-                          "    return '\0';",
-                          "  }"));
-            });
+        .compile(subject -> {
+          subject.hasErrorCount(0);
+          StringSubject generatedComponent =
+              subject.generatedSourceFileWithPath("test/DaggerMyComponent.java");
+          generatedComponent.contains(
+              NEWLINES.join(
+                  "  @Override", "  public char getChar() {", "    return '\\u0000';", "  }"));
+          generatedComponent.doesNotContain("\0");
+        });
   }
 
   @Test
@@ -239,6 +234,32 @@ public class HjarTest {
             "  @Provides static boolean provideBoolean() { return false; }",
             "}");
     daggerCompiler(module).compile(subject -> subject.hasErrorCount(0));
+  }
+
+  @Test
+  public void module_charReturnTypeTest() {
+    Source module =
+        CompilerTests.javaSource(
+            "test.MyModule",
+            "package test;",
+            "",
+            "import dagger.Module;",
+            "import dagger.Provides;",
+            "",
+            "@Module",
+            "interface MyModule {",
+            "  @Provides static char provideChar() { return 'a'; }",
+            "}");
+    daggerCompiler(module)
+        .compile(subject -> {
+          subject.hasErrorCount(0);
+          StringSubject generatedFactory =
+              subject.generatedSourceFileWithPath("test/MyModule_ProvideCharFactory.java");
+          generatedFactory.contains(
+              NEWLINES.join(
+                  "  public static char provideChar() {", "    return '\\u0000';", "  }"));
+          generatedFactory.doesNotContain("\0");
+        });
   }
 
   @Test

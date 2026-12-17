@@ -117,7 +117,7 @@ public final class HjarGenerator {
       if (unannotatedType.equals(toJavaPoet(XTypeName.PRIMITIVE_BOOLEAN))) {
         return Optional.of(XCodeBlock.of("false"));
       } else if (unannotatedType.equals(toJavaPoet(XTypeName.PRIMITIVE_CHAR))) {
-        return Optional.of(XCodeBlock.of("'\u0000'"));
+        return Optional.of(XCodeBlock.of("'\\u0000'"));
       } else if (unannotatedType.equals(toJavaPoet(XTypeName.PRIMITIVE_BYTE))) {
         return Optional.of(XCodeBlock.of("0"));
       } else if (unannotatedType.equals(toJavaPoet(XTypeName.PRIMITIVE_SHORT))) {

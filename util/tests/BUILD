@@ -27,3 +27,17 @@ sh_test(
         "//util:validate-dagger-version.sh",
     ],
 )
+
+sh_test(
+    name = "validate_release_version_test",
+    size = "small",
+    srcs = ["validate_release_version_test.sh"],
+    args = [
+        "$(rootpath //util:validate-release-version.sh)",
+        "$(rootpath //util:validate-dagger-version.sh)",
+    ],
+    data = [
+        "//util:validate-dagger-version.sh",
+        "//util:validate-release-version.sh",
+    ],
+)

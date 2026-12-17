@@ -17,6 +17,7 @@ package(default_visibility = ["//:src"])
 exports_files(
     [
         "validate-dagger-version.sh",
+        "validate-release-version.sh",
     ],
     visibility = ["//util/tests:__pkg__"],
 )

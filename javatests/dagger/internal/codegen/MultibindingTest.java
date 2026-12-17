@@ -703,4 +703,147 @@ public class MultibindingTest {
               subject.hasErrorContaining("Set<? extends Provider<MyInterface>> cannot be provided");
             });
   }
+
+  // Regression test for b/448669378 & b/352142595: unwrapping Map<String, Provider<...>> and
+  // Map<String, Provider<Lazy<...>>> for @Binds @IntoMap delegate contributions must preserve
+  // outer variance identically across KSP and Javac/KAPT.
+  @Test
+  public void testBindsIntoMapOfListProviderWithKotlinSource_preservesOuterVariance() {
+    Source foo =
+        CompilerTests.kotlinSource(
+            "test.Foo.kt",
+            "package test",
+            "",
+            "interface Foo");
+    Source fooImpl =
+        CompilerTests.kotlinSource(
+            "test.FooImpl.kt",
+            "package test",
+            "",
+            "import javax.inject.Inject",
+            "",
+            "class FooImpl @Inject constructor() : Foo");
+    Source module =
+        CompilerTests.kotlinSource(
+            "test.FeatureModule.kt",
+            "package test",
+            "",
+            "import dagger.Binds",
+            "import dagger.Module",
+            "import dagger.Provides",
+            "import dagger.multibindings.IntoMap",
+            "import dagger.multibindings.StringKey",
+            "",
+            "@Module",
+            "interface FeatureModule {",
+            "  @Binds",
+            "  @IntoMap",
+            "  @StringKey(\"key\")",
+            "  fun bindFoos(impl: ArrayList<Foo>): List<@JvmSuppressWildcards Foo>",
+            "",
+            "  companion object {",
+            "    @Provides",
+            "    fun provideArrayList(foo: FooImpl): ArrayList<Foo> = arrayListOf(foo)",
+            "  }",
+            "}");
+    Source component =
+        CompilerTests.kotlinSource(
+            "test.FeatureComponent.kt",
+            "package test",
+            "",
+            "import dagger.Component",
+            "import dagger.Lazy",
+            "import javax.inject.Provider",
+            "",
+            "@Component(modules = [FeatureModule::class])",
+            "interface FeatureComponent {",
+            "  fun foosMapProvider():",
+            "      Provider<Map<String, @JvmSuppressWildcards Provider<List<@JvmSuppressWildcards Foo>>>>",
+            "  fun foosMapProviderOfLazy():",
+            "      Map<String, @JvmSuppressWildcards Provider<Lazy<List<@JvmSuppressWildcards Foo>>>>",
+            "}");
+    CompilerTests.daggerCompiler(foo, fooImpl, module, component)
+        .compile(subject -> subject.hasErrorCount(0));
+
+    // Without @JvmSuppressWildcards on the Map value in a parameter position, Kotlin emits
+    // Map<String, ? extends Provider<List<Foo>>>, which must not match Map<String, List<Foo>>.
+    Source wildcardUsage =
+        CompilerTests.kotlinSource(
+            "test.WildcardUsage.kt",
+            "package test",
+            "",
+            "import javax.inject.Inject",
+            "import javax.inject.Provider",
+            "",
+            "class WildcardUsage @Inject constructor(",
+            "    foosMap: Map<String, Provider<List<@JvmSuppressWildcards Foo>>>)");
+    Source componentWithWildcardUsage =
+        CompilerTests.kotlinSource(
+            "test.FeatureComponent.kt",
+            "package test",
+            "",
+            "import dagger.Component",
+            "",
+            "@Component(modules = [FeatureModule::class])",
+            "interface FeatureComponent {",
+            "  fun wildcardUsage(): WildcardUsage",
+            "}");
+    CompilerTests.daggerCompiler(foo, fooImpl, module, wildcardUsage, componentWithWildcardUsage)
+        .compile(
+            subject -> {
+              subject.hasErrorCount(1);
+              subject.hasErrorContaining(
+                  "Map<String,? extends Provider<List<Foo>>> cannot be provided");
+            });
+  }
+
+  // Regression test for b/448669378 & b/352142595: Set<@JvmSuppressWildcards ...> unwrapping
+  // through ComponentDeclarations must preserve variance identically across KSP and Javac/KAPT.
+  @Test
+  public void testMultibindingSetWithSuppressWildcards_preservesOuterVariance() {
+    Source myInterface =
+        CompilerTests.kotlinSource(
+            "test.MyInterface.kt",
+            "package test",
+            "",
+            "interface MyInterface");
+    Source module =
+        CompilerTests.kotlinSource(
+            "test.ParentModule.kt",
+            "@file:Suppress(\"INLINE_FROM_HIGHER_PLATFORM\")",
+            "package test",
+            "",
+            "import dagger.Module",
+            "import dagger.Provides",
+            "import dagger.multibindings.IntoSet",
+            "",
+            "@Module",
+            "object ParentModule {",
+            "  @Provides",
+            "  @IntoSet",
+            "  fun provideMyInterface(): MyInterface = TODO()",
+            "}");
+    Source usage =
+        CompilerTests.kotlinSource(
+            "test.Usage.kt",
+            "package test",
+            "",
+            "import javax.inject.Inject",
+            "",
+            "class Usage @Inject constructor(",
+            "    set: Set<@JvmSuppressWildcards MyInterface>)");
+    Source component =
+        CompilerTests.kotlinSource(
+            "test.Parent.kt",
+            "package test",
+            "",
+            "import dagger.Component",
+            "",
+            "@Component(modules = [ParentModule::class])",
+            "interface Parent {",
+            "  fun usage(): Usage",
+            "}");
+    CompilerTests.daggerCompiler(myInterface, module, usage, component)
+        .compile(subject -> subject.hasErrorCount(0));
+  }
 }

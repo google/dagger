@@ -62,8 +62,8 @@ public final class XExpressionType {
   public XExpressionType unwrapType() {
     return optionalType.isPresent() && !XTypes.isRawParameterizedType(optionalType.get())
         ? XExpressionType.create(
-            requireInvariantType(XProcessingEnvs.unwrapType(optionalType.get())))
-        : XExpressionType.create(processingEnv.requireType(TypeName.OBJECT));
+            requireInvariantType(XTypes.unwrapType(optionalType.get())))
+        : XExpressionType.create(processingEnv.requireType(XTypeName.ANY_OBJECT));
   }
 
   public XExpressionType wrapType(XClassName wrapper) {

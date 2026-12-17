@@ -35,6 +35,7 @@ import static dagger.internal.codegen.xprocessing.XTypes.isDeclared;
 import static dagger.internal.codegen.xprocessing.XTypes.isNoType;
 
 import androidx.room3.compiler.codegen.XClassName;
+import androidx.room3.compiler.codegen.XTypeName;
 import androidx.room3.compiler.processing.XTypeKt;
 import androidx.room3.compiler.processing.XArrayType;
 import androidx.room3.compiler.processing.XConstructorType;
@@ -53,7 +54,6 @@ import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.squareup.javapoet.ArrayTypeName;
 import com.squareup.javapoet.ParameterizedTypeName;
 import com.squareup.javapoet.TypeName;
-import com.squareup.javapoet.TypeVariableName;
 import com.squareup.javapoet.WildcardTypeName;
 import dagger.internal.codegen.extension.DaggerTypeNames;
 import java.util.Collection;
@@ -91,7 +91,7 @@ public final class XTypes {
 
     @Override
     public String toString() {
-      return "XTypes.equivalence()";
+      return ignoreVariance ? "XTypes.equivalenceIgnoringVariance()" : "XTypes.equivalence()";
     }
 
     private TypeName getTypeName(XType type) {
@@ -199,36 +199,30 @@ public final class XTypes {
     throw new AssertionError("Unexpected backend: " + processingEnv.getBackend());
   }
 
-  /** Returns the erasure of the given {@link TypeName}. */
-  public static TypeName erasedTypeName(XType type) {
+  /** Returns the erasure of the given {@link XType} as an {@link XTypeName}. */
+  public static XTypeName erasedXTypeName(XType type) {
     XProcessingEnv processingEnv = getProcessingEnv(type);
     switch (processingEnv.getBackend()) {
       case JAVAC:
-        return type.getRawType().getTypeName();
+        return type.getRawType().asTypeName();
       case KSP:
-        // In KSP, we have to derive the erased TypeName ourselves.
-        return erasedTypeName(type.getTypeName());
+        // See https://docs.oracle.com/javase/specs/jls/se8/html/jls-4.html#jls-4.6
+        if (isArray(type)) {
+          // Erasure of 'C[]' is '|C|[]'
+          return XTypeName.getArrayName(erasedXTypeName(asArray(type).getComponentType()));
+        } else if (isTypeVariable(type)) {
+          // Erasure of type variable is the erasure of its left-most bound
+          return erasedXTypeName(asTypeVariable(type).getUpperBounds().get(0));
+        }
+        // Erasure of 'C<T1, T2, ...>' is '|C|'; for every other type, the erasure is itself.
+        return type.getRawType().asTypeName();
     }
     throw new AssertionError("Unexpected backend: " + processingEnv.getBackend());
   }
 
-  private static TypeName erasedTypeName(TypeName typeName) {
-    // See https://docs.oracle.com/javase/specs/jls/se8/html/jls-4.html#jls-4.6
-    if (typeName instanceof ArrayTypeName) {
-      // Erasure of 'C[]' is '|C|[]'
-      return ArrayTypeName.of(erasedTypeName(((ArrayTypeName) typeName).componentType));
-    } else if (typeName instanceof ParameterizedTypeName) {
-      // Erasure of 'C<T1, T2, ...>' is '|C|'
-      // Erasure of nested type T.C is |T|.C
-      // Nested types, e.g. Foo<String>.Bar, are also represented as ParameterizedTypeName and
-      // calling ParameterizedTypeName.rawType gives the correct result, e.g. Foo.Bar.
-      return ((ParameterizedTypeName) typeName).rawType;
-    } else if (typeName instanceof TypeVariableName) {
-      // Erasure of type variable is the erasure of its left-most bound
-      return erasedTypeName(((TypeVariableName) typeName).bounds.get(0));
-    }
-    // For every other type, the erasure is the type itself.
-    return typeName;
+  /** Returns the erasure of the given {@link XType} as a JavaPoet {@link TypeName}. */
+  public static TypeName erasedTypeName(XType type) {
+    return toJavaPoet(erasedXTypeName(type));
   }
 
   /**
@@ -284,11 +278,11 @@ public final class XTypes {
   }
 
   /**
-   * Returns {@code true} if {@code typeArgument} is invariant and the raw type of {@code
-   * typeArgument.getType()} is equal to {@code className}.
+   * Returns {@code true} if {@code typeArgument} is not effectively a wildcard and the raw type of
+   * {@code typeArgument.getType()} is equal to {@code className}.
    */
   public static boolean isTypeOf(XTypeArgument typeArgument, XClassName className) {
-    return typeArgument.getVariance() == XVariance.INVARIANT
+    return !isEffectivelyWildcard(typeArgument)
         && isTypeOf(typeArgument.getType(), className);
   }
 
@@ -370,7 +364,7 @@ public final class XTypes {
 
   /** Returns {@code true} if {@code type1} is equivalent to {@code type2}. */
   public static boolean areEquivalentTypes(XType type1, XType type2) {
-    return type1.getTypeName().equals(type2.getTypeName());
+    return equivalence().equivalent(type1, type2);
   }
 
   /** Returns {@code true} if the given type is a primitive type. */

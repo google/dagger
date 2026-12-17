@@ -28,7 +28,6 @@ import com.squareup.javapoet.ParameterizedTypeName as JParameterizedTypeName
 import com.squareup.javapoet.TypeName as JTypeName
 import com.squareup.javapoet.WildcardTypeName as JWildcardTypeName
 import com.squareup.kotlinpoet.ClassName as KClassName
-import com.squareup.kotlinpoet.ParameterizedTypeName as KParameterizedTypeName
 
 /** Common names and convenience methods for XPoet {@link XTypeName} usage. */
 @OptIn(com.squareup.kotlinpoet.javapoet.KotlinPoetJavaPoetPreview::class)
@@ -354,30 +353,6 @@ object XTypeNames {
     } else {
       null
     }
-  }
-
-  /** The default [KTypeName] returned by xprocessing APIs when the backend is not KSP. */
-  internal val UNAVAILABLE_KTYPE_NAME = KClassName("androidx.room3.compiler.codegen", "Unavailable")
-
-  @JvmStatic fun XTypeName.unwrap(): XTypeName = unwrapAtPosition(0)
-
-  // TODO(b/448510944): We shouldn't need to reach into the JavaPoet/KotlinPoet internals once this
-  // bug is fixed.
-  @JvmStatic
-  fun XTypeName.unwrapAtPosition(index: Int): XTypeName {
-    return toXPoet(
-      jTypeName =
-        when (val jTypeName = toJavaPoet()) {
-          is JParameterizedTypeName -> jTypeName.typeArguments[index]
-          else -> error("Expected a parameterized type name but got $jTypeName")
-        },
-      kTypeName =
-        when (val kTypeName = toKotlinPoet()) {
-          UNAVAILABLE_KTYPE_NAME -> kTypeName
-          is KParameterizedTypeName -> kTypeName.typeArguments[index]
-          else -> error("Expected a parameterized type name but got $kTypeName")
-        },
-    )
   }
 
   @JvmStatic fun XTypeName.isJavaWildcard(): Boolean = toJavaPoet() is JWildcardTypeName

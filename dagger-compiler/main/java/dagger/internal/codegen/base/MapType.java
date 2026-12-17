@@ -19,7 +19,6 @@ package dagger.internal.codegen.base;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 import static dagger.internal.codegen.xprocessing.XTypeNames.providerTypeNames;
-import static dagger.internal.codegen.xprocessing.XTypeNames.unwrap;
 import static dagger.internal.codegen.xprocessing.XTypes.isTypeOf;
 import static dagger.internal.codegen.xprocessing.XTypes.unwrapType;
 
@@ -96,9 +95,6 @@ public final class MapType {
    *
    * @throws IllegalStateException if {@link #isRawType()} is true.
    */
-  // TODO: b/448510944 - This is deprecated because using valueType() directly can lead to incorrect
-  // variance. We should remove this method once all usages are migrated to valueTypeName().
-  @Deprecated // Use valueTypeName() instead.
   public XTypeArgument valueType() {
     checkState(!isRawType());
     return type.getTypeArguments().get(1);
@@ -110,8 +106,7 @@ public final class MapType {
    * @throws IllegalStateException if {@link #isRawType()} is true.
    */
   public XTypeName valueTypeName() {
-    checkState(!isRawType());
-    return XTypeNames.unwrapAtPosition(typeName(), 1);
+    return valueType().asTypeName();
   }
 
   /** Returns {@code true} if the raw type of {@link #valueType()} is {@code className}. */
@@ -151,19 +146,15 @@ public final class MapType {
    *
    * @throws IllegalStateException if {@link #isRawType()} is true.
    */
-  // TODO: b/448510944 - This is deprecated because using unwrappedFrameworkValueType() directly can
-  // lead to incorrect variance.  We should remove this method once all usages are migrated to
-  // unwrappedFrameworkValueTypeAsTypeName().
-  @Deprecated // Use unwrappedFrameworkValueTypeAsTypeName() instead.
   public XTypeArgument unwrappedFrameworkValueType() {
     return valuesAreFrameworkType() ? unwrapType(valueType()) : valueType();
   }
 
   public XTypeName unwrappedFrameworkValueTypeName() {
     if (valueRequestKind().equals(RequestKind.PROVIDER_OF_LAZY)) {
-      return unwrap(unwrap(valueTypeName()));
+      return unwrapType(unwrapType(valueType())).asTypeName();
     }
-    return valuesAreFrameworkType() ? unwrap(valueTypeName()) : valueTypeName();
+    return unwrappedFrameworkValueType().asTypeName();
   }
 
   /**

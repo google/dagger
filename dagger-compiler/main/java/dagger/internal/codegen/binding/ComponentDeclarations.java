@@ -16,54 +16,57 @@
 
 package dagger.internal.codegen.binding;
 
-import static androidx.room3.compiler.codegen.compat.XConverters.toJavaPoet;
-import static androidx.room3.compiler.codegen.compat.XConverters.toXPoet;
 import static com.google.common.collect.Iterables.getOnlyElement;
 import static dagger.internal.codegen.binding.SourceFiles.generatedMonitoringModuleName;
 import static dagger.internal.codegen.extension.DaggerStreams.toImmutableSet;
 import static dagger.internal.codegen.xprocessing.XTypeNames.LAZY;
 import static dagger.internal.codegen.xprocessing.XTypeNames.providerTypeNames;
+import static dagger.internal.codegen.xprocessing.XTypes.isDeclared;
+import static dagger.internal.codegen.xprocessing.XTypes.isEffectivelyWildcard;
+import static dagger.internal.codegen.xprocessing.XTypes.isRawParameterizedType;
+import static dagger.internal.codegen.xprocessing.XTypes.unwrapType;
 
 import androidx.room3.compiler.codegen.XClassName;
 import androidx.room3.compiler.codegen.XTypeName;
 import androidx.room3.compiler.processing.XProcessingEnv;
-import com.google.auto.value.AutoValue;
+import androidx.room3.compiler.processing.XType;
+import androidx.room3.compiler.processing.XTypeArgument;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.ImmutableSetMultimap;
 import com.google.common.collect.Multimaps;
-import com.squareup.javapoet.ParameterizedTypeName;
-import com.squareup.javapoet.TypeName;
-import com.squareup.javapoet.WildcardTypeName;
 import dagger.internal.codegen.base.DaggerSuperficialValidation;
 import dagger.internal.codegen.base.FrameworkTypes;
-import dagger.internal.codegen.model.DaggerAnnotation;
+import dagger.internal.codegen.base.MapType;
+import dagger.internal.codegen.base.SetType;
+import dagger.internal.codegen.model.DaggerType;
 import dagger.internal.codegen.model.Key;
-import dagger.internal.codegen.model.Key.MultibindingContributionIdentifier;
 import dagger.internal.codegen.xprocessing.XTypeNames;
 import java.util.Optional;
 import javax.inject.Inject;
 
 /** Stores the bindings and declarations of a component by key. */
 final class ComponentDeclarations {
+  private final XProcessingEnv processingEnv;
   private final KeyFactory keyFactory;
   private final ImmutableSetMultimap<Key, ContributionBinding> bindings;
   private final ImmutableSetMultimap<Key, DelegateDeclaration> delegates;
   private final ImmutableSetMultimap<Key, OptionalBindingDeclaration> optionalBindings;
   private final ImmutableSetMultimap<Key, SubcomponentDeclaration> subcomponents;
-  private final ImmutableSetMultimap<TypeNameKey, MultibindingDeclaration> multibindings;
-  private final ImmutableSetMultimap<TypeNameKey, ContributionBinding> multibindingContributions;
-  private final ImmutableSetMultimap<TypeNameKey, DelegateDeclaration>
-      delegateMultibindingContributions;
+  private final ImmutableSetMultimap<Key, MultibindingDeclaration> multibindings;
+  private final ImmutableSetMultimap<Key, ContributionBinding> multibindingContributions;
+  private final ImmutableSetMultimap<Key, DelegateDeclaration> delegateMultibindingContributions;
 
   private ComponentDeclarations(
+      XProcessingEnv processingEnv,
       KeyFactory keyFactory,
       ImmutableSetMultimap<Key, ContributionBinding> bindings,
       ImmutableSetMultimap<Key, DelegateDeclaration> delegates,
       ImmutableSetMultimap<Key, OptionalBindingDeclaration> optionalBindings,
       ImmutableSetMultimap<Key, SubcomponentDeclaration> subcomponents,
-      ImmutableSetMultimap<TypeNameKey, MultibindingDeclaration> multibindings,
-      ImmutableSetMultimap<TypeNameKey, ContributionBinding> multibindingContributions,
-      ImmutableSetMultimap<TypeNameKey, DelegateDeclaration> delegateMultibindingContributions) {
+      ImmutableSetMultimap<Key, MultibindingDeclaration> multibindings,
+      ImmutableSetMultimap<Key, ContributionBinding> multibindingContributions,
+      ImmutableSetMultimap<Key, DelegateDeclaration> delegateMultibindingContributions) {
+    this.processingEnv = processingEnv;
     this.keyFactory = keyFactory;
     this.bindings = bindings;
     this.delegates = delegates;
@@ -85,8 +88,6 @@ final class ComponentDeclarations {
     // "useFrameworkTypeInMapMultibindingContributionKey" is removed.
     return delegates.get(
         key.multibindingContributionIdentifier().isPresent()
-            // TODO(bcorso): Consider using TypeNameKey here instead of Key, to avoid losing
-            // variance information when unwrapping KSP types (see TypeNameKey's javadoc).
             ? keyFactory.unwrapMapValueType(key)
             : key);
   }
@@ -112,7 +113,7 @@ final class ComponentDeclarations {
    * </ul>
    */
   ImmutableSet<DelegateDeclaration> delegateMultibindingContributions(Key key) {
-    return delegateMultibindingContributions.get(unwrapMultibindingKey(key));
+    return delegateMultibindingContributions.get(unwrapMultibindingKey(key, processingEnv));
   }
 
   /**
@@ -136,7 +137,7 @@ final class ComponentDeclarations {
    * </ul>
    */
   ImmutableSet<MultibindingDeclaration> multibindings(Key key) {
-    return multibindings.get(unwrapMultibindingKey(key));
+    return multibindings.get(unwrapMultibindingKey(key, processingEnv));
   }
 
   /**
@@ -160,7 +161,7 @@ final class ComponentDeclarations {
    * </ul>
    */
   ImmutableSet<ContributionBinding> multibindingContributions(Key key) {
-    return multibindingContributions.get(unwrapMultibindingKey(key));
+    return multibindingContributions.get(unwrapMultibindingKey(key, processingEnv));
   }
 
   ImmutableSet<OptionalBindingDeclaration> optionalBindings(Key key) {
@@ -221,6 +222,7 @@ final class ComponentDeclarations {
       }
 
       return new ComponentDeclarations(
+          processingEnv,
           keyFactory,
           indexDeclarationsByKey(bindings.build()),
           indexDeclarationsByKey(delegates.build()),
@@ -267,14 +269,15 @@ final class ComponentDeclarations {
     }
 
     /** Indexes {@code bindingDeclarations} by the unwrapped multibinding key. */
-    private <T extends Declaration> ImmutableSetMultimap<TypeNameKey, T>
+    private <T extends Declaration> ImmutableSetMultimap<Key, T>
         indexDeclarationsByUnwrappedMultibindingKey(Iterable<T> declarations) {
       return ImmutableSetMultimap.copyOf(
           Multimaps.index(
               declarations,
               declaration ->
                   unwrapMultibindingKey(
-                      declaration.key().withoutMultibindingContributionIdentifier())));
+                      declaration.key().withoutMultibindingContributionIdentifier(),
+                      processingEnv)));
     }
 
     private static <T extends Declaration> ImmutableSet<T> multibindingContributions(
@@ -286,11 +289,11 @@ final class ComponentDeclarations {
   }
 
   /**
-   * Returns a {@link TypeNameKey} with the same qualifiers and multibinding identifier as the
-   * original key, but with an unwrapped typed.
+   * Returns a {@link Key} with the same qualifiers and multibinding identifier as the original key,
+   * but with an unwrapped type.
    *
    * <p>In this case, an unwrapped type is a map or set where the value type has been stripped of a
-   * leading framework type. If the given type is neither a map nor set type, then the original type
+   * leading framework type. If the given type is neither a map nor set type, then the original key
    * is returned.
    *
    * <p>The following map types have an unwrapped type equal to {@code Map<K, V>}:
@@ -307,103 +310,82 @@ final class ComponentDeclarations {
    *   <li> {@code Set<Produced<V>>}
    * </ul>
    */
-  private static TypeNameKey unwrapMultibindingKey(Key multibindingKey) {
-    return TypeNameKey.from(
-        multibindingKey.multibindingContributionIdentifier(),
-        multibindingKey.qualifier(),
-        unwrapMultibindingTypeName(multibindingKey.type().xprocessing().getTypeName()));
+  private static Key unwrapMultibindingKey(Key multibindingKey, XProcessingEnv processingEnv) {
+    XType type = multibindingKey.type().xprocessing();
+    if (isValidMapMultibindingType(type)) {
+      XTypeArgument mapKeyType = type.getTypeArguments().get(0);
+      XTypeArgument mapValueType = type.getTypeArguments().get(1);
+      Optional<XTypeArgument> unwrappedValueType =
+          unwrapFrameworkTypeArgument(mapValueType, FrameworkTypes.MAP_VALUE_FRAMEWORK_TYPES);
+      if (unwrappedValueType.isPresent()) {
+        return multibindingKey.withType(
+            DaggerType.from(
+                processingEnv.getDeclaredType(
+                    processingEnv.requireTypeElement(XTypeName.MAP),
+                    mapKeyType,
+                    unwrappedValueType.get())));
+      }
+    } else if (isValidSetMultibindingType(type)) {
+      XTypeArgument setValueType = getOnlyElement(type.getTypeArguments());
+      Optional<XTypeArgument> unwrappedValueType =
+          unwrapFrameworkTypeArgument(setValueType, FrameworkTypes.SET_VALUE_FRAMEWORK_TYPES);
+      if (unwrappedValueType.isPresent()) {
+        return multibindingKey.withType(
+            DaggerType.from(
+                processingEnv.getDeclaredType(
+                    processingEnv.requireTypeElement(XTypeName.SET), unwrappedValueType.get())));
+      }
+    }
+    return multibindingKey;
   }
 
-  private static TypeName unwrapMultibindingTypeName(TypeName typeName) {
-    if (isValidMapMultibindingTypeName(typeName)) {
-      ParameterizedTypeName mapTypeName = (ParameterizedTypeName) typeName;
-      TypeName mapKeyTypeName = mapTypeName.typeArguments.get(0);
-      TypeName mapValueTypeName = mapTypeName.typeArguments.get(1);
-      return ParameterizedTypeName.get(
-            mapTypeName.rawType,
-            mapKeyTypeName,
-            unwrapFrameworkTypeName(mapValueTypeName, FrameworkTypes.MAP_VALUE_FRAMEWORK_TYPES));
-    }
-    if (isValidSetMultibindingTypeName(typeName)) {
-      ParameterizedTypeName setTypeName = (ParameterizedTypeName) typeName;
-      TypeName setValueTypeName = getOnlyElement(setTypeName.typeArguments);
-      return ParameterizedTypeName.get(
-          setTypeName.rawType,
-          unwrapFrameworkTypeName(setValueTypeName, FrameworkTypes.SET_VALUE_FRAMEWORK_TYPES));
-    }
-    return typeName;
+  private static boolean isValidMapMultibindingType(XType type) {
+    return MapType.isMap(type)
+        && !isRawParameterizedType(type)
+        && type.getTypeArguments().size() == 2
+        && !isEffectivelyWildcard(type.getTypeArguments().get(0))
+        && !isEffectivelyWildcard(type.getTypeArguments().get(1));
   }
 
-  private static boolean isValidMapMultibindingTypeName(TypeName typeName) {
-    if (!(typeName instanceof ParameterizedTypeName)) {
-      return false;
-    }
-    ParameterizedTypeName parameterizedTypeName = (ParameterizedTypeName) typeName;
-    return parameterizedTypeName.rawType.equals(toJavaPoet(XTypeName.MAP))
-        && parameterizedTypeName.typeArguments.size() == 2
-        && !(parameterizedTypeName.typeArguments.get(0) instanceof WildcardTypeName)
-        && !(parameterizedTypeName.typeArguments.get(1) instanceof WildcardTypeName);
-  }
-
-  private static boolean isValidSetMultibindingTypeName(TypeName typeName) {
-    if (!(typeName instanceof ParameterizedTypeName)) {
-      return false;
-    }
-    ParameterizedTypeName parameterizedTypeName = (ParameterizedTypeName) typeName;
-    return parameterizedTypeName.rawType.equals(toJavaPoet(XTypeName.SET))
-        && parameterizedTypeName.typeArguments.size() == 1
-        && !(getOnlyElement(parameterizedTypeName.typeArguments) instanceof WildcardTypeName);
+  private static boolean isValidSetMultibindingType(XType type) {
+    return SetType.isSet(type)
+        && !isRawParameterizedType(type)
+        && type.getTypeArguments().size() == 1
+        && !isEffectivelyWildcard(getOnlyElement(type.getTypeArguments()));
   }
 
   /**
-   * Returns the given {@code typeName} with any framework type wrappers removed.
+   * Returns the given {@code typeArgument} with any framework type wrappers removed (preserving
+   * outer variance via {@link XTypeArgument}), or {@link Optional#empty()} if it is not wrapped in
+   * any of {@code frameworkTypeNames}.
    *
    * <p>For example, if {@code frameworkTypeNames} contains {@code Produced}, then {@code
    * Produced<Foo>} is unwrapped to {@code Foo}. And if {@code Provider<Lazy<Foo>>} is encountered,
    * we unwrap the {@code Provider} and {@code Lazy} layers and return {@code Foo}.
    */
-  private static TypeName unwrapFrameworkTypeName(
-      TypeName typeName, ImmutableSet<XClassName> frameworkTypeNames) {
-    if (!(typeName instanceof ParameterizedTypeName)) {
-      return typeName;
+  private static Optional<XTypeArgument> unwrapFrameworkTypeArgument(
+      XTypeArgument typeArgument, ImmutableSet<XClassName> frameworkTypeNames) {
+    if (isEffectivelyWildcard(typeArgument)) {
+      return Optional.empty();
     }
-    ParameterizedTypeName parameterizedTypeName = (ParameterizedTypeName) typeName;
-    XClassName rawType = toXPoet(parameterizedTypeName.rawType);
+    XType type = typeArgument.getType();
+    if (!isDeclared(type) || isRawParameterizedType(type) || type.getTypeArguments().size() != 1) {
+      return Optional.empty();
+    }
+    XClassName rawType = type.getTypeElement().asClassName();
     if (!frameworkTypeNames.contains(rawType)) {
-      return typeName;
+      return Optional.empty();
     }
     // If we have a framework type, unwrap it.
-    TypeName unwrappedTypeName = getOnlyElement(parameterizedTypeName.typeArguments);
+    XTypeArgument unwrappedTypeArgument = unwrapType(type);
 
     // Account for Provider<Lazy<T>>:
     // If we just unwrapped Provider<T> and T is Lazy<U>, we need to unwrap Lazy<U> as well.
     if (providerTypeNames().contains(rawType)) {
-      return unwrapFrameworkTypeName(unwrappedTypeName, ImmutableSet.of(LAZY));
+      return Optional.of(
+          unwrapFrameworkTypeArgument(unwrappedTypeArgument, ImmutableSet.of(LAZY))
+              .orElse(unwrappedTypeArgument));
     }
-    return unwrappedTypeName;
-  }
-
-  /**
-   * Represents a class similar to {@link Key} but uses {@link TypeName} rather than {@code XType}.
-   *
-   * <p>We use {@code TypeName} rather than {@code XType} here because we can lose variance
-   * information when unwrapping an {@code XType} in KSP (b/352142595), and using {@code TypeName}
-   * avoids this issue.
-   */
-  @AutoValue
-  abstract static class TypeNameKey {
-    static TypeNameKey from(
-        Optional<MultibindingContributionIdentifier> multibindingContributionIdentifier,
-        Optional<DaggerAnnotation> qualifier,
-        TypeName typeName) {
-      return new AutoValue_ComponentDeclarations_TypeNameKey(
-          multibindingContributionIdentifier, qualifier, typeName);
-    }
-
-    abstract Optional<MultibindingContributionIdentifier> multibindingContributionIdentifier();
-
-    abstract Optional<DaggerAnnotation> qualifier();
-
-    abstract TypeName type();
+    return Optional.of(unwrappedTypeArgument);
   }
 }

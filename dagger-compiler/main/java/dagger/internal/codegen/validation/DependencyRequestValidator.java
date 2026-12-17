@@ -22,7 +22,7 @@ import static dagger.internal.codegen.base.FrameworkTypes.isDisallowedType;
 import static dagger.internal.codegen.base.FrameworkTypes.isFrameworkType;
 import static dagger.internal.codegen.base.FrameworkTypes.isMapValueFrameworkType;
 import static dagger.internal.codegen.base.RequestKinds.extractKeyType;
-import static dagger.internal.codegen.base.RequestKinds.extractKeyTypeName;
+import static dagger.internal.codegen.base.RequestKinds.extractKeyTypeArgument;
 import static dagger.internal.codegen.binding.AssistedInjectionAnnotations.isAssistedFactoryType;
 import static dagger.internal.codegen.binding.AssistedInjectionAnnotations.isAssistedInjectionType;
 import static dagger.internal.codegen.binding.SourceFiles.membersInjectorNameForType;
@@ -35,12 +35,12 @@ import static dagger.internal.codegen.xprocessing.XTypes.isRawParameterizedType;
 import static dagger.internal.codegen.xprocessing.XTypes.isTypeOf;
 import static dagger.internal.codegen.xprocessing.XTypes.requireInvariantType;
 
-import androidx.room3.compiler.codegen.XTypeName;
 import androidx.room3.compiler.processing.XAnnotation;
 import androidx.room3.compiler.processing.XElement;
 import androidx.room3.compiler.processing.XFieldElement;
 import androidx.room3.compiler.processing.XProcessingEnv;
 import androidx.room3.compiler.processing.XType;
+import androidx.room3.compiler.processing.XTypeArgument;
 import androidx.room3.compiler.processing.XTypeElement;
 import androidx.room3.compiler.processing.XVariableElement;
 import com.google.common.collect.ImmutableSet;
@@ -165,11 +165,8 @@ final class DependencyRequestValidator {
         // will just be noise.
         return;
       }
-      // TODO(b/448669378): use extractKeyTypeName when extracting because we need java variance
-      // information here to report the error correctly and extractKeyType can loose variance
-      // information when unwrapping.
-      XTypeName keyTypeName = extractKeyTypeName(requestType);
-      if (XTypeNames.isJavaWildcard(keyTypeName)) {
+      Optional<XTypeArgument> keyTypeArgument = extractKeyTypeArgument(requestType);
+      if (keyTypeArgument.isPresent() && isEffectivelyWildcard(keyTypeArgument.get())) {
         // TODO(ronshapiro): Explore creating this message using RequestKinds.
         report.addError(
             "Dagger does not support injecting Provider<T>, Lazy<T>, Producer<T>, "

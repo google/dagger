@@ -28,7 +28,6 @@ import androidx.room3.compiler.processing.XProcessingEnv;
 import androidx.room3.compiler.processing.XType;
 import androidx.room3.compiler.processing.XTypeArgument;
 import androidx.room3.compiler.processing.XTypeElement;
-import com.squareup.javapoet.TypeName;
 import java.util.Optional;
 import javax.lang.model.SourceVersion;
 
@@ -83,20 +82,6 @@ public final class XProcessingEnvs {
   }
 
   /**
-   * Returns {@code type}'s single type argument.
-   *
-   * <p>For example, if {@code type} is {@code List<Number>} this will return {@code Number}.
-   *
-   * @throws IllegalArgumentException if {@code type} is not a declared type or has zero or more
-   *     than one type arguments.
-   */
-  public static XTypeArgument unwrapType(XType type) {
-    XTypeArgument unwrapped = unwrapTypeOrDefault(type, null);
-    checkArgument(unwrapped != null, "%s is a raw type", type);
-    return unwrapped;
-  }
-
-  /**
    * Returns {@code type}'s single type argument, if one exists, or {@link Object} if not.
    *
    * <p>For example, if {@code type} is {@code List<Number>} this will return {@code Number}.
@@ -107,7 +92,7 @@ public final class XProcessingEnvs {
   public static XTypeArgument unwrapTypeOrObject(XType type, XProcessingEnv processingEnv) {
     return unwrapTypeOrDefault(
         type,
-        processingEnv.createTypeArgument(processingEnv.requireType(TypeName.OBJECT)));
+        processingEnv.createTypeArgument(processingEnv.requireType(XTypeName.ANY_OBJECT)));
   }
 
   private static XTypeArgument unwrapTypeOrDefault(XType type, XTypeArgument defaultType) {
@@ -124,7 +109,7 @@ public final class XProcessingEnvs {
     return processingEnv.requireType(XTypeName.PRIMITIVE_INT);
   }
 
-  /** Returns the type this method is enclosed in. */
+  /** Returns {@code wrapper<type>}. */
   public static XType wrapType(XClassName wrapper, XType type, XProcessingEnv processingEnv) {
     return processingEnv.getDeclaredType(processingEnv.requireTypeElement(wrapper), type);
   }

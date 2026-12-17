@@ -49,6 +49,7 @@ import dagger.internal.codegen.model.BindingGraph.Node;
 import dagger.internal.codegen.model.RequestKind;
 import dagger.internal.codegen.xprocessing.XTypeNames;
 import dagger.internal.codegen.xprocessing.XTypes;
+import java.util.Optional;
 
 /** Utility methods for {@link RequestKind}s. */
 public final class RequestKinds {
@@ -175,11 +176,12 @@ public final class RequestKinds {
 
   /**
    * Unwraps the framework class(es) of {@code requestKind} from {@code type} and returns the
-   * resulting type name.
+   * resulting {@link XTypeArgument}, or {@link Optional#empty()} if {@code requestKind} is {@link
+   * RequestKind#INSTANCE}.
    *
-   * <p>Unlike {@link #extractKeyType(XType)}, this method returns a type name that may be a
-   * wildcard type, such as {@code ? extends Number}. This method should only be used during the
-   * validation stage. Once the key type is validated, use {@link #extractKeyType(XType)}, which
+   * <p>Unlike {@link #extractKeyType(XType)}, this method returns an {@link XTypeArgument} that may
+   * be a wildcard type, such as {@code ? extends Number}. This method should only be used during
+   * the validation stage. Once the key type is validated, use {@link #extractKeyType(XType)}, which
    * guarantees that the extracted key is not a wildcard type.
    *
    * @throws TypeNotPresentException if {@code type} is an {@link javax.lang.model.type.ErrorType},
@@ -187,18 +189,19 @@ public final class RequestKinds {
    * @throws IllegalArgumentException if {@code type} is not wrapped with {@code requestKind}'s
    *     framework class(es).
    */
-  public static XTypeName extractKeyTypeName(XType type) {
-    return extractKeyTypeName(getRequestKind(type), type.asTypeName());
+  public static Optional<XTypeArgument> extractKeyTypeArgument(XType type) {
+    return extractKeyTypeArgument(getRequestKind(type), type);
   }
 
-  private static XTypeName extractKeyTypeName(RequestKind requestKind, XTypeName typeName) {
+  private static Optional<XTypeArgument> extractKeyTypeArgument(
+      RequestKind requestKind, XType type) {
     switch (requestKind) {
       case INSTANCE:
-        return typeName;
+        return Optional.empty();
       case PROVIDER_OF_LAZY:
-        return extractKeyTypeName(LAZY, extractKeyTypeName(PROVIDER, typeName));
+        return Optional.of(XTypes.unwrapType(XTypes.unwrapType(type)));
       default:
-        return XTypeNames.unwrap(typeName);
+        return Optional.of(XTypes.unwrapType(type));
     }
   }
 

@@ -26,6 +26,7 @@ import static dagger.internal.codegen.binding.MapKeys.getMapKey;
 import static dagger.internal.codegen.extension.DaggerStreams.toImmutableList;
 import static dagger.internal.codegen.xprocessing.XTypeNames.isFutureType;
 import static dagger.internal.codegen.xprocessing.XTypes.isDeclared;
+import static dagger.internal.codegen.xprocessing.XTypes.isPrimitive;
 import static dagger.internal.codegen.xprocessing.XTypes.requireInvariantType;
 import static dagger.internal.codegen.xprocessing.XTypes.unwrapType;
 
@@ -75,32 +76,44 @@ public final class KeyFactory {
   }
 
   private XType setOf(XType type) {
-    return setOf(processingEnv.createTypeArgument(type));
+    return setOf(processingEnv.createTypeArgument(type.boxed()));
   }
 
+  /**
+   * Returns {@code Set<typeArgument>}.
+   *
+   * <p>Callers must pass an already-boxed {@link XTypeArgument} (e.g. extracted from an existing
+   * type).
+   */
   private XType setOf(XTypeArgument typeArgument) {
+    checkState(!isPrimitive(typeArgument.getType()), "Expected boxed type argument: %s", typeArgument);
     return processingEnv.getDeclaredType(
-        processingEnv.requireTypeElement(XTypeName.SET),
-        processingEnv.createTypeArgument(
-            typeArgument.getType().boxed(),
-            typeArgument.getVariance()));
+        processingEnv.requireTypeElement(XTypeName.SET), typeArgument);
   }
 
   private XType mapOf(XType keyType, XType valueType) {
     return mapOf(
-        processingEnv.createTypeArgument(keyType),
-        processingEnv.createTypeArgument(valueType));
+        processingEnv.createTypeArgument(keyType.boxed()),
+        processingEnv.createTypeArgument(valueType.boxed()));
   }
 
+  /**
+   * Returns {@code Map<keyTypeArgument, valueTypeArgument>}.
+   *
+   * <p>Callers must pass already-boxed {@link XTypeArgument}s (e.g. extracted from an existing
+   * type).
+   */
   private XType mapOf(XTypeArgument keyTypeArgument, XTypeArgument valueTypeArgument) {
+    checkState(
+        !isPrimitive(keyTypeArgument.getType()),
+        "Expected boxed key type argument: %s",
+        keyTypeArgument);
+    checkState(
+        !isPrimitive(valueTypeArgument.getType()),
+        "Expected boxed value type argument: %s",
+        valueTypeArgument);
     return processingEnv.getDeclaredType(
-        processingEnv.requireTypeElement(XTypeName.MAP),
-        processingEnv.createTypeArgument(
-            keyTypeArgument.getType().boxed(),
-            keyTypeArgument.getVariance()),
-        processingEnv.createTypeArgument(
-            valueTypeArgument.getType().boxed(),
-            valueTypeArgument.getVariance()));
+        processingEnv.requireTypeElement(XTypeName.MAP), keyTypeArgument, valueTypeArgument);
   }
 
   /**
@@ -120,23 +133,31 @@ public final class KeyFactory {
   /** Returns {@code Map<KeyType, FrameworkType<ValueType>>}. */
   private XType mapOfFrameworkType(XType keyType, XClassName frameworkClassName, XType valueType) {
     return mapOfFrameworkType(
-        processingEnv.createTypeArgument(keyType),
+        processingEnv.createTypeArgument(keyType.boxed()),
         frameworkClassName,
-        processingEnv.createTypeArgument(valueType));
+        processingEnv.createTypeArgument(valueType.boxed()));
   }
 
-  /** Returns {@code Map<KeyType, FrameworkType<ValueType>>}. */
+  /**
+   * Returns {@code Map<KeyType, FrameworkType<ValueType>>}.
+   *
+   * <p>Callers must pass already-boxed {@link XTypeArgument}s (e.g. extracted from an existing
+   * type).
+   */
   private XType mapOfFrameworkType(
       XTypeArgument keyTypeArgument,
       XClassName frameworkClassName,
       XTypeArgument valueTypeArgument) {
     checkArgument(FrameworkTypes.MAP_VALUE_FRAMEWORK_TYPES.contains(frameworkClassName));
+    checkState(
+        !isPrimitive(valueTypeArgument.getType()),
+        "Expected boxed value type argument: %s",
+        valueTypeArgument);
     return mapOf(
         keyTypeArgument,
         processingEnv.createTypeArgument(
             processingEnv.getDeclaredType(
-                processingEnv.requireTypeElement(frameworkClassName),
-                valueTypeArgument.getType().boxed())));
+                processingEnv.requireTypeElement(frameworkClassName), valueTypeArgument)));
   }
 
   Key forComponentMethod(XMethodElement componentMethod) {

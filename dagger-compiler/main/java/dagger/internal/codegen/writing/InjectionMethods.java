@@ -16,7 +16,6 @@
 
 package dagger.internal.codegen.writing;
 
-import static androidx.room3.compiler.codegen.compat.XConverters.toXPoet;
 import static androidx.room3.compiler.processing.XElementKt.isMethodParameter;
 import static dagger.internal.codegen.binding.AssistedInjectionAnnotations.isAssistedParameter;
 import static dagger.internal.codegen.binding.SourceFiles.generatedClassNameForBinding;
@@ -33,7 +32,7 @@ import static dagger.internal.codegen.xprocessing.XCodeBlocks.toParametersCodeBl
 import static dagger.internal.codegen.xprocessing.XElements.asExecutable;
 import static dagger.internal.codegen.xprocessing.XElements.asMethodParameter;
 import static dagger.internal.codegen.xprocessing.XElements.getSimpleName;
-import static dagger.internal.codegen.xprocessing.XTypes.erasedTypeName;
+import static dagger.internal.codegen.xprocessing.XTypes.erasedXTypeName;
 
 import androidx.room3.compiler.codegen.XClassName;
 import androidx.room3.compiler.codegen.XCodeBlock;
@@ -212,7 +211,7 @@ final class InjectionMethods {
         XClassName generatedTypeName) {
       return instanceTypeName.copy(/* nullable= */ false).equals(XTypeName.ANY_OBJECT)
               && isRawTypeAccessible(injectSiteType, generatedTypeName.getPackageName())
-          ? XCodeBlock.ofCast(toXPoet(erasedTypeName(injectSiteType)), instanceCodeBlock)
+          ? XCodeBlock.ofCast(erasedXTypeName(injectSiteType), instanceCodeBlock)
           : instanceCodeBlock;
     }
 

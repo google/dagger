@@ -26,6 +26,19 @@ load(
 package(default_visibility = ["//:src"])
 
 java_test(
+    name = "AbstractProducerTest",
+    srcs = ["internal/AbstractProducerTest.java"],
+    javacopts = JAVA_RELEASE_MIN + DOCLINT_REFERENCES + DOCLINT_HTML_AND_SYNTAX,
+    test_class = "dagger.producers.internal.AbstractProducerTest",
+    deps = [
+        "//dagger-producers/main/java/dagger/producers",
+        "//third_party/java/guava/util/concurrent",
+        "//third_party/java/junit",
+        "//third_party/java/truth",
+    ],
+)
+
+java_test(
     name = "MonitorsTest",
     srcs = ["monitoring/internal/MonitorsTest.java"],
     javacopts = JAVA_RELEASE_MIN + DOCLINT_REFERENCES + DOCLINT_HTML_AND_SYNTAX,

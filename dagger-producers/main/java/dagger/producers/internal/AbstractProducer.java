@@ -128,9 +128,7 @@ public abstract class AbstractProducer<T> implements CancellableProducer<T> {
    */
   private static final class NonCancellationPropagatingFuture<T> extends AbstractFuture<T>
       implements Runnable {
-    // TODO(cgdecker): This is copied directly from Producers.nonCancellationPropagating, but try
-    // to find out why this doesn't need to be volatile.
-    private ListenableFuture<T> delegate;
+    private volatile ListenableFuture<T> delegate;
 
     NonCancellationPropagatingFuture(final ListenableFuture<T> delegate) {
       this.delegate = delegate;

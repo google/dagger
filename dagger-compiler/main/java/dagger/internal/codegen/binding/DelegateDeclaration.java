@@ -63,7 +63,7 @@ public abstract class DelegateDeclaration extends Declaration implements HasCont
     @Inject
     Factory(
         KeyFactory keyFactory,
-        DependencyRequestFactory dependencyRequestFactory) {
+      DependencyRequestFactory dependencyRequestFactory) {
       this.keyFactory = keyFactory;
       this.dependencyRequestFactory = dependencyRequestFactory;
     }
@@ -82,7 +82,7 @@ public abstract class DelegateDeclaration extends Declaration implements HasCont
           Optional.<XElement>of(method),
           Optional.of(contributingModule),
           delegateRequest,
-          getMapKey(method).map(DaggerAnnotation::from));
+      getMapKey(method).map(DaggerAnnotation::from));
     }
   }
 }

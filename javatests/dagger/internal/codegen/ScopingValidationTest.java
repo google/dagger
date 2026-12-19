@@ -926,4 +926,183 @@ public class ScopingValidationTest {
                   .onLine(6);
             });
   }
+
+  @Test
+  public void parameterizedScope_differentValuesOnParentAndChild_succeeds() {
+    Source source =
+        CompilerTests.javaSource(
+            "test.TestComponents",
+            "package test;",
+            "import dagger.Component;",
+            "import dagger.Subcomponent;",
+            "import javax.inject.Inject;",
+            "import javax.inject.Scope;",
+            "final class TestComponents {",
+            "  @Scope @interface FooScoped { String value(); }",
+            "  @FooScoped(\"VALUE1\") static class ParentBinding { @Inject ParentBinding() {} }",
+            "  @FooScoped(\"VALUE2\") static class ChildBinding { @Inject ChildBinding() {} }",
+            "  @FooScoped(\"VALUE1\") @Component interface ParentComponent {",
+            "    ParentBinding parentBinding();",
+            "    ChildSubcomponent child();",
+            "  }",
+            "  @FooScoped(\"VALUE2\") @Subcomponent interface ChildSubcomponent {",
+            "    ParentBinding parentBinding();",
+            "    ChildBinding childBinding();",
+            "  }",
+            "}");
+    CompilerTests.daggerCompiler(source).compile(subject -> subject.hasErrorCount(0));
+  }
+
+  @Test
+  public void parameterizedScope_mismatchedValueInParent_fails() {
+    Source source =
+        CompilerTests.javaSource(
+            "test.TestComponents",
+            "package test;",
+            "import dagger.Component;",
+            "import javax.inject.Inject;",
+            "import javax.inject.Scope;",
+            "final class TestComponents {",
+            "  @Scope @interface FooScoped { String value(); }",
+            "  @FooScoped(\"VALUE2\") static class ChildBinding { @Inject ChildBinding() {} }",
+            "  @FooScoped(\"VALUE1\") @Component interface ParentComponent {",
+            "    ChildBinding childBinding();",
+            "  }",
+            "}");
+    CompilerTests.daggerCompiler(source)
+        .compile(
+            subject -> {
+              subject.hasErrorCount(1);
+              subject
+                  .hasErrorContaining(
+                      "TestComponents.ParentComponent scoped with"
+                          + " @TestComponents.FooScoped(\"VALUE1\") may not reference bindings with"
+                          + " different scopes:")
+                  .onSource(source)
+                  .onLineContaining("interface ParentComponent");
+            });
+  }
+
+  @Test
+  public void parameterizedScope_withDefaultValue_succeeds() {
+    Source source =
+        CompilerTests.javaSource(
+            "test.TestComponents",
+            "package test;",
+            "import dagger.Component;",
+            "import dagger.Subcomponent;",
+            "import javax.inject.Inject;",
+            "import javax.inject.Scope;",
+            "final class TestComponents {",
+            "  @Scope @interface FooScoped { String value() default \"DEFAULT\"; }",
+            "  @FooScoped static class DefaultOmitted { @Inject DefaultOmitted() {} }",
+            "  @FooScoped(\"DEFAULT\") static class DefaultExplicit { @Inject DefaultExplicit() {} }",
+            "  @FooScoped(\"VALUE1\") static class Value1 { @Inject Value1() {} }",
+            "  @FooScoped @Component interface ParentWithDefault {",
+            "    DefaultOmitted defaultOmitted();",
+            "    DefaultExplicit defaultExplicit();",
+            "    ChildWithValue1 child();",
+            "  }",
+            "  @FooScoped(\"VALUE1\") @Subcomponent interface ChildWithValue1 {",
+            "    DefaultOmitted defaultOmitted();",
+            "    DefaultExplicit defaultExplicit();",
+            "    Value1 value1();",
+            "  }",
+            "  @FooScoped(\"VALUE1\") @Component interface ParentWithValue1 {",
+            "    Value1 value1();",
+            "    ChildWithDefault child();",
+            "  }",
+            "  @FooScoped @Subcomponent interface ChildWithDefault {",
+            "    Value1 value1();",
+            "    DefaultOmitted defaultOmitted();",
+            "    DefaultExplicit defaultExplicit();",
+            "  }",
+            "}");
+    CompilerTests.daggerCompiler(source).compile(subject -> subject.hasErrorCount(0));
+  }
+
+  @Test
+  public void parameterizedScope_withDefaultValue_defaultComponentRejectsNonDefaultBinding() {
+    Source source =
+        CompilerTests.javaSource(
+            "test.TestComponents",
+            "package test;",
+            "import dagger.Component;",
+            "import javax.inject.Inject;",
+            "import javax.inject.Scope;",
+            "final class TestComponents {",
+            "  @Scope @interface FooScoped { String value() default \"DEFAULT\"; }",
+            "  @FooScoped(\"VALUE1\") static class Value1 { @Inject Value1() {} }",
+            "  @FooScoped @Component interface DefaultComponent {",
+            "    Value1 value1();",
+            "  }",
+            "}");
+    CompilerTests.daggerCompiler(source)
+        .compile(
+            subject -> {
+              subject.hasErrorCount(1);
+              subject
+                  .hasErrorContaining(
+                      "TestComponents.DefaultComponent scoped with @TestComponents.FooScoped")
+                  .onSource(source)
+                  .onLineContaining("interface DefaultComponent");
+            });
+  }
+
+  @Test
+  public void parameterizedScope_withDefaultValue_nonDefaultComponentRejectsDefaultBinding() {
+    Source source =
+        CompilerTests.javaSource(
+            "test.TestComponents",
+            "package test;",
+            "import dagger.Component;",
+            "import javax.inject.Inject;",
+            "import javax.inject.Scope;",
+            "final class TestComponents {",
+            "  @Scope @interface FooScoped { String value() default \"DEFAULT\"; }",
+            "  @FooScoped static class DefaultOmitted { @Inject DefaultOmitted() {} }",
+            "  @FooScoped(\"VALUE1\") @Component interface Value1Component {",
+            "    DefaultOmitted defaultOmitted();",
+            "  }",
+            "}");
+    CompilerTests.daggerCompiler(source)
+        .compile(
+            subject -> {
+              subject.hasErrorCount(1);
+              subject
+                  .hasErrorContaining(
+                      "TestComponents.Value1Component scoped with"
+                          + " @TestComponents.FooScoped(\"VALUE1\") may not reference bindings with"
+                          + " different scopes:")
+                  .onSource(source)
+                  .onLineContaining("interface Value1Component");
+            });
+  }
+
+  @Test
+  public void parameterizedScope_withDefaultValue_parentDefaultConflictsWithChildExplicitDefault() {
+    Source source =
+        CompilerTests.javaSource(
+            "test.TestComponents",
+            "package test;",
+            "import dagger.Component;",
+            "import dagger.Subcomponent;",
+            "import javax.inject.Scope;",
+            "final class TestComponents {",
+            "  @Scope @interface FooScoped { String value() default \"DEFAULT\"; }",
+            "  @FooScoped @Component interface ParentWithDefault {",
+            "    ChildWithExplicitDefault child();",
+            "  }",
+            "  @FooScoped(\"DEFAULT\") @Subcomponent interface ChildWithExplicitDefault {}",
+            "}");
+    CompilerTests.daggerCompiler(source)
+        .compile(
+            subject -> {
+              subject.hasErrorCount(1);
+              subject
+                  .hasErrorContaining("ChildWithExplicitDefault has conflicting scopes:")
+                  .onSource(source)
+                  .onLineContaining("interface ParentWithDefault");
+            });
+  }
 }

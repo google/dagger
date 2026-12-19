@@ -105,6 +105,10 @@ final class SwitchingProviders {
     };
   }
 
+  static boolean isWrapped(ContributionBinding binding) {
+    return binding.scope().isPresent() || binding.kind().equals(BindingKind.ASSISTED_FACTORY);
+  }
+
   private SwitchingProviderBuilder getSwitchingProviderBuilder() {
     if (switchingProviderBuilders.size() % maxCasesPerClass == 0) {
       String name = shardImplementation.getUniqueClassName("SwitchingProviderImpl");
@@ -129,16 +133,20 @@ final class SwitchingProviders {
       this.switchingProviderType = checkNotNull(switchingProviderType);
     }
 
-    private XCodeBlock getNewInstanceCodeBlock(
-        ContributionBinding binding, RequestRepresentation unscopedInstanceRequestRepresentation) {
-      Key key = binding.key();
+    private int getOrRegisterSwitchId(
+        Key key, RequestRepresentation unscopedInstanceRequestRepresentation) {
       if (!switchIds.containsKey(key)) {
         int switchId = switchIds.size();
         switchIds.put(key, switchId);
         switchCases.put(
             switchId, createSwitchCaseCodeBlock(key, unscopedInstanceRequestRepresentation));
       }
-      int id = switchIds.get(key);
+      return switchIds.get(key);
+    }
+
+    private XCodeBlock getNewInstanceCodeBlock(
+        ContributionBinding binding, RequestRepresentation unscopedInstanceRequestRepresentation) {
+      int id = getOrRegisterSwitchId(binding.key(), unscopedInstanceRequestRepresentation);
 
       if (isWrapped(binding)) {
         return XCodeBlock.of(
@@ -177,10 +185,6 @@ final class SwitchingProviders {
       return binding.scope().isPresent() && !binding.scope().get().isReusable()
           ? XTypeNames.DOUBLE_CHECK_SWITCHING_PROVIDER
           : XTypeNames.SINGLE_CHECK_SWITCHING_PROVIDER;
-    }
-
-    private boolean isWrapped(ContributionBinding binding) {
-      return binding.scope().isPresent() || binding.kind().equals(BindingKind.ASSISTED_FACTORY);
     }
 
     private XCodeBlock getComponentFieldsCodeBlock() {

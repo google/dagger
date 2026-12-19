@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dagger.hilt.android.internal.lifecycle">
+
+  <uses-sdk android:minSdkVersion="14" />
+</manifest>

@@ -41,11 +41,12 @@ final class SwitchingProviderInstanceSupplier implements FrameworkInstanceSuppli
       UnscopedDirectInstanceRequestRepresentationFactory
           unscopedDirectInstanceRequestRepresentationFactory) {
     ShardImplementation shardImplementation = componentImplementation.shardImplementation(binding);
+    RequestRepresentation unscopedInstanceRequestRepresentation =
+        unscopedDirectInstanceRequestRepresentationFactory.create(binding);
     FrameworkInstanceCreationExpression frameworkInstanceCreationExpression =
         shardImplementation
             .getSwitchingProviders()
-            .newFrameworkInstanceCreationExpression(
-                binding, unscopedDirectInstanceRequestRepresentationFactory.create(binding));
+            .newFrameworkInstanceCreationExpression(binding, unscopedInstanceRequestRepresentation);
     this.frameworkInstanceSupplier =
         new FrameworkFieldInitializer(
             compilerOptions,

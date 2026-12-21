@@ -1,4 +1,5 @@
 name: Dagger Release
+run-name: "Dagger Release ${{ inputs.dagger_release_version }}${{ inputs.dry_run && ' (dry run)' || '' }}"
 
 on:
   workflow_dispatch:
@@ -6,6 +7,11 @@ on:
       dagger_release_version:
         description: 'The Dagger version to use in this release.'
         required: true
+      dry_run:
+        description: 'Run staging, simulated git pushes, and manifest generation without publishing to GitHub or Maven Central.'
+        type: boolean
+        required: false
+        default: false
 
 # Share the Dagger Release concurrency group with release-legacy.yml so legacy
 # and Exit Gate release runs cannot execute concurrently on master.
@@ -22,6 +28,7 @@ env:
   USE_JAVA_VERSION_FOR_BAZEL: '21'
   USE_JAVA_VERSION_FOR_GRADLE: '21'
   DAGGER_RELEASE_VERSION: "${{ github.event.inputs.dagger_release_version }}"
+  DRY_RUN: "${{ inputs.dry_run }}"
 
 # TODO(bcorso):Convert these jobs into local composite actions to share with the
 # continuous integration workflow.
@@ -229,7 +236,13 @@ jobs:
           git config --global user.name "Dagger Team"
         shell: bash
       - name: 'Publish tagged docs'
-        run: util/publish-tagged-docs.sh "${DAGGER_RELEASE_VERSION}"
+        run: |
+          set -euo pipefail
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            util/publish-tagged-docs.sh "${DAGGER_RELEASE_VERSION}" --dry-run
+          else
+            util/publish-tagged-docs.sh "${DAGGER_RELEASE_VERSION}"
+          fi
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -254,12 +267,18 @@ jobs:
           git config --global user.name "Dagger Team"
         shell: bash
       - name: 'Publish tagged release'
-        run: util/publish-tagged-release.sh "${DAGGER_RELEASE_VERSION}"
+        run: |
+          set -euo pipefail
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            util/publish-tagged-release.sh "${DAGGER_RELEASE_VERSION}" --dry-run
+          else
+            util/publish-tagged-release.sh "${DAGGER_RELEASE_VERSION}"
+          fi
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
   promote-release:
-    name: 'Promote release'
+    name: "Promote release${{ inputs.dry_run && ' (dry run)' || '' }}"
     if: github.repository == 'google/dagger' && github.ref == 'refs/heads/master'
     needs: publish-tagged-release
     # Pauses this job for manual approval before promoting to Maven Central.
@@ -302,7 +321,19 @@ jobs:
           RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           set -euo pipefail
-          util/promote-exit-gate-release.sh \
-            "${DAGGER_RELEASE_VERSION}" \
-            "manifest-${DAGGER_RELEASE_VERSION}-${RUN_ID}-${RUN_ATTEMPT}.json"
+          manifest_name="manifest-${DAGGER_RELEASE_VERSION}-${RUN_ID}-${RUN_ATTEMPT}.json"
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            util/promote-exit-gate-release.sh \
+              "${DAGGER_RELEASE_VERSION}" \
+              "${manifest_name}" \
+              --dry-run
+          else
+            util/promote-exit-gate-release.sh \
+              "${DAGGER_RELEASE_VERSION}" \
+              "${manifest_name}"
+          fi
+        shell: bash
+      - name: 'Clean up dry-run staged artifacts'
+        if: inputs.dry_run
+        run: util/cleanup-exit-gate-staging.sh "${DAGGER_RELEASE_VERSION}"
         shell: bash

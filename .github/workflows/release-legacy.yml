@@ -1,0 +1,251 @@
+# Temporary copy of the pre-migration Sonatype release workflow retained as a
+# fallback until the first OSS Exit Gate release succeeds.
+name: Dagger Release (Legacy Sonatype)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dagger_release_version:
+        description: 'The Dagger version to use in this release.'
+        required: true
+
+# Share the Dagger Release concurrency group so legacy and Exit Gate release
+# runs cannot execute concurrently on master.
+concurrency:
+  group: Dagger Release-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+permissions:
+  contents: read
+
+env:
+  USE_AGP_VERSION: '9.0.0'
+  USE_JAVA_DISTRIBUTION: 'zulu'
+  USE_JAVA_VERSION_FOR_BAZEL: '21'
+  USE_JAVA_VERSION_FOR_GRADLE: '21'
+  DAGGER_RELEASE_VERSION: "${{ github.event.inputs.dagger_release_version }}"
+
+# TODO(bcorso):Convert these jobs into local composite actions to share with the
+# continuous integration workflow.
+jobs:
+  validate-release-version:
+    name: 'Validate release version'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 'Verify release repository and branch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REPOSITORY}" != "google/dagger" || "${GITHUB_REF}" != "refs/heads/master" ]]; then
+            echo "Releases must run from google/dagger refs/heads/master (got ${GITHUB_REPOSITORY} ${GITHUB_REF})." >&2
+            exit 1
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: 'Validate release version'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: util/validate-release-version.sh "${DAGGER_RELEASE_VERSION}"
+  validate-latest-dagger-version:
+    name: 'Validate Dagger version'
+    needs: validate-release-version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prechecks
+  bazel-build:
+    name: 'Bazel build'
+    needs: validate-latest-dagger-version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/bazel-build
+  bazel-test:
+    name: 'Bazel tests'
+    needs: validate-latest-dagger-version
+    runs-on:
+      group: large-runner-group
+      labels: ubuntu-22.04-16core
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/bazel-test
+  artifact-verification-tests:
+    name: 'Artifact verification tests'
+    needs: bazel-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/artifact-verification-tests
+  artifact-java-local-tests:
+    name: 'Artifact Java local tests'
+    needs: bazel-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/artifact-java-local-tests
+  test-gradle-plugin:
+    name: 'Test Hilt Gradle plugin'
+    needs: bazel-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/test-gradle-plugin
+  artifact-android-local-tests:
+    name: 'Artifact Android local tests'
+    needs: bazel-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/artifact-android-local-tests
+  publish-artifacts:
+    name: 'Publish Artifact'
+    if: github.repository == 'google/dagger' && github.ref == 'refs/heads/master'
+    needs: [
+      bazel-test,
+      artifact-verification-tests,
+      artifact-java-local-tests,
+      artifact-android-local-tests,
+      test-gradle-plugin
+    ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 'Install Java ${{ env.USE_JAVA_VERSION_FOR_BAZEL }}'
+        uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.8.0
+        with:
+          distribution: '${{ env.USE_JAVA_DISTRIBUTION }}'
+          java-version: '${{ env.USE_JAVA_VERSION_FOR_BAZEL }}'
+          server-id: sonatype-central-staging
+          server-username: CI_DEPLOY_USERNAME
+          server-password: CI_DEPLOY_PASSWORD
+          gpg-private-key: ${{ secrets.CI_GPG_PRIVATE_KEY }}
+          gpg-passphrase: CI_GPG_PASSPHRASE
+      - name: 'Check out repository'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: 'Cache local Maven repository'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/com/google/dagger
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+      - name: 'Cache Bazel files'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/bazel_github # The bazel cache path set in .bazelrc.
+          key: ${{ runner.os }}-bazel-build-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-bazel-build-
+      - name: 'Cache Gradle files'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+      - name: Publish artifacts
+        run: |
+          util/deploy-all.sh \
+            "gpg:sign-and-deploy-file" \
+            "${DAGGER_RELEASE_VERSION}" \
+            "-DrepositoryId=sonatype-central-staging" \
+            "-Durl=https://ossrh-staging-api.central.sonatype.com/service/local/staging/deploy/maven2/"
+        shell: bash
+        env:
+          CI_DEPLOY_USERNAME: ${{ secrets.CI_DEPLOY_USERNAME }}
+          CI_DEPLOY_PASSWORD: ${{ secrets.CI_DEPLOY_PASSWORD }}
+          CI_GPG_PASSPHRASE: ${{ secrets.CI_GPG_PASSPHRASE }}
+      - name: 'Upload artifacts to Sonatype'
+        run: util/upload-to-sonatype.sh
+        shell: bash
+        env:
+          SONATYPE_TOKEN: ${{ secrets.SONATYPE_TOKEN }}
+      - name: 'Clean bazel cache'
+        run: rm -rf $(bazel info repository_cache)
+        shell: bash
+  # Split from `publish-artifacts` so artifact publishing only needs
+  # `contents: read`, and split tagging from docs so a transient failure in
+  # either step can be retried via "Re-run failed jobs" without re-running prior
+  # jobs.
+  publish-tagged-release:
+    name: 'Publish tagged release'
+    if: github.repository == 'google/dagger' && github.ref == 'refs/heads/master'
+    needs: publish-artifacts
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 'Check out repository'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: 'Set git credentials'
+        run: |
+          git config --global user.email "dagger-dev+github@google.com"
+          git config --global user.name "Dagger Team"
+        shell: bash
+      - name: 'Publish tagged release'
+        run: util/publish-tagged-release.sh "${DAGGER_RELEASE_VERSION}"
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+  publish-tagged-docs:
+    name: 'Publish tagged docs'
+    if: github.repository == 'google/dagger' && github.ref == 'refs/heads/master'
+    needs: publish-tagged-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 'Check out repository'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: 'Install Java ${{ env.USE_JAVA_VERSION_FOR_BAZEL }}'
+        uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.8.0
+        with:
+          distribution: '${{ env.USE_JAVA_DISTRIBUTION }}'
+          java-version: '${{ env.USE_JAVA_VERSION_FOR_BAZEL }}'
+      - name: 'Cache Bazel files'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/bazel_github # The bazel cache path set in .bazelrc.
+          key: ${{ runner.os }}-bazel-build-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-bazel-build-
+      - name: 'Set git credentials'
+        run: |
+          git config --global user.email "dagger-dev+github@google.com"
+          git config --global user.name "Dagger Team"
+        shell: bash
+      - name: 'Publish tagged docs'
+        run: util/publish-tagged-docs.sh "${DAGGER_RELEASE_VERSION}"
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: 'Clean bazel cache'
+        run: rm -rf $(bazel info repository_cache)
+        shell: bash

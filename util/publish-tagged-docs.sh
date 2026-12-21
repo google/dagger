@@ -17,17 +17,24 @@ bazel build //:user-docs.jar
 
 # If a token exists, then use the token to clone the repo. This allows our
 # automated workflows to commit without manually authenticating.
-if [[ ! -z "$GH_TOKEN" ]]; then
+if [[ -n "${GH_TOKEN:-}" ]]; then
   git clone --quiet --branch=gh-pages https://x-access-token:${GH_TOKEN}@github.com/google/dagger gh-pages > /dev/null
 else
   git clone --quiet --branch=gh-pages https://github.com/google/dagger gh-pages > /dev/null
 fi
 
 cd gh-pages
+# Remove any existing docs for this version so rerunning after a failed release
+# replaces stale files cleanly instead of failing or prompting on unzip.
+rm -rf api/$VERSION_NAME
 unzip ../bazel-bin/user-docs.jar -d api/$VERSION_NAME
 rm -rf api/$VERSION_NAME/META-INF/
-git add api/$VERSION_NAME
-git commit -m "$VERSION_NAME docs"
-git push origin gh-pages
+# Stage deletions as well as additions, and skip committing if a rerun produces
+# identical docs so `git commit` does not fail on an empty commit.
+git add -A api/$VERSION_NAME
+if ! git diff --cached --quiet; then
+  git commit -m "$VERSION_NAME docs"
+  git push origin gh-pages
+fi
 cd ..
 rm -rf gh-pages

@@ -16,7 +16,6 @@
 
 package dagger.internal.codegen.writing;
 
-import static androidx.room3.compiler.codegen.compat.XConverters.toJavaPoet;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static dagger.internal.codegen.binding.SourceFiles.bindingTypeElementTypeVariableNames;
 import static dagger.internal.codegen.binding.SourceFiles.generatedClassNameForBinding;
@@ -99,7 +98,7 @@ class FrameworkFieldInitializer implements FrameworkInstanceSupplier {
   public final MemberSelect memberSelect() {
     initializeField();
     return MemberSelect.localField(
-        shardImplementation, checkNotNull(toJavaPoet(propertySpec)).name);
+        shardImplementation, checkNotNull(propertySpec).getName()); // SUPPRESS_GET_NAME_CHECK
   }
 
   /** Adds the field and its initialization code to the component. */

@@ -16,7 +16,6 @@
 
 package dagger.internal.codegen.writing;
 
-import static androidx.room3.compiler.codegen.compat.XConverters.toJavaPoet;
 import static androidx.room3.compiler.processing.XElementKt.isConstructor;
 import static androidx.room3.compiler.processing.XElementKt.isMethod;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -121,7 +120,7 @@ final class SimpleMethodRequestRepresentation extends RequestRepresentation {
       throw new AssertionError("Unexpected binding element: " + bindingElement);
     }
 
-    return XExpression.create(simpleMethodReturnType(), toJavaPoet(invocation));
+    return XExpression.create(simpleMethodReturnType(), invocation);
   }
 
   private XTypeName constructorTypeName(XClassName requestingClass) {
@@ -156,7 +155,7 @@ final class SimpleMethodRequestRepresentation extends RequestRepresentation {
 
   private XExpression injectMembers(XCodeBlock instance, XClassName requestingClass) {
     if (!hasInjectionSites(binding)) {
-      return XExpression.create(simpleMethodReturnType(), toJavaPoet(instance));
+      return XExpression.create(simpleMethodReturnType(), instance);
     }
     if (isPreJava8SourceVersion(processingEnv)) {
       // Java 7 type inference can't figure out that instance in

@@ -16,7 +16,6 @@
 
 package dagger.internal.codegen.writing;
 
-import static androidx.room3.compiler.codegen.compat.XConverters.toJavaPoet;
 import static com.google.common.base.CaseFormat.LOWER_CAMEL;
 import static com.google.common.base.CaseFormat.UPPER_CAMEL;
 import static com.google.common.base.CaseFormat.UPPER_UNDERSCORE;
@@ -545,7 +544,7 @@ public final class ComponentImplementation {
                           .getUniqueClassName(
                               getComponentShard().name().getSimpleName() + "Shard")));
       componentFieldsByImplementation.values().stream()
-          .map(field -> toJavaPoet(field).name)
+          .map(XPropertySpec::getName) // SUPPRESS_GET_NAME_CHECK
           .forEach(shard.componentFieldNames::claim);
       return shard;
     }
@@ -697,9 +696,9 @@ public final class ComponentImplementation {
         // component field names to the unique set if it does not exists. If the name already exists
         // in the set, then a dedupe will be performed automatically on the passed in name, and the
         // newly created unique name will then be added to the set.
-        componentFieldsByImplementation()
-            .values()
-            .forEach(fieldSpec -> assistedParamNames.getUniqueName(toJavaPoet(fieldSpec).name));
+        componentFieldsByImplementation().values().stream()
+            .map(XPropertySpec::getName) // SUPPRESS_GET_NAME_CHECK
+            .forEach(assistedParamNames::getUniqueName);
         initialized = true;
       }
       return assistedParamNames.getUniqueName(name);
@@ -745,7 +744,7 @@ public final class ComponentImplementation {
      * the given base name if no parameter name has already been selected for the requirement.
      */
     public String getParameterName(ComponentRequirement requirement) {
-      return toJavaPoet(constructorParameters.get(requirement)).name;
+      return constructorParameters.get(requirement).getName(); // SUPPRESS_GET_NAME_CHECK
     }
 
     /** Claims a new method name for the component. Does nothing if method name already exists. */

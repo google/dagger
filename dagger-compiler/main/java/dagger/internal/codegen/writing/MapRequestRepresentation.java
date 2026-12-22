@@ -16,7 +16,6 @@
 
 package dagger.internal.codegen.writing;
 
-import static androidx.room3.compiler.codegen.compat.XConverters.toJavaPoet;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.collect.Iterables.getOnlyElement;
 import static dagger.internal.codegen.binding.BindingRequest.bindingRequest;
@@ -222,12 +221,11 @@ final class MapRequestRepresentation extends RequestRepresentation {
       XClassName requestingClass, XCodeBlock methodInvocation) {
     return XExpression.create(
         binding.key().type().xprocessing(),
-        toJavaPoet(
-            XCodeBlock.builder()
-                .add("%T.", XTypeNames.JAVA_UTIL_COLLECTIONS)
-                .add(maybeTypeParameters(requestingClass))
-                .add(methodInvocation)
-                .build()));
+        XCodeBlock.builder()
+            .add("%T.", XTypeNames.JAVA_UTIL_COLLECTIONS)
+            .add(maybeTypeParameters(requestingClass))
+            .add(methodInvocation)
+            .build());
   }
 
   private XCodeBlock maybeTypeParameters(XClassName requestingClass) {

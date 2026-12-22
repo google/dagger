@@ -16,13 +16,11 @@
 
 package dagger.internal.codegen.xprocessing;
 
-import static dagger.internal.codegen.xprocessing.XCodeBlocks.toXPoet;
 import static dagger.internal.codegen.xprocessing.XTypes.isPrimitive;
 
 import androidx.room3.compiler.codegen.XCodeBlock;
 import androidx.room3.compiler.processing.XRawType;
 import androidx.room3.compiler.processing.XType;
-import com.squareup.javapoet.CodeBlock;
 
 /**
  * Encapsulates a {@link XCodeBlock} for an <a
@@ -48,18 +46,8 @@ public final class XExpression {
   }
 
   /** Creates a new {@link XExpression} with a {@link XType} and {@link XCodeBlock}. */
-  public static XExpression create(XType type, CodeBlock expression) {
-    return create(type, toXPoet(expression));
-  }
-
-  /** Creates a new {@link XExpression} with a {@link XType} and {@link XCodeBlock}. */
   public static XExpression create(XType type, XCodeBlock expression) {
     return new XExpression(XExpressionType.create(type), expression);
-  }
-
-  /** Creates a new {@link XExpression} with a {@link XExpressionType} and {@link XCodeBlock}. */
-  public static XExpression create(XExpressionType type, CodeBlock expression) {
-    return create(type, toXPoet(expression));
   }
 
   /** Creates a new {@link XExpression} with a {@link XExpressionType} and {@link XCodeBlock}. */

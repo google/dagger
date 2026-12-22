@@ -16,7 +16,6 @@
 
 package dagger.internal.codegen.writing;
 
-import static androidx.room3.compiler.codegen.compat.XConverters.toJavaPoet;
 import static androidx.room3.compiler.processing.XTypeKt.isVoid;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
@@ -164,9 +163,10 @@ final class ComponentCreatorImplementationFactory {
           .creatorComponentFields()
           .forEach(
               field -> {
-                fieldNames.claim(toJavaPoet(field).name);
+                String fieldName = field.getName(); // SUPPRESS_GET_NAME_CHECK
+                fieldNames.claim(fieldName);
                 classBuilder.addProperty(field);
-                constructor.addParameter(field.getName(), field.getType()); // SUPPRESS_GET_NAME_CHECK
+                constructor.addParameter(fieldName, field.getType());
                 constructor.addStatement("this.%1N = %1N", field);
               });
       classBuilder.addFunction(constructor.build());

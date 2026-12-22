@@ -16,6 +16,9 @@
 
 package dagger.internal.codegen;
 
+import static com.google.common.truth.Truth.assertThat;
+import static org.junit.Assert.assertThrows;
+
 import androidx.room3.compiler.processing.util.Source;
 import com.google.common.collect.ImmutableCollection;
 import dagger.testing.compile.CompilerTests;
@@ -989,4 +992,121 @@ public class AssistedFactoryErrorsTest {
         .compile(subject -> subject.hasErrorCount(0));
   }
 
+  @Test
+  public void testQualifiedAssistedFactory_missingBinding_fails() {
+    Source foo =
+        CompilerTests.javaSource(
+            "test.Foo",
+            "package test;",
+            "",
+            "import dagger.assisted.Assisted;",
+            "import dagger.assisted.AssistedFactory;",
+            "import dagger.assisted.AssistedInject;",
+            "",
+            "final class Foo {",
+            "  @AssistedInject",
+            "  Foo(@Assisted int i) {}",
+            "",
+            "  @AssistedFactory",
+            "  interface Factory {",
+            "    Foo create(int i);",
+            "  }",
+            "}");
+    Source qualifier =
+        CompilerTests.javaSource(
+            "test.MyQualifier",
+            "package test;",
+            "",
+            "import javax.inject.Qualifier;",
+            "",
+            "@Qualifier",
+            "@interface MyQualifier {}");
+    Source component =
+        CompilerTests.javaSource(
+            "test.TestComponent",
+            "package test;",
+            "",
+            "import dagger.Component;",
+            "",
+            "@Component",
+            "interface TestComponent {",
+            "  @MyQualifier Foo.Factory qualifiedFactory();",
+            "}");
+
+    // TODO(b/599509489): This should fail with [Dagger/MissingBinding] instead of crashing during
+    // codegen when looking up the qualified factory binding.
+    RuntimeException exception =
+        assertThrows(
+            RuntimeException.class,
+            () ->
+                CompilerTests.daggerCompiler(foo, qualifier, component)
+                    .withProcessingOptions(compilerMode.processorOptions())
+                    .compile(subject -> {}));
+    assertThat(exception)
+        .hasMessageThat()
+        .contains("no expression found for BindingRequest{key=@test.MyQualifier test.Foo.Factory");
+  }
+
+  @Test
+  public void testQualifiedAssistedFactory_withExplicitProvides_succeeds() {
+    Source foo =
+        CompilerTests.javaSource(
+            "test.Foo",
+            "package test;",
+            "",
+            "import dagger.assisted.Assisted;",
+            "import dagger.assisted.AssistedFactory;",
+            "import dagger.assisted.AssistedInject;",
+            "",
+            "final class Foo {",
+            "  @AssistedInject",
+            "  Foo(@Assisted int i) {}",
+            "",
+            "  @AssistedFactory",
+            "  interface Factory {",
+            "    Foo create(int i);",
+            "  }",
+            "}");
+    Source qualifier =
+        CompilerTests.javaSource(
+            "test.MyQualifier",
+            "package test;",
+            "",
+            "import javax.inject.Qualifier;",
+            "",
+            "@Qualifier",
+            "@interface MyQualifier {}");
+    Source module =
+        CompilerTests.javaSource(
+            "test.TestModule",
+            "package test;",
+            "",
+            "import dagger.Module;",
+            "import dagger.Provides;",
+            "",
+            "@Module",
+            "interface TestModule {",
+            "  @Provides",
+            "  @MyQualifier",
+            "  static Foo.Factory provideQualifiedFactory(Foo.Factory factory) {",
+            "    return factory;",
+            "  }",
+            "}");
+    Source component =
+        CompilerTests.javaSource(
+            "test.TestComponent",
+            "package test;",
+            "",
+            "import dagger.Component;",
+            "",
+            "@Component(modules = TestModule.class)",
+            "interface TestComponent {",
+            "  Foo.Factory unqualifiedFactory();",
+            "  @MyQualifier Foo.Factory qualifiedFactory();",
+            "}");
+
+    CompilerTests.daggerCompiler(foo, qualifier, module, component)
+        .withProcessingOptions(compilerMode.processorOptions())
+        .compile(subject -> subject.hasErrorCount(0));
+  }
 }

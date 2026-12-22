@@ -286,7 +286,8 @@ public final class BindingGraphFactory {
       }
 
       // Add Assisted Factory binding
-      if (isDeclared(requestKey.type().xprocessing())
+      if (requestKey.qualifier().isEmpty()
+          && isDeclared(requestKey.type().xprocessing())
           && isAssistedFactoryType(requestKey.type().xprocessing().getTypeElement())) {
         bindings.add(
             bindingFactory.assistedFactoryBinding(

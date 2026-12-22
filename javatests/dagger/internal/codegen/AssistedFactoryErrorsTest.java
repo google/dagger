@@ -16,9 +16,6 @@
 
 package dagger.internal.codegen;
 
-import static com.google.common.truth.Truth.assertThat;
-import static org.junit.Assert.assertThrows;
-
 import androidx.room3.compiler.processing.util.Source;
 import com.google.common.collect.ImmutableCollection;
 import dagger.testing.compile.CompilerTests;
@@ -1033,18 +1030,15 @@ public class AssistedFactoryErrorsTest {
             "  @MyQualifier Foo.Factory qualifiedFactory();",
             "}");
 
-    // TODO(b/599509489): This should fail with [Dagger/MissingBinding] instead of crashing during
-    // codegen when looking up the qualified factory binding.
-    RuntimeException exception =
-        assertThrows(
-            RuntimeException.class,
-            () ->
-                CompilerTests.daggerCompiler(foo, qualifier, component)
-                    .withProcessingOptions(compilerMode.processorOptions())
-                    .compile(subject -> {}));
-    assertThat(exception)
-        .hasMessageThat()
-        .contains("no expression found for BindingRequest{key=@test.MyQualifier test.Foo.Factory");
+    CompilerTests.daggerCompiler(foo, qualifier, component)
+        .withProcessingOptions(compilerMode.processorOptions())
+        .compile(
+            subject -> {
+              subject.hasErrorCount(1);
+              subject.hasErrorContaining(
+                  "@MyQualifier Foo.Factory cannot be provided without an "
+                      + "@Provides-annotated method.");
+            });
   }
 
   @Test

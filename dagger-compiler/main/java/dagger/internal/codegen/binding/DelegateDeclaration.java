@@ -63,7 +63,7 @@ public abstract class DelegateDeclaration extends Declaration implements HasCont
     @Inject
     Factory(
         KeyFactory keyFactory,
-        DependencyRequestFactory dependencyRequestFactory) {
+      DependencyRequestFactory dependencyRequestFactory) {
       this.keyFactory = keyFactory;
       this.dependencyRequestFactory = dependencyRequestFactory;
     }

@@ -289,10 +289,11 @@ public final class BindingGraphFactory {
       if (requestKey.qualifier().isEmpty()
           && isDeclared(requestKey.type().xprocessing())
           && isAssistedFactoryType(requestKey.type().xprocessing().getTypeElement())) {
-        bindings.add(
+        AssistedFactoryBinding assistedFactoryBinding =
             bindingFactory.assistedFactoryBinding(
                 requestKey.type().xprocessing().getTypeElement(),
-                Optional.of(requestKey.type().xprocessing())));
+                Optional.of(requestKey.type().xprocessing()));
+        bindings.add(assistedFactoryBinding);
       }
 
       // If there are no bindings, add the implicit @Inject-constructed binding if there is one.
@@ -341,8 +342,8 @@ public final class BindingGraphFactory {
         return true;
       }
 
-      Resolver owningResolver = getOwningResolver(binding).orElse(this);
-      ComponentDescriptor owningComponent = owningResolver.componentDescriptor;
+      ComponentDescriptor owningComponent =
+          getOwningResolver(binding).orElse(this).componentDescriptor;
       return owningComponent.scopes().contains(binding.scope().get());
     }
 
@@ -469,6 +470,7 @@ public final class BindingGraphFactory {
           }
         }
       }
+
       return Optional.empty();
     }
 
@@ -581,7 +583,7 @@ public final class BindingGraphFactory {
       return bindings;
     }
 
-     /** Resolves each of the dependencies of the bindings owned by this component. */
+    /** Resolves each of the dependencies of the bindings owned by this component. */
     private void resolveDependencies(ResolvedBindings resolvedBindings) {
       for (BindingNode binding : resolvedBindings.bindingNodesOwnedBy(componentPath)) {
         for (DependencyRequest request : binding.dependencies()) {

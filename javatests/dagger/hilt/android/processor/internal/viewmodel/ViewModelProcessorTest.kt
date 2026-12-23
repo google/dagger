@@ -44,7 +44,7 @@ class ViewModelProcessorTest {
             @Inject MyViewModel() { }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
     HiltCompilerTests.hiltCompiler(myViewModel)
       .withAdditionalJavacProcessors(ViewModelProcessor())
@@ -69,7 +69,7 @@ class ViewModelProcessorTest {
             MyViewModel() { }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
 
     HiltCompilerTests.hiltCompiler(myViewModel)
@@ -104,7 +104,7 @@ class ViewModelProcessorTest {
             MyViewModel(String s, @Assisted int i) { }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
 
     HiltCompilerTests.hiltCompiler(myViewModel)
@@ -136,7 +136,7 @@ class ViewModelProcessorTest {
             MyViewModel(String s) { }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
 
     HiltCompilerTests.hiltCompiler(myViewModel)
@@ -170,16 +170,14 @@ class ViewModelProcessorTest {
             MyViewModel(String s) { }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
 
     HiltCompilerTests.hiltCompiler(myViewModel)
       .withAdditionalJavacProcessors(ViewModelProcessor())
       .withAdditionalKspProcessors(KspViewModelProcessor.Provider())
       .withProcessorOptions(ImmutableMap.of("dagger.hilt.enableAssistedInjectViewModels", "false"))
-      .compile { subject ->
-        subject.hasErrorCount(0)
-      }
+      .compile { subject -> subject.hasErrorCount(0) }
   }
 
   @Test
@@ -203,7 +201,7 @@ class ViewModelProcessorTest {
             MyViewModel(String s) { }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
 
     listOf(false, true).forEach { enableAssistedInjectViewModels ->
@@ -213,7 +211,7 @@ class ViewModelProcessorTest {
         .withProcessorOptions(
           ImmutableMap.of(
             "dagger.hilt.enableAssistedInjectViewModels",
-            enableAssistedInjectViewModels.toString()
+            enableAssistedInjectViewModels.toString(),
           )
         )
         .compile { subject ->
@@ -251,7 +249,7 @@ class ViewModelProcessorTest {
             private MyViewModel() { }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
 
     listOf(false, true).forEach { enableAssistedInjectViewModels ->
@@ -261,7 +259,7 @@ class ViewModelProcessorTest {
         .withProcessorOptions(
           ImmutableMap.of(
             "dagger.hilt.enableAssistedInjectViewModels",
-            enableAssistedInjectViewModels.toString()
+            enableAssistedInjectViewModels.toString(),
           )
         )
         .compile { subject ->
@@ -299,7 +297,7 @@ class ViewModelProcessorTest {
             }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
 
     HiltCompilerTests.hiltCompiler(myViewModel)
@@ -336,7 +334,7 @@ class ViewModelProcessorTest {
             @Inject MyViewModel() { }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
 
     HiltCompilerTests.hiltCompiler(myViewModel)
@@ -370,7 +368,7 @@ class ViewModelProcessorTest {
             MyViewModel(String s, @Assisted int i) { }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
     val myFactory =
       Source.java(
@@ -382,7 +380,7 @@ class ViewModelProcessorTest {
         interface MyFactory {
             MyViewModel create(int i);
         }
-        """
+        """,
       )
 
     HiltCompilerTests.hiltCompiler(myViewModel, myFactory)
@@ -417,7 +415,7 @@ class ViewModelProcessorTest {
             MyViewModel(String s, @Assisted int i) { }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
     val myFactory =
       Source.java(
@@ -427,7 +425,7 @@ class ViewModelProcessorTest {
         import dagger.assisted.AssistedFactory;
         @AssistedFactory
         interface MyFactory {}
-        """
+        """,
       )
 
     HiltCompilerTests.hiltCompiler(myViewModel, myFactory)
@@ -465,7 +463,7 @@ class ViewModelProcessorTest {
             MyViewModel(String s, @Assisted int i) { }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
     val myFactory =
       Source.java(
@@ -479,7 +477,7 @@ class ViewModelProcessorTest {
             String createString(int i);
             Integer createInteger(int i);
         }
-        """
+        """,
       )
 
     HiltCompilerTests.hiltCompiler(myViewModel, myFactory)
@@ -523,7 +521,7 @@ class ViewModelProcessorTest {
             MyViewModel(String s, @Assisted int i) { }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
 
     HiltCompilerTests.hiltCompiler(myViewModel)
@@ -558,7 +556,7 @@ class ViewModelProcessorTest {
             MyViewModel(String s, @Assisted int i) { }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
     val myFactory =
       Source.java(
@@ -570,7 +568,7 @@ class ViewModelProcessorTest {
         interface MyFactory {
             String create(int i);
         }
-        """
+        """,
       )
 
     HiltCompilerTests.hiltCompiler(myViewModel, myFactory)
@@ -608,7 +606,7 @@ class ViewModelProcessorTest {
             MyViewModel(String s, @Assisted int i) { }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
     val myFactory =
       Source.java(
@@ -620,7 +618,7 @@ class ViewModelProcessorTest {
         interface MyFactory {
             MyViewModel create(int i);
         }
-        """
+        """,
       )
 
     HiltCompilerTests.hiltCompiler(myViewModel, myFactory)
@@ -656,7 +654,7 @@ class ViewModelProcessorTest {
             MyViewModel(String s, int i) { }
         }
         """
-          .trimIndent()
+          .trimIndent(),
       )
     val myFactory =
       Source.java(
@@ -668,7 +666,7 @@ class ViewModelProcessorTest {
         interface MyFactory {
             MyViewModel create(int i);
         }
-        """
+        """,
       )
 
     HiltCompilerTests.hiltCompiler(myViewModel, myFactory)

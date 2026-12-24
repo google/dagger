@@ -242,10 +242,11 @@ final class ComponentCreatorImplementationFactory {
               "throw %L",
               XCodeBlock.ofNewInstance(
                   XTypeNames.UNSUPPORTED_OPERATION_EXCEPTION,
-                  "%T.format(%S, %T.class.getCanonicalName())",
+                  "%T.format(%S, %L.getCanonicalName())",
                   XTypeName.STRING,
                   "%s cannot be set because it is inherited from the enclosing component",
-                  requirement.type().getTypeElement().asClassName()))
+                  XCodeBlocks.ofJavaClassLiteral(
+                      requirement.type().getTypeElement().asClassName())))
           .build();
     }
 

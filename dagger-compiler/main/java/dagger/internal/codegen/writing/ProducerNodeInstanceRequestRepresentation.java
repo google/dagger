@@ -30,6 +30,7 @@ import dagger.internal.codegen.compileroption.CompilerOptions;
 import dagger.internal.codegen.model.Key;
 import dagger.internal.codegen.writing.ComponentImplementation.ShardImplementation;
 import dagger.internal.codegen.writing.FrameworkFieldInitializer.FrameworkInstanceCreationExpression;
+import dagger.internal.codegen.xprocessing.XCodeBlocks;
 import dagger.internal.codegen.xprocessing.XExpression;
 import dagger.internal.codegen.xprocessing.XTypeNames;
 import java.util.Optional;
@@ -69,8 +70,8 @@ final class ProducerNodeInstanceRequestRepresentation
     XExpression result = super.getDependencyExpression(requestingClass);
     shardImplementation.addCancellation(
         key,
-        XCodeBlock.of(
-            "%T.cancel(%L, %N);",
+        XCodeBlocks.ofStatement(
+            "%T.cancel(%L, %N)",
             XTypeNames.PRODUCERS,
             result.codeBlock(),
             ComponentImplementation.MAY_INTERRUPT_IF_RUNNING_PARAM));

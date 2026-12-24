@@ -87,6 +87,7 @@ import dagger.internal.codegen.model.Key;
 import dagger.internal.codegen.model.RequestKind;
 import dagger.internal.codegen.xprocessing.Accessibility;
 import dagger.internal.codegen.xprocessing.MethodSignature;
+import dagger.internal.codegen.xprocessing.XCodeBlocks;
 import dagger.internal.codegen.xprocessing.XFunSpecs;
 import dagger.internal.codegen.xprocessing.XParameterSpecs;
 import dagger.internal.codegen.xprocessing.XPropertySpecs;
@@ -973,8 +974,12 @@ public final class ComponentImplementation {
               graph.componentTypeElement().getType(),
               compilerOptions)
           .addStatement(
-              "throw new UnsupportedOperationException(\"This entry point is pruned because it has"
-                  + " been marked as unused, please update @OnlyUsedBy to reflect its usage.\")")
+              "throw %L",
+              XCodeBlock.ofNewInstance(
+                  XTypeNames.UNSUPPORTED_OPERATION_EXCEPTION,
+                  "%S",
+                  "This entry point is pruned because it has been marked as unused, please update"
+                      + " @OnlyUsedBy to reflect its usage."))
           .build();
     }
 
@@ -1074,8 +1079,8 @@ public final class ComponentImplementation {
                 .map(field -> XCodeBlock.of("%N", field))
                 .collect(toParametersCodeBlock());
         shardInitializations.add(
-            XCodeBlock.of(
-                "%N = %L;",
+            XCodeBlocks.ofStatement(
+                "%N = %L",
                 shardFieldsByImplementation.get(this),
                 XCodeBlock.ofNewInstance(
                     name,
@@ -1109,8 +1114,8 @@ public final class ComponentImplementation {
         methodBuilder.addCode(concat(ImmutableList.copyOf(shardCancellations).reverse()));
       } else if (!cancellations.isEmpty()) {
         shardCancellations.add(
-            XCodeBlock.of(
-                "%N.%N(%N);",
+            XCodeBlocks.ofStatement(
+                "%N.%N(%N)",
                 shardFieldsByImplementation.get(this),
                 CANCELLATION_LISTENER_METHOD_NAME,
                 MAY_INTERRUPT_IF_RUNNING_PARAM.getName())); // SUPPRESS_GET_NAME_CHECK
@@ -1148,13 +1153,11 @@ public final class ComponentImplementation {
         return Optional.empty();
       }
       return Optional.of(
-          XCodeBlock.builder()
-              .addStatement(
-                  "%L.%N(%N)",
-                  parent.get().componentFieldReference(),
-                  CANCELLATION_LISTENER_METHOD_NAME,
-                  MAY_INTERRUPT_IF_RUNNING_PARAM.getName()) // SUPPRESS_GET_NAME_CHECK
-              .build());
+          XCodeBlocks.ofStatement(
+              "%L.%N(%N)",
+              parent.get().componentFieldReference(),
+              CANCELLATION_LISTENER_METHOD_NAME,
+              MAY_INTERRUPT_IF_RUNNING_PARAM.getName())); // SUPPRESS_GET_NAME_CHECK
     }
 
     private boolean shouldPropagateCancellationToParent() {

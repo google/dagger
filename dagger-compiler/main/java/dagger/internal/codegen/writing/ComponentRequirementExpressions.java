@@ -35,6 +35,7 @@ import dagger.internal.codegen.binding.ComponentRequirement;
 import dagger.internal.codegen.compileroption.CompilerOptions;
 import dagger.internal.codegen.writing.ComponentImplementation.ShardImplementation;
 import dagger.internal.codegen.xprocessing.Nullability;
+import dagger.internal.codegen.xprocessing.XCodeBlocks;
 import dagger.internal.codegen.xprocessing.XPropertySpecs;
 import java.util.HashMap;
 import java.util.Map;
@@ -167,8 +168,8 @@ public final class ComponentRequirementExpressions {
 
     @Override
     XCodeBlock fieldInitialization(XPropertySpec componentField) {
-      return XCodeBlock.of(
-          "this.%N = %L;",
+      return XCodeBlocks.ofStatement(
+          "this.%N = %L",
           componentField, ModuleProxies.newModuleInstance(moduleElement, componentShard.name()));
     }
   }
@@ -200,7 +201,7 @@ public final class ComponentRequirementExpressions {
     XCodeBlock fieldInitialization(XPropertySpec componentField) {
       // Don't checkNotNull here because the parameter may be nullable; if it isn't, the caller
       // should handle checking that before passing the parameter.
-      return XCodeBlock.of("this.%N = %L;", componentField, parameterName);
+      return XCodeBlocks.ofStatement("this.%N = %L", componentField, parameterName);
     }
   }
 }

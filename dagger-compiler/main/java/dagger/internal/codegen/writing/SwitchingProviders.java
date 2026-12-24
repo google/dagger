@@ -23,7 +23,6 @@ import static dagger.internal.codegen.extension.DaggerStreams.toImmutableList;
 import static dagger.internal.codegen.xprocessing.NullableTypeNames.appendTypeUseNullable;
 import static dagger.internal.codegen.xprocessing.XAnnotationSpecs.Suppression.UNCHECKED;
 import static dagger.internal.codegen.xprocessing.XAnnotationSpecs.suppressWarnings;
-import static dagger.internal.codegen.xprocessing.XCodeBlocks.concat;
 import static dagger.internal.codegen.xprocessing.XCodeBlocks.toParametersCodeBlock;
 import static dagger.internal.codegen.xprocessing.XFunSpecs.constructorBuilder;
 import static dagger.internal.codegen.xprocessing.XFunSpecs.methodBuilder;
@@ -42,11 +41,13 @@ import androidx.room3.compiler.codegen.XTypeSpec;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import dagger.internal.codegen.binding.ContributionBinding;
+import dagger.internal.codegen.binding.FrameworkField;
 import dagger.internal.codegen.compileroption.CompilerOptions;
 import dagger.internal.codegen.model.BindingKind;
 import dagger.internal.codegen.model.Key;
 import dagger.internal.codegen.writing.ComponentImplementation.ShardImplementation;
 import dagger.internal.codegen.writing.FrameworkFieldInitializer.FrameworkInstanceCreationExpression;
+import dagger.internal.codegen.xprocessing.XCodeBlocks;
 import dagger.internal.codegen.xprocessing.XFunSpecs;
 import dagger.internal.codegen.xprocessing.XPropertySpecs;
 import dagger.internal.codegen.xprocessing.XTypeNames;
@@ -87,7 +88,7 @@ final class SwitchingProviders {
             "T",
             ImmutableList.of(
                 appendTypeUseNullable(
-                    XTypeName.ANY_OBJECT,
+                    XTypeName.ANY_OBJECT.copy(/* nullable= */ true),
                     XAnnotationSpec.of(XTypeNames.JSPECIFY_NULLABLE),
                     compilerOptions)));
   }
@@ -120,7 +121,7 @@ final class SwitchingProviders {
   private final class SwitchingProviderBuilder {
     // Keep the switch cases ordered by switch id. The switch Ids are assigned in pre-order
     // traversal, but the switch cases are assigned in post-order traversal of the binding graph.
-    private final Map<Integer, XCodeBlock> switchCases = new TreeMap<>();
+    private final Map<Integer, SwitchCase> switchCases = new TreeMap<>();
     private final Map<Key, Integer> switchIds = new HashMap<>();
     private final XClassName switchingProviderType;
     private XPropertySpec sharedSwitchingProviderProperty;
@@ -136,7 +137,7 @@ final class SwitchingProviders {
         int switchId = switchIds.size();
         switchIds.put(key, switchId);
         switchCases.put(
-            switchId, createSwitchCaseCodeBlock(key, unscopedInstanceRequestRepresentation));
+            switchId, createSwitchCase(key, unscopedInstanceRequestRepresentation));
       }
       int id = switchIds.get(key);
 
@@ -147,9 +148,14 @@ final class SwitchingProviders {
             getOrCreateSharedSwitchingProvider(),
             id);
       } else {
-        return XCodeBlock.of(
-            "new %T<>(%L, %L)", switchingProviderType, getComponentFieldsCodeBlock(), id);
+        return XCodeBlocks.ofNewInstanceWithInferredJavaTypeArguments(
+            switchingProviderTypeName(binding), "%L, %L", getComponentFieldsCodeBlock(), id);
       }
+    }
+
+    private XTypeName switchingProviderTypeName(ContributionBinding binding) {
+      return switchingProviderType.parametrizedBy(
+          FrameworkField.typeArgument(binding, compilerOptions));
     }
 
     private XPropertySpec getOrCreateSharedSwitchingProvider() {
@@ -158,17 +164,19 @@ final class SwitchingProviders {
         XCodeBlock args = XCodeBlock.of("%L, -1", getComponentFieldsCodeBlock());
         sharedSwitchingProviderProperty =
             XPropertySpecs.builder(
-                    fieldName, switchingProviderType.parametrizedBy(XTypeName.ANY_OBJECT))
+                    fieldName,
+                    switchingProviderType.parametrizedBy(
+                        XTypeName.ANY_OBJECT.copy(/* nullable= */ true)))
                 .addModifiers(PRIVATE)
                 .build();
         shardImplementation.addField(
             ComponentImplementation.FieldSpecKind.FRAMEWORK_FIELD, sharedSwitchingProviderProperty);
         shardImplementation.addInitialization(
-            XCodeBlock.of(
-                "this.%N = new %T<>(%L);",
+            XCodeBlocks.ofStatement(
+                "this.%N = %L",
                 sharedSwitchingProviderProperty,
-                switchingProviderType,
-                args));
+                XCodeBlocks.ofNewInstanceWithInferredJavaTypeArguments(
+                    sharedSwitchingProviderProperty.getType(), "%L", args)));
       }
       return sharedSwitchingProviderProperty;
     }
@@ -189,7 +197,7 @@ final class SwitchingProviders {
           .collect(toParametersCodeBlock());
     }
 
-    private XCodeBlock createSwitchCaseCodeBlock(
+    private SwitchCase createSwitchCase(
         Key key, RequestRepresentation unscopedInstanceRequestRepresentation) {
       // TODO(bcorso): Try to delay calling getDependencyExpression() until we are writing out the
       // SwitchingProvider because calling it here makes FrameworkFieldInitializer think there's a
@@ -200,11 +208,12 @@ final class SwitchingProviders {
               .box()
               .codeBlock();
 
-      return XCodeBlock.builder()
-          // TODO(bcorso): Is there something else more useful than the key?
-          .add("case %L: // %L\n", switchIds.get(key), key)
-          .addStatement("return (%T) %L", typeVariable, instanceCodeBlock)
-          .build();
+      // TODO(bcorso): Is there something else more useful than the key?
+      return new SwitchCase(
+          switchIds.get(key),
+          key.toString(),
+          XCodeBlock.of(
+              "return %L", XCodeBlocks.ofUnparenthesizedCast(typeVariable, instanceCodeBlock)));
     }
 
     private XTypeSpec build() {
@@ -261,14 +270,8 @@ final class SwitchingProviders {
       }
 
       // This is the main public "get" method that will route to private getter methods.
-      XFunSpecs.Builder routerMethod =
-          methodBuilder("get")
-              .isOverride(true)
-              .addModifiers(PUBLIC)
-              .addParameter("id", XTypeName.PRIMITIVE_INT)
-              .returns(typeVariable)
-              .beginControlFlow("switch (id / %L)", maxCasesPerSwitch);
-
+      XCodeBlocks.SwitchBuilder routerSwitch =
+          XCodeBlocks.switchBuilder("id / %L", maxCasesPerSwitch);
       for (int i = 0; i < switchCodeBlockPartitions.size(); i++) {
         XFunSpec method =
             methodBuilder("get" + i)
@@ -279,31 +282,51 @@ final class SwitchingProviders {
                 .addCode(switchCodeBlockPartitions.get(i))
                 .build();
         getMethods.add(method);
-        routerMethod.addStatement("case %L: return %N(id)", i, method);
+        routerSwitch.addCase(XCodeBlock.of("%L", i), XCodeBlock.of("return %N(id)", method));
       }
+      routerSwitch.addDefault(throwAssertionError());
 
-      routerMethod
-          .addStatement(
-              "default: throw %L", XCodeBlock.ofNewInstance(XTypeNames.ASSERTION_ERROR, "id"))
-          .endControlFlow();
+      XFunSpec routerMethod =
+          methodBuilder("get")
+              .isOverride(true)
+              .addModifiers(PUBLIC)
+              .addParameter("id", XTypeName.PRIMITIVE_INT)
+              .returns(typeVariable)
+              .addCode(routerSwitch.build())
+              .build();
 
-      return getMethods.add(routerMethod.build()).build();
+      return getMethods.add(routerMethod).build();
     }
 
     private ImmutableList<XCodeBlock> switchCodeBlockPartitions() {
       return Lists.partition(ImmutableList.copyOf(switchCases.values()), maxCasesPerSwitch)
           .stream()
           .map(
-              partitionCases ->
-                  XCodeBlock.builder()
-                      .beginControlFlow("switch (id)")
-                      .add(concat(partitionCases))
-                      .addStatement(
-                          "default: throw %L",
-                          XCodeBlock.ofNewInstance(XTypeNames.ASSERTION_ERROR, "id"))
-                      .endControlFlow()
-                      .build())
+              partitionCases -> {
+                XCodeBlocks.SwitchBuilder partitionSwitch = XCodeBlocks.switchBuilder("id");
+                for (SwitchCase switchCase : partitionCases) {
+                  partitionSwitch.addCase(
+                      XCodeBlock.of("%L", switchCase.id), switchCase.comment, switchCase.statement);
+                }
+                return partitionSwitch.addDefault(throwAssertionError()).build();
+              })
           .collect(toImmutableList());
+    }
+  }
+
+  private static XCodeBlock throwAssertionError() {
+    return XCodeBlock.of("throw %L", XCodeBlock.ofNewInstance(XTypeNames.ASSERTION_ERROR, "id"));
+  }
+
+  private static final class SwitchCase {
+    final int id;
+    final String comment;
+    final XCodeBlock statement;
+
+    SwitchCase(int id, String comment, XCodeBlock statement) {
+      this.id = id;
+      this.comment = comment;
+      this.statement = statement;
     }
   }
 }

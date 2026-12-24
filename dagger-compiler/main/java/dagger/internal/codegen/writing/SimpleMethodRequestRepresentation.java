@@ -51,6 +51,7 @@ import dagger.internal.codegen.model.BindingKind;
 import dagger.internal.codegen.model.DependencyRequest;
 import dagger.internal.codegen.writing.ComponentImplementation.ShardImplementation;
 import dagger.internal.codegen.writing.InjectionMethods.ProvisionMethod;
+import dagger.internal.codegen.xprocessing.XCodeBlocks;
 import dagger.internal.codegen.xprocessing.XExpression;
 import dagger.internal.codegen.xprocessing.XExpressionType;
 import java.util.Optional;
@@ -165,7 +166,9 @@ final class SimpleMethodRequestRepresentation extends RequestRepresentation {
         XType keyType = binding.key().type().xprocessing();
         XTypeName keyTypeName = keyType.asTypeName();
         XTypeName rawKeyTypeName = keyType.getRawType().asTypeName();
-        instance = XCodeBlock.of("($T) ($T) $L", keyTypeName, rawKeyTypeName, instance);
+        instance =
+            XCodeBlocks.ofUnparenthesizedCast(
+                keyTypeName, XCodeBlocks.ofUnparenthesizedCast(rawKeyTypeName, instance));
       }
     }
     return membersInjectionMethods.getInjectExpression(binding.key(), instance, requestingClass);

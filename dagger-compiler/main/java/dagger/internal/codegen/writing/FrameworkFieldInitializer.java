@@ -35,6 +35,7 @@ import dagger.internal.codegen.binding.FrameworkField;
 import dagger.internal.codegen.compileroption.CompilerOptions;
 import dagger.internal.codegen.model.BindingKind;
 import dagger.internal.codegen.writing.ComponentImplementation.ShardImplementation;
+import dagger.internal.codegen.xprocessing.XCodeBlocks;
 import dagger.internal.codegen.xprocessing.XPropertySpecs;
 import dagger.internal.codegen.xprocessing.XTypeNames;
 import java.util.Optional;
@@ -107,19 +108,17 @@ class FrameworkFieldInitializer implements FrameworkInstanceSupplier {
       case UNINITIALIZED:
         // Change our state in case we are recursively invoked via initializeRequestRepresentation
         fieldInitializationState = InitializationState.INITIALIZING;
-        XCodeBlock.Builder codeBuilder = XCodeBlock.builder();
         XCodeBlock fieldInitialization = frameworkInstanceCreationExpression.creationExpression();
-        XCodeBlock initCode =
-            XCodeBlock.of("this.%N = %L;", getOrCreateField(), fieldInitialization);
 
         if (fieldInitializationState == InitializationState.DELEGATED) {
           XCodeBlock delegateFactory = XCodeBlock.of("%N", propertySpec);
-          codeBuilder.add(
-              "%T.setDelegate(%L, %L);", delegateType(), delegateFactory, fieldInitialization);
+          shardImplementation.addInitialization(
+              XCodeBlocks.ofStatement(
+                  "%T.setDelegate(%L, %L)", delegateType(), delegateFactory, fieldInitialization));
         } else {
-          codeBuilder.add(initCode);
+          shardImplementation.addInitialization(
+              XCodeBlocks.ofStatement("this.%N = %L", getOrCreateField(), fieldInitialization));
         }
-        shardImplementation.addInitialization(codeBuilder.build());
 
         fieldInitializationState = InitializationState.INITIALIZED;
         break;
@@ -137,7 +136,12 @@ class FrameworkFieldInitializer implements FrameworkInstanceSupplier {
 
         fieldInitializationState = InitializationState.DELEGATED;
         shardImplementation.addInitialization(
-            XCodeBlock.of("this.%N = new %T<>();", propertySpec, delegateType()));
+            XCodeBlocks.ofStatement(
+                "this.%N = %L",
+                propertySpec,
+                XCodeBlocks.ofNewInstanceWithInferredJavaTypeArguments(
+                    delegateType()
+                        .parametrizedBy(FrameworkField.typeArgument(binding, compilerOptions)))));
         break;
 
       case DELEGATED:

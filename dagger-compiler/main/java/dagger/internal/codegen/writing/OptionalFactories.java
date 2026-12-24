@@ -51,6 +51,7 @@ import dagger.internal.codegen.binding.FrameworkType;
 import dagger.internal.codegen.binding.OptionalBinding;
 import dagger.internal.codegen.model.RequestKind;
 import dagger.internal.codegen.xprocessing.XAnnotationSpecs;
+import dagger.internal.codegen.xprocessing.XCodeBlocks;
 import dagger.internal.codegen.xprocessing.XParameterSpecs;
 import dagger.internal.codegen.xprocessing.XPropertySpecs;
 import dagger.internal.codegen.xprocessing.XTypeNames;
@@ -134,26 +135,30 @@ final class OptionalFactories {
    */
   private XFunSpec absentOptionalProviderMethod(OptionalKind optionalKind) {
     XTypeName typeVariable = XTypeNames.getTypeVariableName("T");
+    XTypeName providerType = daggerProviderOf(optionalKind.of(typeVariable));
+    XPropertySpec absentProviderField =
+        perGeneratedFileCache.absentOptionalProviderFields.computeIfAbsent(
+            optionalKind,
+            kind -> {
+              XPropertySpec field = absentOptionalProviderField(kind);
+              topLevelImplementation.addField(ABSENT_OPTIONAL_FIELD, field);
+              return field;
+            });
     return methodBuilder(
             String.format(
                 "absent%sProvider", UPPER_UNDERSCORE.to(UPPER_CAMEL, optionalKind.name())))
         .addModifiers(PRIVATE, STATIC)
         .addTypeVariable(typeVariable)
-        .returns(daggerProviderOf(optionalKind.of(typeVariable)))
+        .returns(providerType)
         .addJavadoc(
             "Returns a {@link %T} that returns {@code %L}.",
             XTypeNames.DAGGER_PROVIDER, optionalKind.absentValueExpression())
         .addCode("%L // safe covariant cast\n", XAnnotationSpecs.suppressWarnings(UNCHECKED))
-        .addStatement(
-            "%1T provider = (%1T) %2N",
-            daggerProviderOf(optionalKind.of(typeVariable)),
-            perGeneratedFileCache.absentOptionalProviderFields.computeIfAbsent(
-                optionalKind,
-                kind -> {
-                  XPropertySpec field = absentOptionalProviderField(kind);
-                  topLevelImplementation.addField(ABSENT_OPTIONAL_FIELD, field);
-                  return field;
-                }))
+        .addLocalVar(
+            "provider",
+            providerType,
+            XCodeBlocks.ofUnparenthesizedCast(
+                providerType, XCodeBlock.of("%N", absentProviderField)))
         .addStatement("return provider")
         .build();
   }
@@ -328,8 +333,8 @@ final class OptionalFactories {
             constructorBuilder()
                 .addModifiers(PRIVATE)
                 .addParameter(delegateParameter)
-                .addCode(
-                    "this.%N = %T.checkNotNull(%N);",
+                .addStatement(
+                    "this.%N = %T.checkNotNull(%N)",
                     delegateField,
                     XTypeNames.DAGGER_PRECONDITIONS,
                     delegateParameter.getName()) // SUPPRESS_GET_NAME_CHECK
@@ -367,8 +372,8 @@ final class OptionalFactories {
       case PROVIDER:
         return getMethodBuilder
             .returns(spec.optionalType())
-            .addCode(
-                "return %L;",
+            .addStatement(
+                "return %L",
                 spec.optionalKind()
                     .presentExpression(
                         FrameworkType.PROVIDER.to(
@@ -383,8 +388,8 @@ final class OptionalFactories {
           case FUTURE: // return a ListenableFuture<Optional<ListenableFuture<T>>>
           case PRODUCER: // return a ListenableFuture<Optional<Producer<T>>>
             return getMethodBuilder
-                .addCode(
-                    "return %T.immediateFuture(%L);",
+                .addStatement(
+                    "return %T.immediateFuture(%L)",
                     XTypeNames.FUTURES,
                     spec.optionalKind()
                         .presentExpression(
@@ -395,8 +400,8 @@ final class OptionalFactories {
 
           case INSTANCE: // return a ListenableFuture<Optional<T>>
             return getMethodBuilder
-                .addCode(
-                    "return %L;",
+                .addStatement(
+                    "return %L",
                     transformFutureToOptional(
                         spec.optionalKind(),
                         spec.typeVariable(),
@@ -405,8 +410,8 @@ final class OptionalFactories {
 
           case PRODUCED: // return a ListenableFuture<Optional<Produced<T>>>
             return getMethodBuilder
-                .addCode(
-                    "return %L;",
+                .addStatement(
+                    "return %L",
                     transformFutureToOptional(
                         spec.optionalKind(),
                         spec.valueType(),

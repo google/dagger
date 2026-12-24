@@ -202,9 +202,9 @@ public final class ComponentRequestRepresentations {
     if (isVoid(componentMethod.methodElement().getReturnType())) {
       return XCodeBlocks.isEmpty(expression.codeBlock())
           ? expression.codeBlock()
-          : XCodeBlock.of("%L;", expression.codeBlock());
+          : XCodeBlocks.ofStatement("%L", expression.codeBlock());
     }
-    return XCodeBlock.of("return %L;", expression.codeBlock());
+    return XCodeBlocks.ofStatement("return %L", expression.codeBlock());
   }
 
   private XExpression getComponentMethodExpression(ComponentMethodDescriptor componentMethod) {

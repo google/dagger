@@ -62,6 +62,25 @@ public final class FrameworkField {
   }
 
   /**
+   * Returns the type argument to use when instantiating a generic framework type (such as {@code
+   * DelegateFactory}, {@code DelegateProducer}, or {@code SwitchingProviderImpl}) for {@code
+   * binding}.
+   *
+   * <p>When the component framework field uses a wildcard or raw type (for example, {@code
+   * Provider<*>} or {@code Producer<*>} in Kotlin), returns nullable {@link XTypeName#ANY_OBJECT}
+   * ({@code Any?} in Kotlin) so that Kotlin constructor calls do not depend on inferring a type
+   * argument from a star projection. Otherwise returns the binding's framework field type argument.
+   */
+  public static XTypeName typeArgument(
+      ContributionBinding binding, CompilerOptions compilerOptions) {
+    Optional<XType> type = bindingType(binding);
+    if (type.isEmpty() || useWildcardType(binding.contributedType())) {
+      return XTypeName.ANY_OBJECT.copy(/* nullable= */ true);
+    }
+    return asNullableTypeName(type.get().asTypeName(), binding.nullability(), compilerOptions);
+  }
+
+  /**
    * Creates a framework field.
    *
    * @param fieldName the base name of the field. The name of the raw type of the field will be

@@ -2030,6 +2030,85 @@ public final class InjectConstructorFactoryGeneratorTest {
             });
   }
 
+  @Test
+  public void starProjectedPublicApiTypes() {
+    Source publicBound =
+        CompilerTests.javaSource(
+            "test.PublicBound", "package test;", "", "public interface PublicBound {}");
+    Source pkgPrivateBound =
+        CompilerTests.javaSource(
+            "test.PkgPrivateBound", "package test;", "", "interface PkgPrivateBound {}");
+    Source publicBounded =
+        CompilerTests.javaSource(
+            "test.PublicBounded",
+            "package test;",
+            "",
+            "import javax.inject.Inject;",
+            "",
+            "public class PublicBounded<T extends PublicBound> {",
+            "  @Inject PublicBounded(T t) {}",
+            "}");
+    Source recursiveNode =
+        CompilerTests.javaSource(
+            "test.RecursiveNode",
+            "package test;",
+            "",
+            "import javax.inject.Inject;",
+            "",
+            "public class RecursiveNode<T extends RecursiveNode<T>> {",
+            "  @Inject RecursiveNode() {}",
+            "}");
+    Source pkgPrivateBounded =
+        CompilerTests.javaSource(
+            "test.PkgPrivateBounded",
+            "package test;",
+            "",
+            "import javax.inject.Inject;",
+            "",
+            "public class PkgPrivateBounded<T extends PkgPrivateBound> {",
+            "  @Inject PkgPrivateBounded() {}",
+            "}");
+    Source outer =
+        CompilerTests.javaSource(
+            "test.Outer",
+            "package test;",
+            "",
+            "public class Outer<T> {",
+            "  public class Inner {}",
+            "}");
+    Source consumer =
+        CompilerTests.javaSource(
+            "test.Consumer",
+            "package test;",
+            "",
+            "import java.util.List;",
+            "import javax.inject.Inject;",
+            "",
+            "public class Consumer {",
+            "  @Inject Consumer(",
+            "      Outer<String>.Inner inner,",
+            "      List<String> list,",
+            "      PublicBounded<PublicBound> bounded,",
+            "      RecursiveNode<?> node,",
+            "      PkgPrivateBounded<?> pkgBounded) {}",
+            "}");
+    daggerCompiler(
+            publicBound,
+            pkgPrivateBound,
+            publicBounded,
+            recursiveNode,
+            pkgPrivateBounded,
+            outer,
+            consumer)
+        .compile(subject -> {
+          subject.hasErrorCount(0);
+          assertSourceMatchesGolden(subject, "test/PublicBounded_Factory");
+          assertSourceMatchesGolden(subject, "test/RecursiveNode_Factory");
+          assertSourceMatchesGolden(subject, "test/PkgPrivateBounded_Factory");
+          assertSourceMatchesGolden(subject, "test/Consumer_Factory");
+        });
+  }
+
   private void assertSourceMatchesGolden(CompilationResultSubject subject, String goldenName) {
     Source source = goldenFileRule.goldenSource(goldenName);
     subject.generatedSource(source);

@@ -1,0 +1,73 @@
+package test
+
+import dagger.`internal`.DaggerGenerated
+import dagger.`internal`.Factory
+import dagger.`internal`.Provider
+import dagger.`internal`.QualifierMetadata
+import dagger.`internal`.ScopeMetadata
+import javax.`annotation`.processing.Generated
+import kotlin.Any
+import kotlin.String
+import kotlin.Suppress
+import kotlin.collections.MutableList
+import kotlin.jvm.JvmStatic
+
+@ScopeMetadata
+@QualifierMetadata
+@DaggerGenerated
+@Generated(
+  value = ["dagger.internal.codegen.ComponentProcessor"],
+  comments = "https://dagger.dev",
+)
+@Suppress(names = [
+    "UNCHECKED_CAST",
+    "USELESS_CAST",
+    "DEPRECATION"
+])
+public class Consumer_Factory : Factory<Consumer> {
+  private val innerProvider: Provider<Outer<String?>.Inner?>
+
+  private val listProvider: Provider<MutableList<String?>?>
+
+  private val boundedProvider: Provider<PublicBounded<PublicBound?>?>
+
+  private val nodeProvider: Provider<RecursiveNode<*>?>
+
+  private val pkgBoundedProvider: Provider<PkgPrivateBounded<*>?>
+
+  private constructor(
+    innerProvider: Provider<Outer<String?>.Inner?>,
+    listProvider: Provider<MutableList<String?>?>,
+    boundedProvider: Provider<PublicBounded<PublicBound?>?>,
+    nodeProvider: Provider<RecursiveNode<*>?>,
+    pkgBoundedProvider: Provider<PkgPrivateBounded<*>?>,
+  ) {
+    this.innerProvider = innerProvider
+    this.listProvider = listProvider
+    this.boundedProvider = boundedProvider
+    this.nodeProvider = nodeProvider
+    this.pkgBoundedProvider = pkgBoundedProvider
+  }
+
+  public override fun `get`(): Consumer = newInstance(innerProvider.get(), listProvider.get(), boundedProvider.get(), nodeProvider.get(), pkgBoundedProvider.get())
+
+  public companion object {
+    @JvmStatic
+    public fun create(
+      innerProvider: Provider<*>,
+      listProvider: Provider<*>,
+      boundedProvider: Provider<*>,
+      nodeProvider: Provider<*>,
+      pkgBoundedProvider: Provider<*>,
+    ): Consumer_Factory = Consumer_Factory((innerProvider) as Provider<Outer<String?>.Inner?>, (listProvider) as Provider<MutableList<String?>?>, (boundedProvider) as Provider<PublicBounded<PublicBound?>?>, (nodeProvider) as Provider<RecursiveNode<*>?>, (pkgBoundedProvider) as Provider<PkgPrivateBounded<*>?>)
+
+    @JvmStatic
+    public fun newInstance(
+      `inner`: Any?,
+      list: Any?,
+      bounded: Any?,
+      node: Any?,
+      pkgBounded: Any?,
+    ): Consumer = Consumer((`inner`) as Outer<String?>.Inner?, (list) as MutableList<String?>?, (bounded) as PublicBounded<PublicBound?>?, (node) as RecursiveNode<*>?, (pkgBounded) as PkgPrivateBounded<*>?)
+  }
+}

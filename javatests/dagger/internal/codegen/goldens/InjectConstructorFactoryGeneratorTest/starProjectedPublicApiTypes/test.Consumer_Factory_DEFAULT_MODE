@@ -1,0 +1,63 @@
+package test;
+
+import dagger.internal.DaggerGenerated;
+import dagger.internal.Factory;
+import dagger.internal.Provider;
+import dagger.internal.QualifierMetadata;
+import dagger.internal.ScopeMetadata;
+import java.util.List;
+import javax.annotation.processing.Generated;
+
+@ScopeMetadata
+@QualifierMetadata
+@DaggerGenerated
+@Generated(
+    value = "dagger.internal.codegen.ComponentProcessor",
+    comments = "https://dagger.dev"
+)
+@SuppressWarnings({
+    "unchecked",
+    "rawtypes",
+    "KotlinInternal",
+    "KotlinInternalInJava",
+    "cast",
+    "deprecation",
+    "nullness:initialization.field.uninitialized"
+})
+public final class Consumer_Factory implements Factory<Consumer> {
+  private final Provider<Outer<String>.Inner> innerProvider;
+
+  private final Provider<List<String>> listProvider;
+
+  private final Provider<PublicBounded<PublicBound>> boundedProvider;
+
+  private final Provider<RecursiveNode<?>> nodeProvider;
+
+  private final Provider<PkgPrivateBounded<?>> pkgBoundedProvider;
+
+  private Consumer_Factory(Provider<Outer<String>.Inner> innerProvider,
+      Provider<List<String>> listProvider, Provider<PublicBounded<PublicBound>> boundedProvider,
+      Provider<RecursiveNode<?>> nodeProvider, Provider<PkgPrivateBounded<?>> pkgBoundedProvider) {
+    this.innerProvider = innerProvider;
+    this.listProvider = listProvider;
+    this.boundedProvider = boundedProvider;
+    this.nodeProvider = nodeProvider;
+    this.pkgBoundedProvider = pkgBoundedProvider;
+  }
+
+  @Override
+  public Consumer get() {
+    return newInstance(innerProvider.get(), listProvider.get(), boundedProvider.get(), nodeProvider.get(), pkgBoundedProvider.get());
+  }
+
+  public static Consumer_Factory create(Provider<Outer<String>.Inner> innerProvider,
+      Provider<List<String>> listProvider, Provider<PublicBounded<PublicBound>> boundedProvider,
+      Provider<RecursiveNode<?>> nodeProvider, Provider<PkgPrivateBounded<?>> pkgBoundedProvider) {
+    return new Consumer_Factory(innerProvider, listProvider, boundedProvider, nodeProvider, pkgBoundedProvider);
+  }
+
+  public static Consumer newInstance(Outer<String>.Inner inner, List<String> list,
+      PublicBounded<PublicBound> bounded, RecursiveNode<?> node, PkgPrivateBounded<?> pkgBounded) {
+    return new Consumer(inner, list, bounded, node, pkgBounded);
+  }
+}

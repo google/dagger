@@ -1,0 +1,44 @@
+package test;
+
+import dagger.internal.DaggerGenerated;
+import dagger.internal.Factory;
+import dagger.internal.QualifierMetadata;
+import dagger.internal.ScopeMetadata;
+import javax.annotation.processing.Generated;
+
+@ScopeMetadata
+@QualifierMetadata
+@DaggerGenerated
+@Generated(
+    value = "dagger.internal.codegen.ComponentProcessor",
+    comments = "https://dagger.dev"
+)
+@SuppressWarnings({
+    "unchecked",
+    "rawtypes",
+    "KotlinInternal",
+    "KotlinInternalInJava",
+    "cast",
+    "deprecation",
+    "nullness:initialization.field.uninitialized"
+})
+public final class PkgPrivateBounded_Factory<T extends PkgPrivateBound> implements Factory<PkgPrivateBounded<T>> {
+  @Override
+  public PkgPrivateBounded<T> get() {
+    return newInstance();
+  }
+
+  @SuppressWarnings("unchecked")
+  public static <T extends PkgPrivateBound> PkgPrivateBounded_Factory<T> create() {
+    return InstanceHolder.INSTANCE;
+  }
+
+  public static <T extends PkgPrivateBound> PkgPrivateBounded<T> newInstance() {
+    return new PkgPrivateBounded<T>();
+  }
+
+  private static final class InstanceHolder {
+    @SuppressWarnings("rawtypes")
+    static final PkgPrivateBounded_Factory INSTANCE = new PkgPrivateBounded_Factory();
+  }
+}

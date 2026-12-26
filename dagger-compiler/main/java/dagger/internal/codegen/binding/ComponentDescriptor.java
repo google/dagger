@@ -562,15 +562,20 @@ public abstract class ComponentDescriptor {
       Optional<ComponentAnnotation> annotation =
           rootComponentAnnotation(typeElement, superficialValidation);
       checkArgument(annotation.isPresent(), "%s must have a component annotation", typeElement);
-      return create(typeElement, annotation.get());
+      return create(ComponentAncestry.of(typeElement), annotation.get());
     }
 
     /** Returns a descriptor for a subcomponent type. */
     public ComponentDescriptor subcomponentDescriptor(XTypeElement typeElement) {
+      return subcomponentDescriptor(ComponentAncestry.of(typeElement));
+    }
+
+    private ComponentDescriptor subcomponentDescriptor(ComponentAncestry ancestry) {
+      XTypeElement typeElement = ancestry.component();
       Optional<ComponentAnnotation> annotation =
           subcomponentAnnotation(typeElement, superficialValidation);
       checkArgument(annotation.isPresent(), "%s must have a subcomponent annotation", typeElement);
-      return create(typeElement, annotation.get());
+      return create(ancestry, annotation.get());
     }
 
     /**
@@ -580,17 +585,20 @@ public abstract class ComponentDescriptor {
     public ComponentDescriptor moduleComponentDescriptor(XTypeElement typeElement) {
       Optional<ModuleAnnotation> annotation = moduleAnnotation(typeElement, superficialValidation);
       checkArgument(annotation.isPresent(), "%s must have a module annotation", typeElement);
-      return create(typeElement, ComponentAnnotation.fromModuleAnnotation(annotation.get()));
+      return create(
+          ComponentAncestry.of(typeElement),
+          ComponentAnnotation.fromModuleAnnotation(annotation.get()));
     }
 
     private ComponentDescriptor create(
-        XTypeElement typeElement, ComponentAnnotation componentAnnotation) {
+        ComponentAncestry ancestry, ComponentAnnotation componentAnnotation) {
       return reentrantComputeIfAbsent(
-          cache, typeElement, unused -> createUncached(typeElement, componentAnnotation));
+          cache, ancestry.component(), unused -> createUncached(ancestry, componentAnnotation));
     }
 
     private ComponentDescriptor createUncached(
-        XTypeElement typeElement, ComponentAnnotation componentAnnotation) {
+        ComponentAncestry ancestry, ComponentAnnotation componentAnnotation) {
+      XTypeElement typeElement = ancestry.component();
       ImmutableSet<ComponentRequirement> componentDependencies =
           componentAnnotation.dependencyTypes().stream()
               .map(ComponentRequirement::forDependency)
@@ -615,7 +623,7 @@ public abstract class ComponentDescriptor {
       if (componentAnnotation.isRealComponent()) {
         for (XMethodElement componentMethod : getAllUnimplementedMethods(typeElement)) {
           ComponentMethodDescriptor componentMethodDescriptor =
-              getDescriptorForComponentMethod(componentAnnotation, typeElement, componentMethod);
+              getDescriptorForComponentMethod(componentAnnotation, ancestry, componentMethod);
           componentMethodsBuilder.add(componentMethodDescriptor);
           componentMethodDescriptor
               .subcomponent()
@@ -653,7 +661,10 @@ public abstract class ComponentDescriptor {
       ImmutableSet<ComponentDescriptor> subcomponentsFromModules =
         transitiveModules.stream()
             .flatMap(transitiveModule -> transitiveModule.subcomponentDeclarations().stream())
-            .map(SubcomponentDeclaration::subcomponentType)
+            .map(
+                declaration ->
+                    ancestry.subcomponent(
+                        declaration.subcomponentType(), declaration.contributingModule().get()))
             .map(this::subcomponentDescriptor)
             .collect(toImmutableSet());
 
@@ -675,12 +686,13 @@ public abstract class ComponentDescriptor {
 
     private ComponentMethodDescriptor getDescriptorForComponentMethod(
         ComponentAnnotation componentAnnotation,
-        XTypeElement componentElement,
+        ComponentAncestry ancestry,
         XMethodElement componentMethod) {
       ComponentMethodDescriptor.Builder descriptor =
           ComponentMethodDescriptor.builder(componentMethod);
 
-      XMethodType resolvedComponentMethod = componentMethod.asMemberOf(componentElement.getType());
+      XMethodType resolvedComponentMethod =
+          componentMethod.asMemberOf(ancestry.component().getType());
       XType returnType = resolvedComponentMethod.getReturnType();
       if (isDeclared(returnType)
               && !injectionAnnotations.getQualifier(componentMethod).isPresent()) {
@@ -688,11 +700,16 @@ public abstract class ComponentDescriptor {
         if (hasAnyAnnotation(returnTypeElement, subcomponentAnnotations())) {
           // It's a subcomponent factory method. There is no dependency request, and there could be
           // any number of parameters. Just return the descriptor.
-          return descriptor.subcomponent(subcomponentDescriptor(returnTypeElement)).build();
+          return descriptor
+              .subcomponent(
+                  subcomponentDescriptor(ancestry.subcomponent(returnTypeElement, componentMethod)))
+              .build();
         }
         if (isSubcomponentCreator(returnTypeElement)) {
           descriptor.subcomponent(
-              subcomponentDescriptor(returnTypeElement.getEnclosingTypeElement()));
+              subcomponentDescriptor(
+                  ancestry.subcomponent(
+                      returnTypeElement.getEnclosingTypeElement(), componentMethod)));
         }
       }
 

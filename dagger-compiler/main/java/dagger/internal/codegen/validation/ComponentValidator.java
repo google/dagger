@@ -67,6 +67,7 @@ import dagger.internal.codegen.base.ComponentKind;
 import dagger.internal.codegen.base.DaggerSuperficialValidation;
 import dagger.internal.codegen.base.ModuleKind;
 import dagger.internal.codegen.base.ValidationReport;
+import dagger.internal.codegen.binding.ComponentAncestry;
 import dagger.internal.codegen.binding.DependencyRequestFactory;
 import dagger.internal.codegen.binding.ErrorMessages;
 import dagger.internal.codegen.binding.MethodSignatureFormatter;
@@ -127,14 +128,20 @@ public final class ComponentValidator implements ClearableCache {
 
   /** Validates the given component. */
   public ValidationReport validate(XTypeElement component) {
-    return reentrantComputeIfAbsent(reports, component, this::validateUncached);
+    return validate(ComponentAncestry.of(component));
   }
 
-  private ValidationReport validateUncached(XTypeElement component) {
-    return new ElementValidator(component).validateElement();
+  private ValidationReport validate(ComponentAncestry ancestry) {
+    return reentrantComputeIfAbsent(
+        reports, ancestry.component(), unused -> validateUncached(ancestry));
+  }
+
+  private ValidationReport validateUncached(ComponentAncestry ancestry) {
+    return new ElementValidator(ancestry).validateElement();
   }
 
   private class ElementValidator {
+    private final ComponentAncestry ancestry;
     private final XTypeElement component;
     private final ValidationReport.Builder report;
     private final ImmutableSet<ComponentKind> componentKinds;
@@ -143,8 +150,9 @@ public final class ComponentValidator implements ClearableCache {
     private final SetMultimap<XTypeElement, XMethodElement> referencedSubcomponents =
         LinkedHashMultimap.create();
 
-    ElementValidator(XTypeElement component) {
-      this.component = component;
+    ElementValidator(ComponentAncestry ancestry) {
+      this.ancestry = ancestry;
+      this.component = ancestry.component();
       this.report = ValidationReport.about(component);
       this.componentKinds = ComponentKind.getComponentKinds(component);
     }
@@ -532,8 +540,11 @@ public final class ComponentValidator implements ClearableCache {
     private void validateSubcomponents() {
       // Make sure we validate any subcomponents we're referencing.
       referencedSubcomponents
-          .keySet()
-          .forEach(subcomponent -> report.addSubreport(validate(subcomponent)));
+          .asMap()
+          .forEach(
+              (subcomponent, methods) ->
+                  report.addSubreport(
+                      validate(ancestry.subcomponent(subcomponent, methods.iterator().next()))));
     }
 
     private ImmutableSet<Key> distinctKeys(Set<XMethodElement> methods) {

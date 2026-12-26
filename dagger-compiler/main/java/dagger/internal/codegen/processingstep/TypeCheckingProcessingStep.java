@@ -33,6 +33,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.ImmutableSetMultimap;
 import com.google.common.collect.Maps;
 import dagger.internal.codegen.base.DaggerSuperficialValidation.ValidationException;
+import dagger.internal.codegen.binding.ComponentAncestry.SubcomponentCycleException;
 import dagger.internal.codegen.binding.MonitoringModules;
 import dagger.internal.codegen.compileroption.CompilerOptions;
 import dagger.internal.codegen.xprocessing.XElements;
@@ -107,6 +108,8 @@ abstract class TypeCheckingProcessingStep<E extends XElement> implements XProces
                 deferredElements.add(element);
                 cacheErrorMessage(knownErrorTypeErrorMessage(element, e), e);
               } catch (ValidationException.JavaKeywordErrorType e) {
+                e.getReport().printMessagesTo(messager);
+              } catch (SubcomponentCycleException e) {
                 e.getReport().printMessagesTo(messager);
               } catch (ValidationException.UnknownErrorType e) {
                 deferredElements.add(element);

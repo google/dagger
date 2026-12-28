@@ -21,7 +21,6 @@ import androidx.room3.compiler.processing.XProcessingStep;
 import androidx.room3.compiler.processing.javac.JavacBasicAnnotationProcessor;
 import com.google.auto.service.AutoService;
 import com.google.common.collect.ImmutableList;
-import dagger.internal.codegen.xprocessing.XTypeNameInitializer;
 import javax.annotation.processing.Processor;
 import javax.lang.model.SourceVersion;
 
@@ -40,10 +39,6 @@ import javax.lang.model.SourceVersion;
  */
 @AutoService(Processor.class)
 public final class ProguardProcessor extends JavacBasicAnnotationProcessor {
-  static {
-    XTypeNameInitializer.ensureInitialized();
-  }
-
   private XProcessingEnv env;
 
   @Override

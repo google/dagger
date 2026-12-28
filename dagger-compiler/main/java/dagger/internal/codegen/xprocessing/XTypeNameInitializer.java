@@ -29,7 +29,8 @@ public final class XTypeNameInitializer {
    * creates {@link XClassName}s. If one thread initializes {@link XTypeName} while another
    * initializes {@link XClassName}, each waits for the other's class initialization lock forever.
    * Build tools can run processors for several modules in parallel in a shared class loader, so
-   * every processor must call this from its static initializer, before it uses either class.
+   * Dagger's published processors call this from their static initializers, before they use either
+   * class.
    */
   public static void ensureInitialized() {
     try {

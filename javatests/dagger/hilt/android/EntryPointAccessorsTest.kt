@@ -18,9 +18,9 @@ package dagger.hilt.android
 
 import android.content.Context
 import android.os.Build
+import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
-import android.view.View
 import androidx.test.core.app.ApplicationProvider.getApplicationContext
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth

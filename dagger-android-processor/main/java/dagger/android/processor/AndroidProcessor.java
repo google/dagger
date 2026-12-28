@@ -23,6 +23,7 @@ import androidx.room3.compiler.processing.XProcessingStep;
 import androidx.room3.compiler.processing.javac.JavacBasicAnnotationProcessor;
 import com.google.auto.service.AutoService;
 import com.google.common.collect.ImmutableSet;
+import dagger.internal.codegen.xprocessing.XTypeNameInitializer;
 import javax.annotation.processing.Processor;
 import javax.lang.model.SourceVersion;
 import net.ltgt.gradle.incap.IncrementalAnnotationProcessor;
@@ -44,6 +45,10 @@ import net.ltgt.gradle.incap.IncrementalAnnotationProcessor;
 @IncrementalAnnotationProcessor(ISOLATING)
 @AutoService(Processor.class)
 public final class AndroidProcessor extends JavacBasicAnnotationProcessor {
+  static {
+    XTypeNameInitializer.ensureInitialized();
+  }
+
   private final DelegateAndroidProcessor delegate = new DelegateAndroidProcessor();
 
   @Override

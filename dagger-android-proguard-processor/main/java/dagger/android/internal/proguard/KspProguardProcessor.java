@@ -25,6 +25,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.devtools.ksp.processing.SymbolProcessor;
 import com.google.devtools.ksp.processing.SymbolProcessorEnvironment;
 import com.google.devtools.ksp.processing.SymbolProcessorProvider;
+import dagger.internal.codegen.xprocessing.XTypeNameInitializer;
 
 /**
  * An annotation processor to generate dagger-android's specific proguard needs. This is only
@@ -40,6 +41,10 @@ import com.google.devtools.ksp.processing.SymbolProcessorProvider;
  * </code></pre>
  */
 public final class KspProguardProcessor extends KspBasicAnnotationProcessor {
+  static {
+    XTypeNameInitializer.ensureInitialized();
+  }
+
   private static final XProcessingEnvConfig PROCESSING_ENV_CONFIG =
       new XProcessingEnvConfig.Builder().build();
   private XProcessingEnv env;

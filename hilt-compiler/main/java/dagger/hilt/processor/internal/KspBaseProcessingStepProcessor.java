@@ -22,9 +22,14 @@ import androidx.room3.compiler.processing.XRoundEnv;
 import androidx.room3.compiler.processing.ksp.KspBasicAnnotationProcessor;
 import com.google.common.collect.ImmutableList;
 import com.google.devtools.ksp.processing.SymbolProcessorEnvironment;
+import dagger.internal.codegen.xprocessing.XTypeNameInitializer;
 
 /** A KspBasicAnnotationProcessor that contains BaseProcessingSteps. */
 public abstract class KspBaseProcessingStepProcessor extends KspBasicAnnotationProcessor {
+  static {
+    XTypeNameInitializer.ensureInitialized();
+  }
+
   private ImmutableList<BaseProcessingStep> processingSteps;
 
   public KspBaseProcessingStepProcessor(SymbolProcessorEnvironment symbolProcessorEnvironment) {

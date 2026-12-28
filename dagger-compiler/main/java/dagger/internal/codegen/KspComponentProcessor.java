@@ -26,6 +26,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.devtools.ksp.processing.SymbolProcessor;
 import com.google.devtools.ksp.processing.SymbolProcessorEnvironment;
 import com.google.devtools.ksp.processing.SymbolProcessorProvider;
+import dagger.internal.codegen.xprocessing.XTypeNameInitializer;
 import dagger.spi.model.BindingGraphPlugin;
 import java.util.Arrays;
 import java.util.Optional;
@@ -34,6 +35,10 @@ import java.util.Optional;
  * The KSP processor responsible for generating the classes that drive the Dagger implementation.
  */
 public final class KspComponentProcessor extends KspBasicAnnotationProcessor {
+  static {
+    XTypeNameInitializer.ensureInitialized();
+  }
+
   private final DelegateComponentProcessor delegate = new DelegateComponentProcessor();
   private final Optional<ImmutableSet<BindingGraphPlugin>> testingPlugins;
 

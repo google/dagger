@@ -26,6 +26,7 @@ import com.google.auto.service.AutoService;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableSet;
 import dagger.internal.codegen.compileroption.ProcessingEnvironmentCompilerOptions;
+import dagger.internal.codegen.xprocessing.XTypeNameInitializer;
 import dagger.spi.model.BindingGraphPlugin;
 import java.util.Arrays;
 import java.util.Optional;
@@ -40,6 +41,10 @@ import net.ltgt.gradle.incap.IncrementalAnnotationProcessor;
 @IncrementalAnnotationProcessor(ISOLATING)
 @AutoService(Processor.class)
 public final class ComponentProcessor extends JavacBasicAnnotationProcessor {
+  static {
+    XTypeNameInitializer.ensureInitialized();
+  }
+
   /**
    * Creates a component processor that uses given {@link BindingGraphPlugin}s instead of loading
    * them from a {@link java.util.ServiceLoader}.

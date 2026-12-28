@@ -23,9 +23,14 @@ import com.google.auto.service.AutoService;
 import com.google.devtools.ksp.processing.SymbolProcessor;
 import com.google.devtools.ksp.processing.SymbolProcessorEnvironment;
 import com.google.devtools.ksp.processing.SymbolProcessorProvider;
+import dagger.internal.codegen.xprocessing.XTypeNameInitializer;
 
 /** Ksp Processor for verifying usage of {@code dagger.android} code. */
 final class KspAndroidProcessor extends KspBasicAnnotationProcessor {
+  static {
+    XTypeNameInitializer.ensureInitialized();
+  }
+
   private final DelegateAndroidProcessor delegate = new DelegateAndroidProcessor();
 
   private KspAndroidProcessor(SymbolProcessorEnvironment symbolProcessorEnvironment) {

@@ -22,11 +22,16 @@ import androidx.room3.compiler.processing.XRoundEnv;
 import androidx.room3.compiler.processing.javac.JavacBasicAnnotationProcessor;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
+import dagger.internal.codegen.xprocessing.XTypeNameInitializer;
 import java.util.Set;
 import javax.lang.model.SourceVersion;
 
 /** A JavacBasicAnnotationProcessor that contains BaseProcessingSteps. */
 public abstract class JavacBaseProcessingStepProcessor extends JavacBasicAnnotationProcessor {
+  static {
+    XTypeNameInitializer.ensureInitialized();
+  }
+
   private ImmutableList<BaseProcessingStep> processingSteps;
 
   public JavacBaseProcessingStepProcessor() {

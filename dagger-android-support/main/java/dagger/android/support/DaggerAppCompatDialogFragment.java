@@ -17,8 +17,8 @@
 package dagger.android.support;
 
 import android.content.Context;
-import androidx.fragment.app.Fragment;
 import androidx.appcompat.app.AppCompatDialogFragment;
+import androidx.fragment.app.Fragment;
 import dagger.android.AndroidInjector;
 import dagger.android.DispatchingAndroidInjector;
 import dagger.android.HasAndroidInjector;

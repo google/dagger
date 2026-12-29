@@ -51,8 +51,12 @@ public final class RetainedLifecycleImpl
   public void dispatchOnCleared() {
     ThreadUtil.ensureMainThread();
     onClearedDispatched = true;
-    for (RetainedLifecycle.OnClearedListener listener : listeners) {
-      listener.onCleared();
+    try {
+      for (RetainedLifecycle.OnClearedListener listener : listeners) {
+        listener.onCleared();
+      }
+    } finally {
+      listeners.clear();
     }
   }
 

@@ -27,6 +27,7 @@ final class DaggerTestComponent {
     return new Builder();
   }
 
+  @DaggerGenerated
   private static final class Builder implements TestComponent.Builder {
     private Integer i;
 
@@ -52,6 +53,7 @@ final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements TestComponent {
     private final Integer i;
 

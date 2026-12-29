@@ -330,7 +330,11 @@ public final class XTypeSpecs {
     /** Adds the given nested type to the type. */
     @CanIgnoreReturnValue
     public Builder addType(XTypeSpec type) {
-      types.add(type);
+      // Class-file tools see each nested type separately from its annotated enclosing type.
+      types.add(
+          XTypeSpecs.toBuilder(type)
+              .addAnnotation(XAnnotationSpec.of(XTypeNames.DAGGER_GENERATED))
+              .build());
       return this;
     }
 
@@ -463,7 +467,10 @@ public final class XTypeSpecs {
         // whereas for non-object classes we need to create a companion object and add the "static"
         // functions/properties to the companion object instead.
         XTypeSpec.Builder kotlinObjectBuilder =
-            kind == Kind.OBJECT ? builder : XTypeSpec.companionObjectBuilder();
+            kind == Kind.OBJECT
+                ? builder
+                : XTypeSpec.companionObjectBuilder()
+                    .addAnnotation(XAnnotationSpec.of(XTypeNames.DAGGER_GENERATED));
         for (XFunSpec staticFunction : staticFunctions) {
           toJavaPoet(builder).addMethod(toJavaPoet(staticFunction));
           XFunSpec.Builder staticFunctionBuilder = staticFunction.toBuilder();

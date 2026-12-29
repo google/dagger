@@ -36,6 +36,7 @@ public final class Bar_Factory implements Factory<Bar> {
     return new Bar();
   }
 
+  @DaggerGenerated
   private static final class InstanceHolder {
     static final Bar_Factory INSTANCE = new Bar_Factory();
   }

@@ -29,6 +29,7 @@ final class DaggerMyComponent {
     return null;
   }
 
+  @DaggerGenerated
   static final class Builder {
     private Builder() {
     }

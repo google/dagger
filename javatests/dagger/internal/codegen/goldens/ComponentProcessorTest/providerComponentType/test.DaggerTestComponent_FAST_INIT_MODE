@@ -31,6 +31,7 @@ public final class DaggerTestComponent {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   public static final class Builder {
     private Builder() {
     }
@@ -40,6 +41,7 @@ public final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements TestComponent {
     private final ComponentImpl componentImpl = this;
 
@@ -61,6 +63,7 @@ public final class DaggerTestComponent {
       return new SomeEntryPoint(fooProvider.get(), fooProvider);
     }
 
+    @DaggerGenerated
     private static final class SwitchingProviderImpl<T> implements SwitchingProvider<T>, Provider<T> {
       private final ComponentImpl componentImpl;
 

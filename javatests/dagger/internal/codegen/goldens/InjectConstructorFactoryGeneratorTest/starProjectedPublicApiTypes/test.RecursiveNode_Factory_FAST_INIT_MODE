@@ -37,6 +37,7 @@ public final class RecursiveNode_Factory<T extends RecursiveNode<T>> implements 
     return new RecursiveNode<T>();
   }
 
+  @DaggerGenerated
   private static final class InstanceHolder {
     @SuppressWarnings("rawtypes")
     static final RecursiveNode_Factory INSTANCE = new RecursiveNode_Factory();

@@ -27,6 +27,7 @@ final class DaggerParentComponent {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   static final class Builder {
     private Builder() {
     }
@@ -36,6 +37,7 @@ final class DaggerParentComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class tdmltmt_SubImpl implements test.deep.many.levels.that.match.test.Sub {
     private final ComponentImpl componentImpl;
 
@@ -51,6 +53,7 @@ final class DaggerParentComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class $_SubImpl implements Sub {
     private final ComponentImpl componentImpl;
 
@@ -68,6 +71,7 @@ final class DaggerParentComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements ParentComponent {
     private final ComponentImpl componentImpl = this;
 

@@ -51,6 +51,7 @@ final class DaggerTestComponent {
   /**
    * A {@code Provider<Optional<T>>} that uses a delegate {@code Provider<T>}.
    */
+  @DaggerGenerated
   private static final class PresentJdkOptionalInstanceProvider<T> implements Provider<Optional<T>> {
     private final Provider<T> delegate;
 
@@ -68,6 +69,7 @@ final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   static final class Builder {
     private Builder() {
     }
@@ -77,6 +79,7 @@ final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements TestComponent {
     private final ComponentImpl componentImpl = this;
 

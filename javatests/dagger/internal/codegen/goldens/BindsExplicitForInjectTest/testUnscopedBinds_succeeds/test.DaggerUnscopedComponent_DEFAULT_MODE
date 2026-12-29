@@ -29,6 +29,7 @@ final class DaggerUnscopedComponent {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   static final class Builder {
     private Builder() {
     }
@@ -38,6 +39,7 @@ final class DaggerUnscopedComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements UnscopedComponent {
     private final ComponentImpl componentImpl = this;
 

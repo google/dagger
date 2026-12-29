@@ -33,6 +33,7 @@ final class DaggerTestComponent {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   static final class Builder {
     private Builder() {
     }
@@ -42,6 +43,7 @@ final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements TestComponent {
     ComponentImplShard componentImplShard;
 
@@ -139,6 +141,7 @@ final class DaggerTestComponent {
       return binding7Provider;
     }
 
+    @DaggerGenerated
     private static final class SwitchingProviderImpl<T> implements SwitchingProvider<T>, Provider<T> {
       private final ComponentImpl componentImpl;
 
@@ -170,6 +173,7 @@ final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImplShard {
     private final ComponentImpl componentImpl;
 
@@ -198,6 +202,7 @@ final class DaggerTestComponent {
       DelegateFactory.setDelegate(binding2Provider, DoubleCheckSwitchingProvider.provider(sharedSwitchingProvider, 0));
     }
 
+    @DaggerGenerated
     private static final class SwitchingProviderImpl<T> implements SwitchingProvider<T>, Provider<T> {
       private final ComponentImpl componentImpl;
 
@@ -235,6 +240,7 @@ final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImplShard2 {
     private final ComponentImpl componentImpl;
 
@@ -253,6 +259,7 @@ final class DaggerTestComponent {
       this.binding1Provider = DoubleCheckSwitchingProvider.provider(sharedSwitchingProvider, 0);
     }
 
+    @DaggerGenerated
     private static final class SwitchingProviderImpl<T> implements SwitchingProvider<T>, Provider<T> {
       private final ComponentImpl componentImpl;
 

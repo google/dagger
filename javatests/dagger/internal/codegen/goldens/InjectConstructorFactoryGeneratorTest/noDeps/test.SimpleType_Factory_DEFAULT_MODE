@@ -36,6 +36,7 @@ public final class SimpleType_Factory implements Factory<SimpleType> {
     return new SimpleType();
   }
 
+  @DaggerGenerated
   private static final class InstanceHolder {
     static final SimpleType_Factory INSTANCE = new SimpleType_Factory();
   }

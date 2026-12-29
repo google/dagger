@@ -37,6 +37,7 @@ public final class GenericClass_Factory<A extends Bar<A>> implements Factory<Gen
     return new GenericClass<A>();
   }
 
+  @DaggerGenerated
   private static final class InstanceHolder {
     @SuppressWarnings("rawtypes")
     static final GenericClass_Factory INSTANCE = new GenericClass_Factory();

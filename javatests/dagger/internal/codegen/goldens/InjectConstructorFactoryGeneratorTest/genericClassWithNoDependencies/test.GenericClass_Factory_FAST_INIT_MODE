@@ -37,6 +37,7 @@ public final class GenericClass_Factory<T> implements Factory<GenericClass<T>> {
     return new GenericClass<T>();
   }
 
+  @DaggerGenerated
   private static final class InstanceHolder {
     @SuppressWarnings("rawtypes")
     static final GenericClass_Factory INSTANCE = new GenericClass_Factory();

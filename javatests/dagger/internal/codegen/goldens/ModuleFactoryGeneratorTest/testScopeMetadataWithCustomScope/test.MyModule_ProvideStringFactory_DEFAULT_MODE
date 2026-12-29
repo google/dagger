@@ -37,6 +37,7 @@ public final class MyModule_ProvideStringFactory implements Factory<String> {
     return Preconditions.checkNotNullFromProvides(MyModule.provideString());
   }
 
+  @DaggerGenerated
   private static final class InstanceHolder {
     static final MyModule_ProvideStringFactory INSTANCE = new MyModule_ProvideStringFactory();
   }

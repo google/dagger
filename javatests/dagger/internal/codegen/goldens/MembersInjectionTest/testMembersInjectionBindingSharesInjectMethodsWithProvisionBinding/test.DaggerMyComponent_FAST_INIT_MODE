@@ -30,6 +30,7 @@ public final class DaggerMyComponent {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   public static final class Builder {
     private Builder() {
     }
@@ -39,6 +40,7 @@ public final class DaggerMyComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements MyComponent {
     private final ComponentImpl componentImpl = this;
 

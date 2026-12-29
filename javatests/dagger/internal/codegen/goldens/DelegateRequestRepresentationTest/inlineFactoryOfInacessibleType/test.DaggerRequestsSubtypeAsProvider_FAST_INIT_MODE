@@ -33,6 +33,7 @@ final class DaggerRequestsSubtypeAsProvider {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   static final class Builder {
     private Builder() {
     }
@@ -42,6 +43,7 @@ final class DaggerRequestsSubtypeAsProvider {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements RequestsSubtypeAsProvider {
     private final ComponentImpl componentImpl = this;
 
@@ -64,6 +66,7 @@ final class DaggerRequestsSubtypeAsProvider {
       return subtypeProvider;
     }
 
+    @DaggerGenerated
     private static final class SwitchingProviderImpl<T> implements SwitchingProvider<T>, Provider<T> {
       private final ComponentImpl componentImpl;
 

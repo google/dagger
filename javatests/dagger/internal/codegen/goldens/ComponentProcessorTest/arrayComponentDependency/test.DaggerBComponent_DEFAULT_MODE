@@ -27,6 +27,7 @@ final class DaggerBComponent {
     return new Builder();
   }
 
+  @DaggerGenerated
   static final class Builder {
     private ArrayComponent arrayComponent;
 
@@ -44,6 +45,7 @@ final class DaggerBComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements BComponent {
     private final ComponentImpl componentImpl = this;
 
@@ -65,6 +67,7 @@ final class DaggerBComponent {
       return new B(stringsProvider);
     }
 
+    @DaggerGenerated
     private static final class StringsProvider implements Provider<String[]> {
       private final ArrayComponent arrayComponent;
 

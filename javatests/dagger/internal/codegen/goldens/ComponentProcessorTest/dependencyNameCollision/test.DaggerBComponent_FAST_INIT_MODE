@@ -30,6 +30,7 @@ final class DaggerBComponent {
     return new Builder();
   }
 
+  @DaggerGenerated
   static final class Builder {
     private AComponent aComponent;
 
@@ -55,6 +56,7 @@ final class DaggerBComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements BComponent {
     private final AComponent aComponent;
 
@@ -85,6 +87,7 @@ final class DaggerBComponent {
       return new B(aProvider, aProvider2);
     }
 
+    @DaggerGenerated
     private static final class SwitchingProviderImpl<T> implements SwitchingProvider<T>, Provider<T> {
       private final ComponentImpl componentImpl;
 

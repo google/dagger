@@ -34,6 +34,7 @@ final class DaggerTestComponent {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   static final class Builder {
     private ParentModule parentModule;
 
@@ -53,6 +54,7 @@ final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class TestSubcomponentImpl implements TestSubcomponent {
     private final ComponentImpl componentImpl;
 
@@ -81,6 +83,7 @@ final class DaggerTestComponent {
       return reliesOnMultibindingProvider;
     }
 
+    @DaggerGenerated
     private static final class SwitchingProviderImpl<T> implements SwitchingProvider<T>, Provider<T> {
       private final ComponentImpl componentImpl;
 
@@ -113,6 +116,7 @@ final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements TestComponent {
     private final ParentModule parentModule;
 
@@ -145,6 +149,7 @@ final class DaggerTestComponent {
       return new TestSubcomponentImpl(componentImpl);
     }
 
+    @DaggerGenerated
     private static final class SwitchingProviderImpl<T> implements SwitchingProvider<T>, Provider<T> {
       private final ComponentImpl componentImpl;
 

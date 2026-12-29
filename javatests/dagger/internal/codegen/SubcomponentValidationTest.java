@@ -16,6 +16,7 @@
 
 package dagger.internal.codegen;
 
+import static dagger.internal.codegen.TestUtils.message;
 import static dagger.internal.codegen.xprocessing.XFunSpecs.constructorBuilder;
 
 import androidx.room3.compiler.codegen.XClassName;
@@ -975,6 +976,245 @@ public class SubcomponentValidationTest {
               subject
                   .generatedSourceFileWithPath("test/DaggerParentComponent.java")
                   .contains("class t_ComponentImpl");
+            });
+  }
+
+  @Test
+  public void subcomponentMustNotCycle_direct() {
+    Source childComponent =
+        CompilerTests.javaSource(
+            "test.ChildComponent",
+            "package test;",
+            "",
+            "import dagger.Subcomponent;",
+            "",
+            "@Subcomponent",
+            "interface ChildComponent {",
+            "  ChildComponent childComponent();",
+            "}");
+    CompilerTests.daggerCompiler(childComponent)
+        .withProcessingOptions(compilerMode.processorOptions())
+        .compile(
+            subject -> {
+              subject.hasErrorCount(1);
+              subject.hasErrorContaining(
+                      message(
+                          "test.ChildComponent contains a cycle in its subcomponents:",
+                          "    test.ChildComponent",
+                          "    test.ChildComponent, declared by"
+                              + " test.ChildComponent.childComponent()"))
+                  .onSource(childComponent)
+                  .onLineContaining("interface ChildComponent");
+            });
+  }
+
+  @Test
+  public void subcomponentMustNotCycle_indirect() {
+    Source component =
+        CompilerTests.javaSource(
+            "test.TestComponent",
+            "package test;",
+            "",
+            "import dagger.Component;",
+            "",
+            "@Component",
+            "interface TestComponent {",
+            "  ChildComponent.Factory childComponentFactory();",
+            "}");
+    Source childComponent =
+        CompilerTests.javaSource(
+            "test.ChildComponent",
+            "package test;",
+            "",
+            "import dagger.Subcomponent;",
+            "",
+            "@Subcomponent",
+            "interface ChildComponent {",
+            "  GrandchildComponent grandchildComponent();",
+            "",
+            "  @Subcomponent.Factory",
+            "  interface Factory {",
+            "    ChildComponent create();",
+            "  }",
+            "}");
+    Source grandchildComponent =
+        CompilerTests.javaSource(
+            "test.GrandchildComponent",
+            "package test;",
+            "",
+            "import dagger.Subcomponent;",
+            "",
+            "@Subcomponent",
+            "interface GrandchildComponent {",
+            "  // This doesn't return the parent. It declares another subcomponent.",
+            "  ChildComponent parent();",
+            "}");
+    CompilerTests.daggerCompiler(component, childComponent, grandchildComponent)
+        .withProcessingOptions(compilerMode.processorOptions())
+        .compile(
+            subject -> {
+              subject.hasErrorCount(3);
+              subject.hasErrorContaining(
+                      message(
+                          "test.TestComponent contains a cycle in its subcomponents:",
+                          "    test.TestComponent",
+                          "    test.ChildComponent, declared by"
+                              + " test.TestComponent.childComponentFactory()",
+                          "    test.GrandchildComponent, declared by"
+                              + " test.ChildComponent.grandchildComponent()",
+                          "    test.ChildComponent, declared by"
+                              + " test.GrandchildComponent.parent()"))
+                  .onSource(component)
+                  .onLineContaining("interface TestComponent");
+              subject.hasErrorContaining(
+                      message(
+                          "test.ChildComponent contains a cycle in its subcomponents:",
+                          "    test.ChildComponent",
+                          "    test.GrandchildComponent, declared by"
+                              + " test.ChildComponent.grandchildComponent()",
+                          "    test.ChildComponent, declared by"
+                              + " test.GrandchildComponent.parent()"))
+                  .onSource(childComponent)
+                  .onLineContaining("interface ChildComponent");
+              subject.hasErrorContaining(
+                      message(
+                          "test.GrandchildComponent contains a cycle in its subcomponents:",
+                          "    test.GrandchildComponent",
+                          "    test.ChildComponent, declared by"
+                              + " test.GrandchildComponent.parent()",
+                          "    test.GrandchildComponent, declared by"
+                              + " test.ChildComponent.grandchildComponent()"))
+                  .onSource(grandchildComponent)
+                  .onLineContaining("interface GrandchildComponent");
+            });
+  }
+
+  @Test
+  public void subcomponentMustNotCycle_inheritedFactoryMethod() {
+    Source parentComponent =
+        CompilerTests.javaSource(
+            "test.ParentComponent",
+            "package test;",
+            "",
+            "import dagger.Component;",
+            "",
+            "@Component",
+            "interface ParentComponent {",
+            "  ChildComponent childComponent();",
+            "}");
+    Source childComponent =
+        CompilerTests.javaSource(
+            "test.ChildComponent",
+            "package test;",
+            "",
+            "import dagger.Subcomponent;",
+            "",
+            "@Subcomponent",
+            "interface ChildComponent extends ParentComponent {}");
+    CompilerTests.daggerCompiler(parentComponent, childComponent)
+        .withProcessingOptions(compilerMode.processorOptions())
+        .compile(
+            subject -> {
+              subject.hasErrorCount(2);
+              subject.hasErrorContaining(
+                      message(
+                          "test.ParentComponent contains a cycle in its subcomponents:",
+                          "    test.ParentComponent",
+                          "    test.ChildComponent, declared by"
+                              + " test.ParentComponent.childComponent()",
+                          "    test.ChildComponent, declared by"
+                              + " test.ParentComponent.childComponent()"))
+                  .onSource(parentComponent)
+                  .onLineContaining("interface ParentComponent");
+              subject.hasErrorContaining(
+                      message(
+                          "test.ChildComponent contains a cycle in its subcomponents:",
+                          "    test.ChildComponent",
+                          "    test.ChildComponent, declared by"
+                              + " test.ParentComponent.childComponent()"))
+                  .onSource(childComponent)
+                  .onLineContaining("interface ChildComponent");
+            });
+  }
+
+  @Test
+  public void subcomponentMustNotCycle_module() {
+    Source component =
+        CompilerTests.javaSource(
+            "test.TestComponent",
+            "package test;",
+            "",
+            "import dagger.Component;",
+            "",
+            "@Component(modules = ChildModule.class)",
+            "interface TestComponent {}");
+    Source childModule =
+        CompilerTests.javaSource(
+            "test.ChildModule",
+            "package test;",
+            "",
+            "import dagger.Module;",
+            "",
+            "@Module(subcomponents = ChildComponent.class)",
+            "interface ChildModule {}");
+    Source childComponent =
+        CompilerTests.javaSource(
+            "test.ChildComponent",
+            "package test;",
+            "",
+            "import dagger.Subcomponent;",
+            "",
+            "@Subcomponent",
+            "interface ChildComponent {",
+            "  GrandchildComponent grandchildComponent();",
+            "",
+            "  @Subcomponent.Builder",
+            "  interface Builder {",
+            "    ChildComponent build();",
+            "  }",
+            "}");
+    Source grandchildComponent =
+        CompilerTests.javaSource(
+            "test.GrandchildComponent",
+            "package test;",
+            "",
+            "import dagger.Subcomponent;",
+            "",
+            "@Subcomponent(modules = ChildModule.class)",
+            "interface GrandchildComponent {}");
+    CompilerTests.daggerCompiler(component, childModule, childComponent, grandchildComponent)
+        .withProcessingOptions(compilerMode.processorOptions())
+        .compile(
+            subject -> {
+              subject.hasErrorCount(3);
+              subject.hasErrorContaining(
+                      message(
+                          "test.TestComponent contains a cycle in its subcomponents:",
+                          "    test.TestComponent",
+                          "    test.ChildComponent, declared by test.ChildModule",
+                          "    test.GrandchildComponent, declared by"
+                              + " test.ChildComponent.grandchildComponent()",
+                          "    test.ChildComponent, declared by test.ChildModule"))
+                  .onSource(component)
+                  .onLineContaining("interface TestComponent");
+              subject.hasErrorContaining(
+                      message(
+                          "test.ChildComponent contains a cycle in its subcomponents:",
+                          "    test.ChildComponent",
+                          "    test.GrandchildComponent, declared by"
+                              + " test.ChildComponent.grandchildComponent()",
+                          "    test.ChildComponent, declared by test.ChildModule"))
+                  .onSource(childComponent)
+                  .onLineContaining("interface ChildComponent");
+              subject.hasErrorContaining(
+                      message(
+                          "test.GrandchildComponent contains a cycle in its subcomponents:",
+                          "    test.GrandchildComponent",
+                          "    test.ChildComponent, declared by test.ChildModule",
+                          "    test.GrandchildComponent, declared by"
+                              + " test.ChildComponent.grandchildComponent()"))
+                  .onSource(grandchildComponent)
+                  .onLineContaining("interface GrandchildComponent");
             });
   }
 }

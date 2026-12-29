@@ -18,8 +18,8 @@ package dagger.hilt.android.internal.lifecycle;
 
 import static dagger.hilt.internal.Preconditions.checkNotNull;
 
-import androidx.fragment.app.Fragment;
 import androidx.activity.ComponentActivity;
+import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import dagger.Module;
 import dagger.hilt.EntryPoint;

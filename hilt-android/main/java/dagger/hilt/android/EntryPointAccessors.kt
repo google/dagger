@@ -18,8 +18,8 @@ package dagger.hilt.android
 
 import android.app.Activity
 import android.content.Context
-import androidx.fragment.app.Fragment
 import android.view.View
+import androidx.fragment.app.Fragment
 import dagger.hilt.EntryPoints
 import dagger.hilt.android.internal.Contexts
 
@@ -83,6 +83,5 @@ public object EntryPointAccessors {
    * Returns the entry point interface from a view. May only be used with entry point interfaces
    * installed in the ViewComponent or ViewNoFragmentComponent.
    */
-  public inline fun <reified T> fromView(view: View): T =
-    fromView(view, T::class.java)
+  public inline fun <reified T> fromView(view: View): T = fromView(view, T::class.java)
 }

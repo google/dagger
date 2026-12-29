@@ -38,6 +38,7 @@ public final class ParameterizedModule_ProvideMapStringNumberFactory implements 
     return Preconditions.checkNotNullFromProvides(ParameterizedModule.provideMapStringNumber());
   }
 
+  @DaggerGenerated
   private static final class InstanceHolder {
     static final ParameterizedModule_ProvideMapStringNumberFactory INSTANCE = new ParameterizedModule_ProvideMapStringNumberFactory();
   }

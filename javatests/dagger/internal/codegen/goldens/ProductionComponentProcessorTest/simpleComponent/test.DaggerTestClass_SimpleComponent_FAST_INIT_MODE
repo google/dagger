@@ -42,6 +42,7 @@ final class DaggerTestClass_SimpleComponent {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   static final class Builder {
     private TestClass.AModule aModule;
 
@@ -71,6 +72,7 @@ final class DaggerTestClass_SimpleComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements TestClass.SimpleComponent, CancellationListener {
     private final TestClass.BModule bModule;
 
@@ -126,6 +128,7 @@ final class DaggerTestClass_SimpleComponent {
       Producers.cancel(bProducer, mayInterruptIfRunning);
     }
 
+    @DaggerGenerated
     private static final class SwitchingProviderImpl<T> implements SwitchingProvider<T>, Provider<T> {
       private final ComponentImpl componentImpl;
 

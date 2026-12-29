@@ -37,6 +37,7 @@ public final class PkgPrivateBounded_Factory<T extends PkgPrivateBound> implemen
     return new PkgPrivateBounded<T>();
   }
 
+  @DaggerGenerated
   private static final class InstanceHolder {
     @SuppressWarnings("rawtypes")
     static final PkgPrivateBounded_Factory INSTANCE = new PkgPrivateBounded_Factory();

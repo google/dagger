@@ -29,6 +29,7 @@ final class DaggerSimpleComponent {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   private static final class Builder implements SimpleComponent.Builder {
     @Override
     public SimpleComponent build() {
@@ -36,6 +37,7 @@ final class DaggerSimpleComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements SimpleComponent {
     private final ComponentImpl componentImpl = this;
 

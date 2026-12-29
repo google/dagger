@@ -31,6 +31,7 @@ final class DaggerC {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   static final class Builder {
     private ChildNumberModule childNumberModule;
 
@@ -60,6 +61,7 @@ final class DaggerC {
     }
   }
 
+  @DaggerGenerated
   private static final class CImpl implements C {
     private final ChildNumberModule childNumberModule;
 

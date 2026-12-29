@@ -34,6 +34,7 @@ final class DaggerTestComponent {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   static final class Builder {
     private MapModuleOne mapModuleOne;
 
@@ -63,6 +64,7 @@ final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements TestComponent {
     private final MapModuleOne mapModuleOne;
 
@@ -97,6 +99,7 @@ final class DaggerTestComponent {
       return mapOfWrappedClassKeyAndProviderOfHandlerProvider;
     }
 
+    @DaggerGenerated
     private static final class SwitchingProviderImpl<T> implements SwitchingProvider<T>, Provider<T> {
       private final ComponentImpl componentImpl;
 

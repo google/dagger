@@ -32,6 +32,7 @@ final class DaggerTestComponent {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   static final class Builder {
     private Builder() {
     }
@@ -41,6 +42,7 @@ final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements TestComponent {
     ComponentImplShard componentImplShard;
 
@@ -136,6 +138,7 @@ final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImplShard {
     private final ComponentImpl componentImpl;
 
@@ -162,6 +165,7 @@ final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImplShard2 {
     private final ComponentImpl componentImpl;
 

@@ -20,8 +20,12 @@ import static androidx.room3.compiler.codegen.compat.XConverters.toJavaPoet;
 import static com.google.common.truth.Truth.assertThat;
 import static dagger.testing.compile.CompilerTests.javaSource;
 
+import androidx.room3.compiler.codegen.CodeLanguage;
+import androidx.room3.compiler.codegen.XFileSpec;
 import androidx.room3.compiler.codegen.XTypeSpec;
+import androidx.room3.compiler.codegen.compat.XConverters;
 import androidx.room3.compiler.processing.XTypeElement;
+import dagger.internal.codegen.xprocessing.XFunSpecs;
 import dagger.internal.codegen.xprocessing.XTypeSpecs;
 import dagger.testing.compile.CompilerTests;
 import org.junit.Test;
@@ -31,6 +35,18 @@ import org.junit.runners.JUnit4;
 /** Tests for {@link XTypeSpecs}. */
 @RunWith(JUnit4.class)
 public final class XTypeSpecsTest {
+  @Test
+  public void marksGeneratedKotlinCompanionObject() {
+    XTypeSpec type =
+        XTypeSpecs.classBuilder("Factory")
+            .addFunction(XFunSpecs.methodBuilder("create").isStatic(true).build())
+            .build();
+
+    XFileSpec file = XFileSpec.builder("test", type).build();
+    assertThat(XConverters.toString(file, CodeLanguage.KOTLIN))
+        .contains("@DaggerGenerated\n  public companion object");
+  }
+
   @Test
   public void noOriginatingElements() {
     assertThat(toJavaPoet(XTypeSpecs.classBuilder("Generated").build()).originatingElements)

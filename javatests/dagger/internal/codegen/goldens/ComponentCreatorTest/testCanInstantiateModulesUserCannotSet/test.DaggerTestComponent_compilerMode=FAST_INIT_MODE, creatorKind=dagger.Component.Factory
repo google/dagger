@@ -29,6 +29,7 @@ final class DaggerTestComponent {
     return new Factory().createComponent();
   }
 
+  @DaggerGenerated
   private static final class Factory implements TestComponent.Factory {
     @Override
     public TestComponent createComponent() {
@@ -36,6 +37,7 @@ final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements TestComponent {
     private final TestModule testModule;
 

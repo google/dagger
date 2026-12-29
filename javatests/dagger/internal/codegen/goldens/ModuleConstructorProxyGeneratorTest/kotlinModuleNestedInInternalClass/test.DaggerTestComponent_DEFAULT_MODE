@@ -30,6 +30,7 @@ public final class DaggerTestComponent {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   public static final class Builder {
     private Outer.TestModule testModule;
 
@@ -49,6 +50,7 @@ public final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements TestComponent {
     private final Outer.TestModule testModule;
 

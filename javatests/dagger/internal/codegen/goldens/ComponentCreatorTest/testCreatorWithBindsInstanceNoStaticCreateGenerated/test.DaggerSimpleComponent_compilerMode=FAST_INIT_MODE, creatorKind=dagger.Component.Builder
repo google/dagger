@@ -26,6 +26,7 @@ final class DaggerSimpleComponent {
     return new Builder();
   }
 
+  @DaggerGenerated
   private static final class Builder implements SimpleComponent.Builder {
     private Object object;
 
@@ -42,6 +43,7 @@ final class DaggerSimpleComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements SimpleComponent {
     private final Object object;
 

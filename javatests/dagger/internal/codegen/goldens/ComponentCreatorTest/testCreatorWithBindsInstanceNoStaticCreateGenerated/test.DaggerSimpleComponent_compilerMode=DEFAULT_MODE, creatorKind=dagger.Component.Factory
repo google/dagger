@@ -26,6 +26,7 @@ final class DaggerSimpleComponent {
     return new Factory();
   }
 
+  @DaggerGenerated
   private static final class Factory implements SimpleComponent.Factory {
     @Override
     public SimpleComponent create(Object object) {
@@ -34,6 +35,7 @@ final class DaggerSimpleComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements SimpleComponent {
     private final Object object;
 

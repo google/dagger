@@ -37,6 +37,7 @@ public final class ParameterizedModule_ProvideNonGenericTypeFactory implements F
     return Preconditions.checkNotNullFromProvides(ParameterizedModule.provideNonGenericType());
   }
 
+  @DaggerGenerated
   private static final class InstanceHolder {
     static final ParameterizedModule_ProvideNonGenericTypeFactory INSTANCE = new ParameterizedModule_ProvideNonGenericTypeFactory();
   }

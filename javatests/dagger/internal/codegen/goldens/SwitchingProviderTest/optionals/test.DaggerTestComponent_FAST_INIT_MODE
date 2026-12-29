@@ -48,6 +48,7 @@ final class DaggerTestComponent {
     return provider;
   }
 
+  @DaggerGenerated
   static final class Builder {
     private Builder() {
     }
@@ -57,6 +58,7 @@ final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements TestComponent {
     private final ComponentImpl componentImpl = this;
 
@@ -86,6 +88,7 @@ final class DaggerTestComponent {
       return optionalOfAbsentProvider;
     }
 
+    @DaggerGenerated
     private static final class SwitchingProviderImpl<T> implements SwitchingProvider<T>, Provider<T> {
       private final ComponentImpl componentImpl;
 

@@ -38,6 +38,7 @@ public final class TestModule_StringListArrayFactory implements Factory<List<Str
     return Preconditions.checkNotNullFromProvides(TestModule.stringListArray());
   }
 
+  @DaggerGenerated
   private static final class InstanceHolder {
     static final TestModule_StringListArrayFactory INSTANCE = new TestModule_StringListArrayFactory();
   }

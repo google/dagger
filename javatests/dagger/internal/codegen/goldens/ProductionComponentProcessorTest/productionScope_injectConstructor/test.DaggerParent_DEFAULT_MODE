@@ -32,6 +32,7 @@ final class DaggerParent {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   static final class Builder {
     private Builder() {
     }
@@ -41,6 +42,7 @@ final class DaggerParent {
     }
   }
 
+  @DaggerGenerated
   private static final class ChildImpl implements Child, CancellationListener {
     private final ComponentImpl componentImpl;
 
@@ -64,6 +66,7 @@ final class DaggerParent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements Parent, CancellationListener {
     private final ComponentImpl componentImpl = this;
 

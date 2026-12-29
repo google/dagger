@@ -29,6 +29,7 @@ final class DaggerC {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   static final class Builder {
     private Builder() {
     }
@@ -38,6 +39,7 @@ final class DaggerC {
     }
   }
 
+  @DaggerGenerated
   private static final class CImpl implements Foo.C {
     private final ComponentImpl componentImpl;
 
@@ -50,6 +52,7 @@ final class DaggerC {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements C {
     private final ComponentImpl componentImpl = this;
 

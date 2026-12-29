@@ -36,6 +36,7 @@ public final class OuterType_A_Factory implements Factory<OuterType.A> {
     return new OuterType.A();
   }
 
+  @DaggerGenerated
   private static final class InstanceHolder {
     static final OuterType_A_Factory INSTANCE = new OuterType_A_Factory();
   }

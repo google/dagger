@@ -30,6 +30,7 @@ final class DaggerParentComponent {
     return new Builder().build();
   }
 
+  @DaggerGenerated
   static final class Builder {
     private Builder() {
     }
@@ -39,6 +40,7 @@ final class DaggerParentComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class F_SubImpl implements E.F.Sub {
     private final ComponentImpl componentImpl;
 
@@ -51,6 +53,7 @@ final class DaggerParentComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class F2_SubImpl implements top2.a.b.c.d.E.F.Sub {
     private final ComponentImpl componentImpl;
 
@@ -63,6 +66,7 @@ final class DaggerParentComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements ParentComponent {
     private final ComponentImpl componentImpl = this;
 

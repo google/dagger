@@ -25,6 +25,7 @@ final class DaggerTestComponent {
     return new Factory();
   }
 
+  @DaggerGenerated
   private static final class Factory implements TestComponent.Factory {
     @Override
     public TestComponent create(@Nullable Bar arg) {
@@ -32,6 +33,7 @@ final class DaggerTestComponent {
     }
   }
 
+  @DaggerGenerated
   private static final class ComponentImpl implements TestComponent {
     private final ComponentImpl componentImpl = this;
 

@@ -51,6 +51,7 @@ import dagger.hilt.android.plugin.util.getKspConfigName
 import dagger.hilt.android.plugin.util.onAllVariants
 import dagger.hilt.android.plugin.util.onRootVariants
 import dagger.hilt.processor.internal.optionvalues.GradleProjectType
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import org.gradle.api.JavaVersion
@@ -483,8 +484,10 @@ class HiltGradlePlugin @Inject constructor(private val providers: ProviderFactor
           when (arg) {
             "dagger.hilt.fastInit" ->
               error(
-                "[Hilt]: The flag 'dagger.hilt.fastInit' can only be set via command line. i.e. " +
-                  "add '-Pdagger.hilt.fastInit=enabled' to your command line."
+                "[Hilt]: The flag 'dagger.hilt.fastInit' can only be set via the " +
+                  "'dagger.hilt.fastInit' Gradle property. i.e. add " +
+                  "'-Pdagger.hilt.fastInit=true' or '-Pdagger.hilt.fastInit=false' to your " +
+                  "command line."
               )
             "dagger.hilt.android.internal.disableAndroidSuperclassValidation",
             "dagger.hilt.android.internal.projectType",
@@ -672,10 +675,21 @@ private class HiltPluginEnvironment(
     project.providers
       .gradleProperty("dagger.hilt.fastInit")
       .map { value ->
-        value.toBoolean().also { cmdOverride ->
-          Logging.getLogger(HiltGradlePlugin::class.java)
-            .info("[Hilt] Overriding dagger.hilt.fastInit to $cmdOverride from command line.")
-        }
+        val cmdOverride =
+          when (value.lowercase(Locale.ROOT)) {
+            "true",
+            "enabled" -> true
+            "false",
+            "disabled" -> false
+            else ->
+              error(
+                "[Hilt]: Invalid value '$value' for Gradle property 'dagger.hilt.fastInit'. " +
+                  "Expected 'true' or 'false' (also accepts 'enabled' or 'disabled')."
+              )
+          }
+        Logging.getLogger(HiltGradlePlugin::class.java)
+          .info("[Hilt] Overriding dagger.hilt.fastInit to $cmdOverride from command line.")
+        cmdOverride
       }
       .orElse(true)
 }

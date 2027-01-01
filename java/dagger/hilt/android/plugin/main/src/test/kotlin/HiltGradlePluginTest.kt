@@ -304,4 +304,116 @@ class HiltGradlePluginTest {
     assertThat(seedsFile.readLines())
       .containsAtLeast("minimal.MyActivity\$ViewModelA", "minimal.MyActivity\$ViewModelB")
   }
+
+  // Verify that -Pdagger.hilt.fastInit=true enables fastInit.
+  @Test
+  fun test_fastInitFlag_true() {
+    val compilerArgsFile = setupFastInitPropertyTest("true")
+
+    val result = gradleRunner.build()
+    assertThat(result.getOutput())
+      .contains("[Hilt] Overriding dagger.hilt.fastInit to true from command line.")
+    assertThat(compilerArgsFile.readLines()).contains("-Adagger.fastInit=enabled")
+  }
+
+  // Verify that -Pdagger.hilt.fastInit=enabled enables fastInit
+  // (https://github.com/google/dagger/issues/5475).
+  @Test
+  fun test_fastInitFlag_enabled() {
+    val compilerArgsFile = setupFastInitPropertyTest("enabled")
+
+    val result = gradleRunner.build()
+    assertThat(result.getOutput())
+      .contains("[Hilt] Overriding dagger.hilt.fastInit to true from command line.")
+    assertThat(compilerArgsFile.readLines()).contains("-Adagger.fastInit=enabled")
+  }
+
+  // Verify that -Pdagger.hilt.fastInit=DISABLED disables fastInit case-insensitively.
+  @Test
+  fun test_fastInitFlag_disabled() {
+    val compilerArgsFile = setupFastInitPropertyTest("DISABLED")
+
+    val result = gradleRunner.build()
+    assertThat(result.getOutput())
+      .contains("[Hilt] Overriding dagger.hilt.fastInit to false from command line.")
+    assertThat(compilerArgsFile.readLines()).doesNotContain("-Adagger.fastInit=enabled")
+  }
+
+  // Verify that an unrecognized -Pdagger.hilt.fastInit value fails the build
+  // (https://github.com/google/dagger/issues/5475).
+  @Test
+  fun test_fastInitFlag_invalidValue() {
+    setupFastInitPropertyTest("invalid")
+
+    val result = gradleRunner.buildAndFail()
+    assertThat(result.getOutput())
+      .contains(
+        "[Hilt]: Invalid value 'invalid' for Gradle property 'dagger.hilt.fastInit'. " +
+          "Expected 'true' or 'false' (also accepts 'enabled' or 'disabled')."
+      )
+  }
+
+  // Verify that setting dagger.hilt.fastInit in annotationProcessorOptions fails with instructions
+  // to pass true or false (https://github.com/google/dagger/issues/5475).
+  @Test
+  fun test_fastInitAnnotationProcessorOption_errorMessage() {
+    gradleRunner.addDependencies(
+      "implementation 'androidx.appcompat:appcompat:1.1.0'",
+      "implementation 'com.google.dagger:hilt-android:LOCAL-SNAPSHOT'",
+      "annotationProcessor 'com.google.dagger:hilt-compiler:LOCAL-SNAPSHOT'",
+    )
+    gradleRunner.addAndroidOption(
+      "defaultConfig.javaCompileOptions.annotationProcessorOptions.arguments = " +
+        "['dagger.hilt.fastInit': 'false']"
+    )
+
+    val result = gradleRunner.buildAndFail()
+    assertThat(result.getOutput())
+      .contains(
+        "[Hilt]: The flag 'dagger.hilt.fastInit' can only be set via the " +
+          "'dagger.hilt.fastInit' Gradle property. i.e. add " +
+          "'-Pdagger.hilt.fastInit=true' or '-Pdagger.hilt.fastInit=false' to your " +
+          "command line."
+      )
+  }
+
+  private fun setupFastInitPropertyTest(propertyValue: String): File {
+    gradleRunner.addDependencies(
+      "implementation 'androidx.appcompat:appcompat:1.1.0'",
+      "implementation 'com.google.dagger:hilt-android:LOCAL-SNAPSHOT'",
+      "annotationProcessor 'com.google.dagger:hilt-compiler:LOCAL-SNAPSHOT'",
+    )
+    gradleRunner.addSrc(
+      srcPath = "minimal/MyApp.java",
+      srcContent =
+        """
+        package minimal;
+
+        import android.app.Application;
+        import dagger.hilt.android.HiltAndroidApp;
+
+        @HiltAndroidApp
+        public class MyApp extends Application {}
+        """
+          .trimIndent(),
+    )
+    gradleRunner.setAppClassName(".MyApp")
+    gradleRunner.runAdditionalTasks("-Pdagger.hilt.fastInit=$propertyValue")
+    gradleRunner.runAdditionalTasks("--info")
+    val compilerArgsFile = File(testProjectDir.root, "hiltJavaCompileArgs.txt")
+    gradleRunner.addAdditionalClosure(
+      """
+      def argsFile = file('${compilerArgsFile.name}')
+      tasks.withType(JavaCompile).configureEach {
+        if (name == 'hiltJavaCompileDebug') {
+          doFirst { task ->
+            argsFile.text = task.options.allCompilerArgs.join('\n')
+          }
+        }
+      }
+      """
+        .trimIndent()
+    )
+    return compilerArgsFile
+  }
 }
